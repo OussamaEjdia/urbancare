@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\AuditLog;
 use App\Models\City;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -19,8 +20,9 @@ class RegisterController extends Controller
     public function showRegistrationForm(): View
     {
         $cities = City::query()->active()->orderBy('name')->get();
+        $registrationEnabled = SystemSetting::isEnabled('allow_public_registration');
 
-        return view('auth.register', compact('cities'));
+        return view('auth.register', compact('cities', 'registrationEnabled'));
     }
 
     public function register(RegisterRequest $request): RedirectResponse

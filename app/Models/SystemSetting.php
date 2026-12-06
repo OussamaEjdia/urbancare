@@ -31,6 +31,11 @@ class SystemSetting extends Model
         }
     }
 
+    public static function isEnabled(string $key, bool $default = true): bool
+    {
+        return filter_var(self::getValue($key, $default ? '1' : '0'), FILTER_VALIDATE_BOOLEAN);
+    }
+
     public static function setValue(string $key, mixed $value, string $group = 'general', string $type = 'string', ?string $label = null): void
     {
         static::query()->updateOrCreate(

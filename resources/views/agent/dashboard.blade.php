@@ -79,6 +79,7 @@
     <div class="card">
         <div class="card-header">
             <h2 class="card-title">Carte de mes interventions</h2>
+            <span class="badge badge-neutral" data-map-count>Chargement…</span>
         </div>
         <div class="card-body">
             <div
@@ -90,7 +91,7 @@
                 data-default-lng="-7.0926"
                 data-default-zoom="6"
             ></div>
-            <div style="margin-top:0.65rem;font-size:0.82rem;color:var(--uc-text-muted);" data-map-status>Chargement...</div>
+            <div class="map-feedback" role="status" aria-live="polite" data-map-status>Chargement...</div>
         </div>
     </div>
 </div>

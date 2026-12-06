@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Neighborhood;
 use App\Models\Report;
+use App\Models\SystemSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -57,9 +58,10 @@ class MapController extends Controller
         if ($scope === 'public') {
             $query->publicVisible();
         } elseif ($scope === 'agent') {
-            $query->where(function ($q) use ($user) {
+            $canClaimDepartmentReports = SystemSetting::isEnabled('allow_department_claim');
+            $query->where(function ($q) use ($user, $canClaimDepartmentReports) {
                 $q->where('assigned_agent_id', $user->id);
-                if ($user->department_id) {
+                if ($canClaimDepartmentReports && $user->department_id) {
                     $q->orWhere(function ($dq) use ($user) {
                         $dq->whereNull('assigned_agent_id')
                             ->where('department_id', $user->department_id);

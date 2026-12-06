@@ -13,9 +13,11 @@
     <div>
         <label class="form-label" for="assignment">Périmètre</label>
         <select id="assignment" name="assignment" class="form-select">
-            <option value="">Tous mes dossiers accessibles</option>
+            <option value="">{{ $canClaimDepartmentReports ? 'Tous mes dossiers accessibles' : 'Mes dossiers attribués' }}</option>
             <option value="mine" @selected(($filters['assignment'] ?? '') === 'mine')>Assignés directement à moi</option>
-            <option value="department" @selected(($filters['assignment'] ?? '') === 'department')>Non attribués de mon service</option>
+            @if ($canClaimDepartmentReports)
+                <option value="department" @selected(($filters['assignment'] ?? '') === 'department')>Non attribués de mon service</option>
+            @endif
         </select>
     </div>
     <div>

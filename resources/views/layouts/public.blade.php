@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="UrbanCare relie les citoyens marocains aux services municipaux pour signaler et suivre les problèmes urbains.">
+    <meta name="theme-color" content="#102A43">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
-    @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/js/app.js'])
+    @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="public-site">
+    <body class="public-site">
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
     <header class="public-header">
         <div class="container public-nav-inner">
             <a href="{{ route('home') }}" class="brand-lockup">
@@ -16,21 +22,21 @@
                 <span>UrbanCare</span>
             </a>
 
-            <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-nav-toggle aria-label="Menu">
+            <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation" aria-expanded="false">
                 Menu
             </button>
 
-            <nav class="public-nav-links" data-public-nav-links>
-                <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
+            <nav id="public-navigation" class="public-nav-links" data-public-nav-links aria-label="Navigation principale">
+                <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
                     {{ __('urbancare.nav.home') }}
                 </a>
-                <a href="{{ route('public.map') }}" class="public-nav-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}">
+                <a href="{{ route('public.map') }}" class="public-nav-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.map') ? 'page' : 'false' }}">
                     {{ __('urbancare.nav.map') }}
                 </a>
-                <a href="{{ route('public.reports.index') }}" class="public-nav-link {{ request()->routeIs('public.reports.*') ? 'is-active' : '' }}">
+                <a href="{{ route('public.reports.index') }}" class="public-nav-link {{ request()->routeIs('public.reports.*') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.reports.*') ? 'page' : 'false' }}">
                     {{ __('urbancare.nav.reports') }}
                 </a>
-                <a href="{{ route('public.about') }}" class="public-nav-link {{ request()->routeIs('public.about') ? 'is-active' : '' }}">
+                <a href="{{ route('public.about') }}" class="public-nav-link {{ request()->routeIs('public.about') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.about') ? 'page' : 'false' }}">
                     {{ __('urbancare.nav.about') }}
                 </a>
             </nav>
@@ -38,7 +44,7 @@
             <div class="public-nav-actions">
                 <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}"
                    class="btn btn-outline btn-sm language-toggle"
-                   title="Changer la langue (architecture FR / AR)">
+                   aria-label="Changer la langue">
                     {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
                 </a>
 
@@ -59,13 +65,15 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-outline btn-sm">{{ __('urbancare.nav.login') }}</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ __('urbancare.nav.register') }}</a>
+                    @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ __('urbancare.nav.register') }}</a>
+                    @endif
                 @endauth
             </div>
         </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
         <div class="container public-flash-wrap">
             <x-alert-flash />
         </div>

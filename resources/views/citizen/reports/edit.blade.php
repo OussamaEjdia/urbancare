@@ -75,7 +75,10 @@
 
                 <div class="form-group">
                     <label class="form-label" for="images">Ajouter de nouvelles photographies</label>
-                    <input type="file" id="images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control">
+                    <input type="file" id="images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control" data-image-preview="edit-preview-box">
+                    <div id="edit-preview-box" class="upload-preview-list" aria-live="polite"></div>
+                    @error('images') <span class="field-error">{{ $message }}</span> @enderror
+                    @error('images.*') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
 
                 <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>

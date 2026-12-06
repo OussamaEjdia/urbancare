@@ -6,23 +6,49 @@ document.addEventListener('DOMContentLoaded', () => {
     const backdrop = document.querySelector('[data-sidebar-backdrop]');
     const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 
-    const closeSidebar = () => {
-        sidebar?.classList.remove('is-open');
-        backdrop?.classList.remove('is-open');
+    const setSidebarOpen = (isOpen) => {
+        sidebar?.classList.toggle('is-open', isOpen);
+        backdrop?.classList.toggle('is-open', isOpen);
+        sidebarToggle?.setAttribute('aria-expanded', String(isOpen));
+        sidebarToggle?.setAttribute('aria-label', isOpen ? 'Fermer le menu de l’espace' : 'Ouvrir le menu de l’espace');
+        document.body.classList.toggle('workspace-menu-open', isOpen);
+    };
+
+    const closeSidebar = (restoreFocus = false) => {
+        const wasOpen = sidebar?.classList.contains('is-open') || false;
+        setSidebarOpen(false);
+        if (restoreFocus && wasOpen) sidebarToggle?.focus();
     };
 
     sidebarToggle?.addEventListener('click', () => {
-        sidebar?.classList.toggle('is-open');
-        backdrop?.classList.toggle('is-open');
+        setSidebarOpen(!sidebar?.classList.contains('is-open'));
     });
 
-    backdrop?.addEventListener('click', closeSidebar);
+    backdrop?.addEventListener('click', () => closeSidebar(true));
 
     // 2. Mobile public navigation drawer
     const navToggle = document.querySelector('[data-nav-toggle]');
     const navLinks = document.querySelector('[data-public-nav-links]');
+    const setPublicNavOpen = (isOpen) => {
+        navLinks?.classList.toggle('is-open', isOpen);
+        navToggle?.setAttribute('aria-expanded', String(isOpen));
+        navToggle?.setAttribute('aria-label', isOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+    };
+
     navToggle?.addEventListener('click', () => {
-        navLinks?.classList.toggle('is-open');
+        setPublicNavOpen(!navLinks?.classList.contains('is-open'));
+    });
+
+    navLinks?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setPublicNavOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        closeSidebar(true);
+        const publicMenuWasOpen = navLinks?.classList.contains('is-open') || false;
+        setPublicNavOpen(false);
+        if (publicMenuWasOpen) navToggle?.focus();
     });
 
     // 3. Dismissible alerts
@@ -44,7 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 5. Loading indicator on submit
     document.querySelectorAll('form[data-loading-submit]').forEach((form) => {
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', (event) => {
+            if (event.defaultPrevented) return;
             const submitBtn = form.querySelector('button[type="submit"]');
             if (submitBtn && !submitBtn.disabled) {
                 submitBtn.dataset.originalText = submitBtn.innerHTML;
@@ -112,22 +139,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
 
         input.addEventListener('change', () => {
+            (container.__previewUrls || []).forEach((url) => URL.revokeObjectURL(url));
+            container.__previewUrls = [];
             container.innerHTML = '';
-            const files = Array.from(input.files || []).slice(0, 6);
+            const files = Array.from(input.files || []);
             files.forEach((file) => {
                 if (!file.type.startsWith('image/')) return;
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const box = document.createElement('div');
-                    box.className = 'upload-preview-item';
-                    const img = document.createElement('img');
-                    img.src = String(e.target?.result || '');
-                    img.alt = file.name;
-                    box.appendChild(img);
-                    container.appendChild(box);
-                };
-                reader.readAsDataURL(file);
+                const box = document.createElement('figure');
+                box.className = 'upload-preview-item';
+                const img = document.createElement('img');
+                const previewUrl = URL.createObjectURL(file);
+                container.__previewUrls.push(previewUrl);
+                img.src = previewUrl;
+                img.alt = `Aperçu : ${file.name}`;
+                const caption = document.createElement('figcaption');
+                caption.className = 'upload-preview-caption';
+                caption.textContent = file.name;
+                box.append(img, caption);
+                container.appendChild(box);
             });
+            const count = files.filter((file) => file.type.startsWith('image/')).length;
+            container.setAttribute('aria-label', count === 1 ? '1 image sélectionnée' : `${count} images sélectionnées`);
         });
     });
 });

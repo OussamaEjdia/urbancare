@@ -132,7 +132,7 @@
                     @csrf
                     <div class="form-group">
                         <input type="file" name="resolution_images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control" required data-image-preview="agent-res-preview">
-                        <div id="agent-res-preview" class="upload-preview-list"></div>
+                        <div id="agent-res-preview" class="upload-preview-list" aria-live="polite"></div>
                     </div>
                     <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Téléverser les photos</button>
                 </form>

@@ -17,7 +17,11 @@
                         {{ auth()->user()->isDeclarant() ? 'Déclarer un problème' : 'Accéder à mon espace' }}
                     </a>
                 @else
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Créer un compte citoyen</a>
+                    @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Créer un compte citoyen</a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Se connecter pour signaler</a>
+                    @endif
                 @endauth
                 <a href="{{ route('public.map') }}" class="btn btn-hero-outline btn-lg">
                     Explorer la carte du Maroc
@@ -81,6 +85,34 @@
     </div>
 </section>
 
+<section class="section-block home-categories" aria-labelledby="home-categories-title">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 id="home-categories-title">Les problèmes que vous pouvez signaler</h2>
+                <p>Choisissez une catégorie pour voir les signalements publics associés.</p>
+            </div>
+            <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">Parcourir les signalements</a>
+        </div>
+
+        @if ($categories->isNotEmpty())
+            <div class="home-category-grid">
+                @foreach ($categories as $category)
+                    <a class="home-category-card" href="{{ route('public.reports.index', ['category_id' => $category->id]) }}">
+                        <span class="home-category-icon"><x-icon :name="$category->icon" /></span>
+                        <span>
+                            <span class="home-category-name">{{ $category->name }}</span>
+                            <span class="home-category-meta">Voir les signalements</span>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <x-empty-state title="Aucune catégorie disponible" message="Les catégories de signalement seront affichées ici lorsqu’elles seront configurées." />
+        @endif
+    </div>
+</section>
+
 <section class="section-block section-block-map">
     <div class="container">
         <div class="section-header">
@@ -119,6 +151,29 @@
                 @endforeach
             </div>
         @endif
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <div class="home-cta-panel">
+            <div>
+                <span class="home-cta-eyebrow">Votre quartier compte</span>
+                <h2>Un problème dans votre rue ? Aidez votre ville à le résoudre.</h2>
+                <p>Partagez son emplacement et suivez les étapes de prise en charge depuis votre espace citoyen.</p>
+            </div>
+            @auth
+                <a href="{{ auth()->user()->isDeclarant() ? route('citizen.reports.create') : route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-lg">
+                    {{ auth()->user()->isDeclarant() ? 'Signaler un problème' : 'Accéder à mon espace' }}
+                </a>
+            @else
+                @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Créer un compte citoyen</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Se connecter pour signaler</a>
+                @endif
+            @endauth
+        </div>
     </div>
 </section>
 @endsection

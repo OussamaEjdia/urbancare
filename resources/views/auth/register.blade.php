@@ -3,8 +3,21 @@
 @section('title', 'Inscription citoyenne | UrbanCare Maroc')
 
 @section('content')
+@if (! $registrationEnabled)
 <div class="auth-wrapper">
-    <div class="auth-card" style="max-width:540px;">
+    <div class="auth-card" role="status">
+        <span class="home-cta-eyebrow">Inscription indisponible</span>
+        <h1>Les nouvelles inscriptions sont temporairement fermées.</h1>
+        <p class="auth-description">Vous pouvez vous connecter avec un compte existant ou revenir plus tard.</p>
+        <div class="auth-actions">
+            <a href="{{ route('login') }}" class="btn btn-primary">Se connecter</a>
+            <a href="{{ route('home') }}" class="btn btn-outline">Retour à l’accueil</a>
+        </div>
+    </div>
+</div>
+@else
+<div class="auth-wrapper">
+    <div class="auth-card auth-card-wide">
         <h1 style="font-size:1.5rem;margin-bottom:0.35rem;">Créer un compte déclarant</h1>
         <p style="color:var(--uc-text-muted);font-size:0.9rem;margin-bottom:1.5rem;">
             Signalez les incidents dans votre ville et recevez les notifications d’avancement et de résolution.
@@ -69,4 +82,5 @@
         </p>
     </div>
 </div>
+@endif
 @endsection

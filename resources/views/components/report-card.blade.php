@@ -7,13 +7,13 @@
 <article class="report-card">
     <div class="report-card-thumb">
         @if ($cover)
-            <img src="{{ $cover->url }}" alt="Photo du signalement {{ $report->reference }}">
+            <img src="{{ $cover->url }}" alt="Photo du signalement {{ $report->reference }}" loading="lazy">
         @else
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--uc-text-subtle);font-size:0.85rem;">
+            <div class="report-card-no-image">
                 Aucune photographie jointe
             </div>
         @endif
-        <div style="position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:0.35rem;flex-wrap:wrap;">
+        <div class="report-card-flags">
             <x-status-badge :status="$report->status" />
             @if ($report->is_demo)
                 <span class="badge badge-demo">Démo</span>
@@ -28,17 +28,17 @@
         </div>
 
         <h3 class="report-card-title">
-            <a href="{{ route($routeName, $report) }}" style="color:var(--uc-navy);">
+            <a href="{{ route($routeName, $report) }}">
                 {{ $report->title }}
             </a>
         </h3>
 
-        <div style="font-size:0.84rem;color:var(--uc-text-muted);">
+        <div class="report-card-location">
             <strong>{{ $report->category?->name }}</strong>
             &bull; {{ $report->neighborhood?->full_label ?? $report->address }}
         </div>
 
-        <p style="font-size:0.86rem;color:var(--uc-text-subtle);margin-bottom:0.25rem;">
+        <p class="report-card-excerpt">
             {{ \Illuminate\Support\Str::limit($report->description, 110) }}
         </p>
 

@@ -164,7 +164,7 @@ class ReportPolicy
             return true;
         }
 
-        $allowDeptClaim = SystemSetting::getValue('allow_department_claim', '1') === '1';
+        $allowDeptClaim = SystemSetting::isEnabled('allow_department_claim');
 
         return $allowDeptClaim
             && $report->assigned_agent_id === null

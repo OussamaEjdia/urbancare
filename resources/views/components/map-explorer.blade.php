@@ -14,7 +14,7 @@
 @endphp
 
 <div>
-    <form class="filter-bar" data-map-filters>
+    <form class="filter-bar" data-map-filters aria-label="Filtrer les signalements affichés sur la carte">
         <div>
             <label class="form-label" for="map_search">Recherche</label>
             <input type="text" id="map_search" name="search" class="form-control" placeholder="Titre, rue, #URB...">
@@ -70,8 +70,8 @@
 
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.65rem;">
         <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
-            <span class="badge badge-neutral" data-map-count>Chargement...</span>
-            <span style="font-size:0.84rem;color:var(--uc-text-muted);" data-map-status>Initialisation de la carte du Maroc...</span>
+            <span class="badge badge-neutral" data-map-count role="status" aria-live="polite">Chargement...</span>
+            <span class="map-feedback" data-map-status role="status" aria-live="polite">Initialisation de la carte du Maroc...</span>
         </div>
 
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.78rem;">
@@ -92,6 +92,8 @@
         data-default-lat="{{ $defaultLat }}"
         data-default-lng="{{ $defaultLng }}"
         data-default-zoom="{{ $defaultZoom }}"
+        role="region"
+        aria-label="Carte interactive des signalements au Maroc"
     ></div>
 </div>
 

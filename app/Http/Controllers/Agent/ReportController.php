@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\City;
 use App\Models\Neighborhood;
 use App\Models\Report;
+use App\Models\SystemSetting;
 use App\Services\ReportStorageService;
 use App\Services\ReportWorkflowService;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,24 +26,28 @@ class ReportController extends Controller
     public function __construct(
         private readonly ReportWorkflowService $workflowService,
         private readonly ReportStorageService $storageService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
         $agent = $request->user();
         $filters = $request->only(['search', 'status', 'category_id', 'city_id', 'neighborhood_id', 'date_from', 'date_to', 'assignment']);
+        $canClaimDepartmentReports = SystemSetting::isEnabled('allow_department_claim') && $agent->department_id !== null;
+
+        if (! $canClaimDepartmentReports && ($filters['assignment'] ?? null) === 'department') {
+            $filters['assignment'] = 'mine';
+        }
 
         $query = Report::query()
             ->with(['category', 'neighborhood.city', 'department', 'assignedAgent'])
-            ->where(function (Builder $q) use ($agent, $filters) {
+            ->where(function (Builder $q) use ($agent, $filters, $canClaimDepartmentReports) {
                 if (($filters['assignment'] ?? '') === 'mine') {
                     $q->where('assigned_agent_id', $agent->id);
-                } elseif (($filters['assignment'] ?? '') === 'department' && $agent->department_id) {
+                } elseif (($filters['assignment'] ?? '') === 'department' && $canClaimDepartmentReports && $agent->department_id) {
                     $q->whereNull('assigned_agent_id')->where('department_id', $agent->department_id);
                 } else {
                     $q->where('assigned_agent_id', $agent->id);
-                    if ($agent->department_id) {
+                    if ($canClaimDepartmentReports && $agent->department_id) {
                         $q->orWhere(function (Builder $dq) use ($agent) {
                             $dq->whereNull('assigned_agent_id')
                                 ->where('department_id', $agent->department_id);
@@ -69,7 +74,8 @@ class ReportController extends Controller
             'cities',
             'neighborhoods',
             'statuses',
-            'filters'
+            'filters',
+            'canClaimDepartmentReports'
         ));
     }
 

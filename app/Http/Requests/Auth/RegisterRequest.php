@@ -10,7 +10,7 @@ class RegisterRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return SystemSetting::getValue('allow_public_registration', '1') === '1';
+        return SystemSetting::isEnabled('allow_public_registration');
     }
 
     public function rules(): array

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Agent;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Models\SystemSetting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,10 +16,11 @@ class DashboardController extends Controller
     public function index(Request $request): View
     {
         $agent = $request->user()->load('department');
+        $canClaimDepartmentReports = SystemSetting::isEnabled('allow_department_claim');
 
-        $accessibleQuery = Report::query()->where(function (Builder $q) use ($agent) {
+        $accessibleQuery = Report::query()->where(function (Builder $q) use ($agent, $canClaimDepartmentReports) {
             $q->where('assigned_agent_id', $agent->id);
-            if ($agent->department_id) {
+            if ($canClaimDepartmentReports && $agent->department_id) {
                 $q->orWhere(function (Builder $dq) use ($agent) {
                     $dq->whereNull('assigned_agent_id')
                         ->where('department_id', $agent->department_id);

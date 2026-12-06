@@ -22,6 +22,7 @@
                 type="text"
                 class="form-control"
                 data-map-search-input
+                aria-label="Rechercher une adresse au Maroc"
                 placeholder="Rechercher une ville, un quartier ou une rue au Maroc (ex : Agdal Rabat)..."
             >
             <button type="button" class="btn btn-navy btn-sm" data-map-search-btn>Rechercher</button>
@@ -36,9 +37,11 @@
             data-lat-input="latitude"
             data-lng-input="longitude"
             data-address-input="{{ $addressInputId }}"
+            role="region"
+            aria-label="Choisir l’emplacement du signalement sur la carte"
         ></div>
 
-        <div style="margin-top:0.65rem;font-size:0.82rem;color:var(--uc-text-muted);" data-picker-feedback>
+        <div class="map-feedback" data-picker-feedback role="status" aria-live="polite">
             Cliquez sur la carte OpenStreetMap du Maroc ou déplacez le marqueur pour fixer les coordonnées GPS exactes.
         </div>
 

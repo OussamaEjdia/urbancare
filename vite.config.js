@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/citizen.css',
                 'resources/css/agent.css',
                 'resources/css/admin.css',
+                'resources/css/experience.css',
                 'resources/js/app.js',
                 'resources/js/maps.js',
                 'resources/js/charts.js',

@@ -6,12 +6,14 @@ use App\Enums\ReportImageType;
 use App\Enums\ReportPriority;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
+use App\Mail\ReportStatusMail;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Department;
 use App\Models\Neighborhood;
 use App\Models\Report;
 use App\Models\ReportImage;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AdminStatisticsService;
 use App\Services\ReportNotificationService;
@@ -62,6 +64,98 @@ class UrbanCareCoreTest extends TestCase
 
         $this->assertNotSame($outsideReport->id, $visibleReport->id);
         $this->assertNotSame($rejectedReport->id, $visibleReport->id);
+    }
+
+    public function test_disabling_department_claim_hides_unassigned_reports_from_agent_views_and_map(): void
+    {
+        [, $report] = $this->makeReport(status: ReportStatus::VALIDATED);
+        $department = Department::query()->create([
+            'name' => 'Service de test',
+            'slug' => 'service-test-'.uniqid(),
+            'code' => 'TEST-'.uniqid(),
+            'is_active' => true,
+        ]);
+        $agent = User::factory()->create([
+            'role' => UserRole::AGENT->value,
+            'department_id' => $department->id,
+            'is_active' => true,
+        ]);
+        $report->update([
+            'department_id' => $department->id,
+            'assigned_agent_id' => null,
+        ]);
+        SystemSetting::setValue('allow_department_claim', false, 'workflow', 'boolean');
+
+        $this->actingAs($agent)
+            ->get(route('agent.reports.index', ['assignment' => 'department']))
+            ->assertOk()
+            ->assertDontSee($report->reference);
+
+        $this->get(route('agent.dashboard'))
+            ->assertOk()
+            ->assertDontSee($report->reference);
+
+        $this->getJson(route('api.map.reports', [
+            'scope' => 'agent',
+            'south' => 33.5,
+            'west' => -7.2,
+            'north' => 34.5,
+            'east' => -6.3,
+        ]))
+            ->assertOk()
+            ->assertJsonPath('count', 0)
+            ->assertJsonPath('displayed_count', 0);
+    }
+
+    public function test_public_registration_page_explains_when_registration_is_disabled(): void
+    {
+        SystemSetting::setValue('allow_public_registration', false, 'security', 'boolean');
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Les nouvelles inscriptions sont temporairement fermées.');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Se connecter pour signaler')
+            ->assertDontSee('Créer un compte citoyen');
+    }
+
+    public function test_authorized_workspace_pages_render_for_each_user_role(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        $this->actingAs($admin);
+        foreach ([
+            'admin.dashboard',
+            'admin.reports.index',
+            'admin.reports.map',
+            'admin.users.index',
+            'admin.categories.index',
+            'admin.departments.index',
+            'admin.locations.index',
+            'admin.exports.index',
+            'admin.settings.index',
+        ] as $routeName) {
+            $this->get(route($routeName))->assertOk();
+        }
+
+        $agent = User::factory()->create(['role' => UserRole::AGENT->value, 'is_active' => true]);
+        $this->actingAs($agent);
+        foreach (['agent.dashboard', 'agent.reports.index', 'agent.reports.history'] as $routeName) {
+            $this->get(route($routeName))->assertOk();
+        }
+
+        $citizen = User::factory()->create(['role' => UserRole::DECLARANT->value, 'is_active' => true]);
+        $this->actingAs($citizen);
+        foreach ([
+            'citizen.dashboard',
+            'citizen.reports.index',
+            'citizen.reports.create',
+            'notifications.index',
+            'profile.edit',
+        ] as $routeName) {
+            $this->get(route($routeName))->assertOk();
+        }
     }
 
     public function test_monthly_resolution_chart_uses_resolved_at_instead_of_report_creation_month(): void
@@ -125,7 +219,7 @@ class UrbanCareCoreTest extends TestCase
         app(ReportNotificationService::class)->notifyAssigned($report, 'Transmis au service compétent.');
 
         $this->assertDatabaseCount('notifications', 1);
-        Mail::assertQueued(\App\Mail\ReportStatusMail::class, fn ($mail) => $mail->eventKind === 'ASSIGNED');
+        Mail::assertQueued(ReportStatusMail::class, fn ($mail) => $mail->eventKind === 'ASSIGNED');
     }
 
     public function test_rejection_requires_a_reason_and_saves_it(): void
@@ -196,7 +290,7 @@ class UrbanCareCoreTest extends TestCase
 
         $this->assertSame(1, $reporter->notifications()->count());
         $this->assertSame(0, $otherCitizen->notifications()->count());
-        Mail::assertQueued(\App\Mail\ReportStatusMail::class);
+        Mail::assertQueued(ReportStatusMail::class);
         Mail::assertQueuedCount(1);
     }
 
@@ -267,8 +361,7 @@ class UrbanCareCoreTest extends TestCase
         User $uploader,
         string $path,
         ReportImageType $type = ReportImageType::INITIAL,
-    ): ReportImage
-    {
+    ): ReportImage {
         return ReportImage::query()->create([
             'report_id' => $report->id,
             'user_id' => $uploader->id,

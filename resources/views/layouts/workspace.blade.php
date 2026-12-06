@@ -13,14 +13,18 @@
         };
         $unreadNotifications = auth()->user()?->unreadNotifications()->count() ?? 0;
     @endphp
-    @vite(['resources/css/base.css', $roleCss, 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/base.css', $roleCss, 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body class="workspace-body workspace-body-{{ auth()->user()->role->value }}">
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
     <div class="sidebar-backdrop" data-sidebar-backdrop></div>
 
     <div class="workspace-shell">
-        <aside class="workspace-sidebar" data-workspace-sidebar>
+        <aside id="workspace-sidebar" class="workspace-sidebar" data-workspace-sidebar aria-label="Navigation principale">
             <a href="{{ route('home') }}" class="sidebar-brand">
                 <span class="sidebar-brand-mark">UC</span>
                 <div>
@@ -118,13 +122,13 @@
         <div class="workspace-main">
             <header class="workspace-topbar">
                 <div class="workspace-topbar-heading">
-                    <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-sidebar-toggle>
+                    <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
                         Menu
                     </button>
                     <div>
-                        <h1 style="margin:0;font-size:1.15rem;">@yield('page_title', 'Tableau de bord')</h1>
+                        <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
                         @hasSection('page_subtitle')
-                            <div style="font-size:0.82rem;color:var(--uc-text-muted);">@yield('page_subtitle')</div>
+                            <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
                         @endif
                     </div>
                 </div>
@@ -143,7 +147,7 @@
                 </div>
             </header>
 
-            <main class="workspace-content">
+            <main id="main-content" class="workspace-content" tabindex="-1">
                 <x-alert-flash />
                 @yield('content')
             </main>

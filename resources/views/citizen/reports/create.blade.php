@@ -84,7 +84,7 @@
                     <div class="upload-dropzone">
                         <input type="file" id="images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple data-image-preview="initial-preview-box">
                         <div class="form-hint">Vous pouvez joindre jusqu’à {{ \App\Models\SystemSetting::getValue('max_images_per_report', 5) }} photos du problème constaté.</div>
-                        <div id="initial-preview-box" class="upload-preview-list"></div>
+                        <div id="initial-preview-box" class="upload-preview-list" aria-live="polite"></div>
                     </div>
                     @error('images') <span class="field-error">{{ $message }}</span> @enderror
                     @error('images.*') <span class="field-error">{{ $message }}</span> @enderror
