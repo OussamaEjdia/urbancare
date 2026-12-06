@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\ReportStatus;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Neighborhood;
+use App\Models\Report;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class PublicController extends Controller
+{
+    public function home(): View
+    {
+        $stats = [
+            'total' => Report::query()->publicVisible()->count(),
+            'resolved' => Report::query()->where('status', ReportStatus::RESOLVED->value)->count(),
+            'in_progress' => Report::query()->where('status', ReportStatus::IN_PROGRESS->value)->count(),
+            'cities' => City::query()->active()->count(),
+        ];
+
+        $recentReports = Report::query()
+            ->publicVisible()
+            ->with(['category', 'neighborhood.city', 'initialImages'])
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        $categories = Category::query()->active()->get();
+        $cities = City::query()->active()->orderBy('name')->get();
+
+        return view('public.home', compact('stats', 'recentReports', 'categories', 'cities'));
+    }
+
+    public function about(): View
+    {
+        $citiesCount = City::query()->active()->count();
+        $categoriesCount = Category::query()->active()->count();
+
+        return view('public.about', compact('citiesCount', 'categoriesCount'));
+    }
+
+    public function map(Request $request): View
+    {
+        $categories = Category::query()->active()->get();
+        $cities = City::query()->active()->orderBy('name')->get();
+        $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
+        $statuses = ReportStatus::publicVisible();
+
+        return view('public.map', compact('categories', 'cities', 'neighborhoods', 'statuses'));
+    }
+
+    public function reports(Request $request): View
+    {
+        $filters = $request->only(['search', 'status', 'category_id', 'city_id', 'neighborhood_id']);
+
+        if (! empty($filters['status']) && $filters['status'] === ReportStatus::REJECTED->value) {
+            unset($filters['status']);
+        }
+
+        $reports = Report::query()
+            ->publicVisible()
+            ->with(['category', 'neighborhood.city', 'initialImages', 'reporter'])
+            ->filter($filters)
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
+
+        $categories = Category::query()->active()->get();
+        $cities = City::query()->active()->orderBy('name')->get();
+        $neighborhoods = Neighborhood::query()
+            ->active()
+            ->when(! empty($filters['city_id']), fn ($q) => $q->where('city_id', (int) $filters['city_id']))
+            ->orderBy('name')
+            ->get();
+        $statuses = ReportStatus::publicVisible();
+
+        return view('public.reports.index', compact(
+            'reports',
+            'categories',
+            'cities',
+            'neighborhoods',
+            'statuses',
+            'filters'
+        ));
+    }
+
+    public function showReport(Report $report): View
+    {
+        Gate::authorize('view', $report);
+
+        $report->load([
+            'category',
+            'neighborhood.city',
+            'department',
+            'initialImages',
+            'resolutionImages',
+            'publicComments.user',
+            'statusHistories',
+            'reporter',
+        ]);
+
+        return view('public.reports.show', compact('report'));
+    }
+
+    public function switchLocale(Request $request, string $locale): RedirectResponse
+    {
+        if (! in_array($locale, ['fr', 'ar'], true)) {
+            $locale = 'fr';
+        }
+
+        $request->session()->put('locale', $locale);
+        if ($request->user()) {
+            $request->user()->update(['locale' => $locale]);
+        }
+
+        return back();
+    }
+}

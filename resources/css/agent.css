@@ -1,0 +1,46 @@
+/* Agent Municipal Workspace Styles */
+
+.agent-workspace-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.agent-action-panel {
+    background: var(--uc-surface);
+    border: 1px solid var(--uc-border);
+    border-radius: var(--uc-radius);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.comment-bubble {
+    border: 1px solid var(--uc-border);
+    border-radius: var(--uc-radius-sm);
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    background: var(--uc-surface);
+}
+
+.comment-bubble.is-internal {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    border-inline-start: 4px solid var(--uc-orange);
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--uc-text-muted);
+    margin-bottom: 0.35rem;
+}
+
+@media (max-width: 1024px) {
+    .agent-workspace-grid {
+        grid-template-columns: 1fr;
+    }
+}
