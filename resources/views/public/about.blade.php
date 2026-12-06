@@ -46,7 +46,7 @@
             <div>
                 <h3 style="margin-bottom:0.25rem;">Couverture territoriale et thématique</h3>
                 <p style="margin:0;color:var(--uc-text-muted);">
-                    Actuellement configurée pour <strong>{{ $citiesCount }} villes marocaines</strong> et <strong>{{ $categoriesCount }} catégories d’incidents</strong>, avec architecture multilingue prête pour l’arabe et le mode RTL.
+                    Actuellement configurée pour <strong>{{ $citiesCount }} villes marocaines</strong> et <strong>{{ $categoriesCount }} catégories d’incidents</strong>, avec interface française et prise en charge de l’affichage RTL.
                 </p>
             </div>
             <a href="{{ route('public.map') }}" class="btn btn-primary">Voir la carte du Maroc</a>
