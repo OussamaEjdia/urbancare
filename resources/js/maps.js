@@ -48,9 +48,10 @@ function initExplorerMap(container) {
     addOsmTiles(map);
 
     const markersLayer = L.layerGroup().addTo(map);
-    const filterForm = document.querySelector('[data-map-filters]');
-    const countBadge = document.querySelector('[data-map-count]');
-    const statusText = document.querySelector('[data-map-status]');
+    const mapSurface = container.closest('[data-map-surface]') || container.closest('.card') || document;
+    const filterForm = mapSurface.querySelector('[data-map-filters]');
+    const countBadge = mapSurface.querySelector('[data-map-count]');
+    const statusText = mapSurface.querySelector('[data-map-status]');
 
     let debounceTimer = null;
     let moveTimer = null;

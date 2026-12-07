@@ -5,6 +5,7 @@
     'neighborhoods' => collect(),
     'statuses' => [],
     'heightClass' => '',
+    'compact' => false,
 ])
 
 @php
@@ -13,7 +14,8 @@
     $defaultZoom = \App\Models\SystemSetting::getValue('default_map_zoom', '6');
 @endphp
 
-<div>
+<div class="map-explorer {{ $compact ? 'map-explorer-compact' : '' }}" data-map-surface>
+    @if (! $compact)
     <form class="filter-bar" data-map-filters aria-label="Filtrer les signalements affichés sur la carte">
         <div>
             <label class="form-label" for="map_search">Recherche</label>
@@ -67,13 +69,15 @@
             <button type="button" class="btn btn-outline btn-sm" data-map-reset>Réinitialiser</button>
         </div>
     </form>
+    @endif
 
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.65rem;">
-        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+    <div class="map-explorer-meta">
+        <div class="map-explorer-feedback">
             <span class="badge badge-neutral" data-map-count role="status" aria-live="polite">Chargement...</span>
             <span class="map-feedback" data-map-status role="status" aria-live="polite">Initialisation de la carte du Maroc...</span>
         </div>
 
+        @if (! $compact)
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.78rem;">
             @foreach ($statuses as $st)
                 <span style="display:inline-flex;align-items:center;gap:0.3rem;">
@@ -82,6 +86,7 @@
                 </span>
             @endforeach
         </div>
+        @endif
     </div>
 
     <div

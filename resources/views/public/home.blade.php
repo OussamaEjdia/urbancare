@@ -3,107 +3,185 @@
 @section('title', 'UrbanCare Maroc — Portail Smart City de Signalement Urbain')
 
 @section('content')
-<section class="hero-section">
-    <div class="container hero-grid">
-        <div>
-            <span class="hero-eyebrow">Smart City Maroc &bull; Signalement géolocalisé</span>
-            <h1 class="hero-title">Améliorez votre ville, signalez les incidents publics en un clic.</h1>
-            <p class="hero-subtitle">
-                UrbanCare connecte les citoyens marocains aux services municipaux. Localisez un problème sur la carte interactive du Maroc, suivez chaque étape de son traitement et recevez une notification automatique dès sa résolution.
-            </p>
-            <div class="hero-cta-row">
+@php
+    $featuredReport = $recentReports->first();
+    $registerEnabled = \App\Models\SystemSetting::isEnabled('allow_public_registration');
+@endphp
+
+<section class="home-hero" aria-labelledby="home-title">
+    <div class="container home-hero-grid">
+        <div class="home-hero-copy">
+            <span class="home-hero-kicker"><span class="home-hero-kicker-dot" aria-hidden="true"></span> Smart City Maroc <span class="home-hero-kicker-divider">/</span> Signalement géolocalisé</span>
+            <h1 id="home-title">Ensemble, améliorons <span>nos villes.</span></h1>
+            <p class="home-hero-lede">Signalez les problèmes urbains, suivez leur traitement et participez à la transformation de votre ville.</p>
+            <p class="home-hero-description">UrbanCare relie les citoyens aux services municipaux pour localiser les incidents, organiser les interventions et partager leur évolution.</p>
+
+            <div class="home-hero-actions">
                 @auth
                     <a href="{{ auth()->user()->isDeclarant() ? route('citizen.reports.create') : route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-lg">
                         {{ auth()->user()->isDeclarant() ? 'Déclarer un problème' : 'Accéder à mon espace' }}
+                        <x-icon name="arrow" size="17" />
                     </a>
                 @else
-                    @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Créer un compte citoyen</a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Se connecter pour signaler</a>
-                    @endif
+                    <a href="{{ $registerEnabled ? route('register') : route('login') }}" class="btn btn-primary btn-lg">
+                        {{ $registerEnabled ? 'Déclarer un problème' : 'Se connecter pour signaler' }}
+                        <x-icon name="arrow" size="17" />
+                    </a>
                 @endauth
-                <a href="{{ route('public.map') }}" class="btn btn-hero-outline btn-lg">
-                    Explorer la carte du Maroc
+                <a href="#home-map-discovery" class="btn btn-hero-secondary btn-lg">
+                    <x-icon name="map" size="17" /> Explorer la carte
                 </a>
             </div>
+
+            <div class="home-trust-row" aria-label="Fonctionnalités de la plateforme">
+                <span><x-icon name="pin" size="17" /> Localisation précise</span>
+                <span><x-icon name="check" size="17" /> Suivi transparent</span>
+            </div>
         </div>
 
-        <div class="hero-stats-panel">
-            <div class="hero-stat-box">
-                <div class="hero-stat-number">{{ $stats['total'] }}</div>
-                <div class="hero-stat-label">Signalements publics</div>
-            </div>
-            <div class="hero-stat-box">
-                <div class="hero-stat-number">{{ $stats['resolved'] }}</div>
-                <div class="hero-stat-label">Problèmes résolus</div>
-            </div>
-            <div class="hero-stat-box">
-                <div class="hero-stat-number">{{ $stats['in_progress'] }}</div>
-                <div class="hero-stat-label">Interventions en cours</div>
-            </div>
-            <div class="hero-stat-box">
-                <div class="hero-stat-number">{{ $stats['cities'] }}</div>
-                <div class="hero-stat-label">Villes marocaines couvertes</div>
-            </div>
-        </div>
-    </div>
-</section>
+        <div class="home-hero-visual">
+            <div class="home-map-window">
+                <div class="home-map-window-heading">
+                    <div class="home-map-window-title">
+                        <span class="home-map-live-dot" aria-hidden="true"></span>
+                        <span>Carte des signalements</span>
+                    </div>
+                    <span class="home-map-window-region"><x-icon name="pin" size="14" /> Maroc</span>
+                </div>
 
-<section class="section-block">
-    <div class="container">
-        <div class="section-header">
-            <div>
-                <h2>Comment fonctionne UrbanCare ?</h2>
-                <p style="color:var(--uc-text-muted);margin:0;">Un circuit municipal transparent, traçable et automatisé.</p>
-            </div>
-            <a href="{{ route('public.about') }}" class="btn btn-outline btn-sm">En savoir plus</a>
-        </div>
+                <x-map-explorer
+                    compact
+                    scope="public"
+                    :categories="$categories"
+                    :statuses="\App\Enums\ReportStatus::publicVisible()"
+                    heightClass="uc-map-box-home"
+                />
 
-        <div class="workflow-steps-grid">
-            <div class="workflow-step-card">
-                <span class="step-number">1</span>
-                <h3 style="font-size:1rem;">Signaler et géolocaliser</h3>
-                <p style="font-size:0.88rem;color:var(--uc-text-muted);margin:0;">Décrivez l’anomalie, ajoutez des photos et pointez l’emplacement exact sur la carte OpenStreetMap du Maroc.</p>
+                @if ($featuredReport)
+                    <a href="{{ route('public.reports.show', $featuredReport) }}" class="home-map-report-card" aria-label="Consulter le signalement {{ $featuredReport->reference }} : {{ $featuredReport->title }}">
+                        <span class="home-map-report-icon"><x-icon name="reports" size="18" /></span>
+                        <span class="home-map-report-copy">
+                            <span class="home-map-report-label">Signalement récent <span>#{{ $featuredReport->reference }}</span></span>
+                            <strong>{{ \Illuminate\Support\Str::limit($featuredReport->title, 42) }}</strong>
+                            <span class="home-map-report-place">{{ $featuredReport->neighborhood?->full_label ?? $featuredReport->address }}</span>
+                        </span>
+                        <x-status-badge :status="$featuredReport->status" />
+                        @if ($featuredReport->is_demo)
+                            <span class="badge badge-demo home-map-demo-badge">Démo</span>
+                        @endif
+                    </a>
+                @else
+                    <div class="home-map-report-card home-map-report-empty" role="status">
+                        <span class="home-map-report-icon"><x-icon name="map" size="18" /></span>
+                        <span class="home-map-report-copy">
+                            <strong>Aucun signalement public pour le moment</strong>
+                            <span class="home-map-report-place">La carte affichera les signalements publiés.</span>
+                        </span>
+                    </div>
+                @endif
             </div>
-            <div class="workflow-step-card">
-                <span class="step-number">2</span>
-                <h3 style="font-size:1rem;">Validation & Affectation</h3>
-                <p style="font-size:0.88rem;color:var(--uc-text-muted);margin:0;">L’administration vérifie la demande et l’affecte au service technique compétent (voirie, éclairage, propreté...).</p>
-            </div>
-            <div class="workflow-step-card">
-                <span class="step-number">3</span>
-                <h3 style="font-size:1rem;">Intervention sur le terrain</h3>
-                <p style="font-size:0.88rem;color:var(--uc-text-muted);margin:0;">Les agents municipaux interviennent sur site et publient des photos après réparation.</p>
-            </div>
-            <div class="workflow-step-card">
-                <span class="step-number">4</span>
-                <h3 style="font-size:1rem;">Notification automatique</h3>
-                <p style="font-size:0.88rem;color:var(--uc-text-muted);margin:0;">Dès que le dossier passe au statut « Résolu », le déclarant reçoit automatiquement une notification et un e-mail.</p>
-            </div>
+            <div class="home-map-caption"><x-icon name="globe" size="15" /> Carte interactive alimentée par OpenStreetMap</div>
         </div>
     </div>
 </section>
 
-<section class="section-block home-categories" aria-labelledby="home-categories-title">
+<section class="home-statistics" aria-labelledby="home-statistics-title">
     <div class="container">
-        <div class="section-header">
+        <div class="home-statistics-heading">
             <div>
-                <h2 id="home-categories-title">Les problèmes que vous pouvez signaler</h2>
-                <p>Choisissez une catégorie pour voir les signalements publics associés.</p>
+                <span class="home-section-kicker">UrbanCare en chiffres</span>
+                <h2 id="home-statistics-title">Des actions visibles, une ville après l’autre.</h2>
             </div>
-            <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">Parcourir les signalements</a>
+            <p>Indicateurs calculés à partir des signalements publics et des territoires actifs sur la plateforme.</p>
+        </div>
+        <div class="home-statistics-grid">
+            <article class="home-stat-card home-stat-card-navy">
+                <span class="home-stat-icon"><x-icon name="reports" size="20" /></span>
+                <div class="home-stat-value">{{ number_format($stats['total'], 0, ',', ' ') }}</div>
+                <h3>Signalements publics</h3>
+                <p>Incidents publiés et visibles sur la carte</p>
+            </article>
+            <article class="home-stat-card home-stat-card-green">
+                <span class="home-stat-icon"><x-icon name="check" size="20" /></span>
+                <div class="home-stat-value">{{ number_format($stats['resolved'], 0, ',', ' ') }}</div>
+                <h3>Problèmes résolus</h3>
+                <p>Interventions clôturées avec suivi</p>
+            </article>
+            <article class="home-stat-card home-stat-card-amber">
+                <span class="home-stat-icon"><x-icon name="history" size="20" /></span>
+                <div class="home-stat-value">{{ number_format($stats['in_progress'], 0, ',', ' ') }}</div>
+                <h3>Interventions en cours</h3>
+                <p>Dossiers actuellement pris en charge</p>
+            </article>
+            <article class="home-stat-card home-stat-card-teal">
+                <span class="home-stat-icon"><x-icon name="city" size="20" /></span>
+                <div class="home-stat-value">{{ number_format($stats['cities'], 0, ',', ' ') }}</div>
+                <h3>Villes couvertes</h3>
+                <p>Collectivités actives sur UrbanCare</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="home-process section-block" aria-labelledby="home-process-title">
+    <div class="container">
+        <div class="home-section-heading">
+            <div>
+                <span class="home-section-kicker">Un parcours simple</span>
+                <h2 id="home-process-title">Du signalement à la résolution.</h2>
+                <p>Chaque étape est tracée pour rapprocher les citoyens et les équipes municipales.</p>
+            </div>
+            <a href="{{ route('public.about') }}" class="btn btn-outline btn-sm">En savoir plus <x-icon name="arrow" size="15" /></a>
+        </div>
+
+        <div class="home-process-grid">
+            <article class="home-process-card">
+                <div class="home-process-card-top"><span class="home-process-number">01</span><span class="home-process-icon"><x-icon name="pin" size="21" /></span></div>
+                <h3>Signaler un problème</h3>
+                <p>Décrivez l’incident, ajoutez des photos et indiquez son emplacement sur la carte.</p>
+            </article>
+            <article class="home-process-card">
+                <div class="home-process-card-top"><span class="home-process-number">02</span><span class="home-process-icon"><x-icon name="check" size="21" /></span></div>
+                <h3>Validation et affectation</h3>
+                <p>Les services municipaux vérifient le dossier et le confient à l’équipe concernée.</p>
+            </article>
+            <article class="home-process-card">
+                <div class="home-process-card-top"><span class="home-process-number">03</span><span class="home-process-icon"><x-icon name="wrench" size="21" /></span></div>
+                <h3>Intervention sur le terrain</h3>
+                <p>Les agents prennent en charge le problème et documentent la réparation.</p>
+            </article>
+            <article class="home-process-card">
+                <div class="home-process-card-top"><span class="home-process-number">04</span><span class="home-process-icon"><x-icon name="notifications" size="21" /></span></div>
+                <h3>Notification automatique</h3>
+                <p>Le déclarant reçoit une mise à jour lorsque son signalement évolue.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="home-categories-section section-block" aria-labelledby="home-categories-title">
+    <div class="container">
+        <div class="home-section-heading">
+            <div>
+                <span class="home-section-kicker">À vous de signaler</span>
+                <h2 id="home-categories-title">Les problèmes que vous pouvez signaler.</h2>
+                <p>Choisissez une catégorie pour consulter les signalements publics associés.</p>
+            </div>
+            <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">Tous les signalements <x-icon name="arrow" size="15" /></a>
         </div>
 
         @if ($categories->isNotEmpty())
             <div class="home-category-grid">
                 @foreach ($categories as $category)
                     <a class="home-category-card" href="{{ route('public.reports.index', ['category_id' => $category->id]) }}">
-                        <span class="home-category-icon"><x-icon :name="$category->icon" /></span>
-                        <span>
+                        <span class="home-category-icon"><x-icon :name="$category->icon" size="20" /></span>
+                        <span class="home-category-copy">
                             <span class="home-category-name">{{ $category->name }}</span>
-                            <span class="home-category-meta">Voir les signalements</span>
+                            <span class="home-category-description">
+                                {{ filled($category->description) ? \Illuminate\Support\Str::limit($category->description, 72) : 'Voir les signalements de cette catégorie.' }}
+                            </span>
                         </span>
+                        <span class="home-category-arrow"><x-icon name="arrow" size="15" /></span>
                     </a>
                 @endforeach
             </div>
@@ -113,33 +191,38 @@
     </div>
 </section>
 
-<section class="section-block section-block-map">
+<section id="home-map-discovery" class="home-map-discovery section-block" aria-labelledby="home-map-title">
     <div class="container">
-        <div class="section-header">
+        <div class="home-map-discovery-header">
             <div>
-                <h2>Carte interactive des signalements au Maroc</h2>
-                <p style="color:var(--uc-text-muted);margin:0;">Données dynamiques issues de la base municipale (y compris les données de démonstration identifiées).</p>
+                <span class="home-section-kicker">La ville en un coup d’œil</span>
+                <h2 id="home-map-title">Découvrez les signalements près de chez vous.</h2>
+                <p>Explorez les incidents publiés au Maroc, filtrez par ville ou catégorie et consultez leur état d’avancement.</p>
             </div>
-            <a href="{{ route('public.map') }}" class="btn btn-primary btn-sm">Ouvrir la carte plein écran</a>
+            <a href="{{ route('public.map') }}" class="btn btn-primary">Explorer la carte du Maroc <x-icon name="arrow" size="16" /></a>
         </div>
 
-        <x-map-explorer
-            scope="public"
-            :categories="$categories"
-            :cities="$cities"
-            :statuses="\App\Enums\ReportStatus::publicVisible()"
-        />
+        <div class="home-map-discovery-panel">
+            <x-map-explorer
+                scope="public"
+                :categories="$categories"
+                :cities="$cities"
+                :statuses="\App\Enums\ReportStatus::publicVisible()"
+                heightClass="uc-map-box-home-discovery"
+            />
+        </div>
     </div>
 </section>
 
-<section class="section-block">
+<section class="home-recent-reports section-block" aria-labelledby="home-recent-title">
     <div class="container">
-        <div class="section-header">
+        <div class="home-section-heading">
             <div>
-                <h2>Derniers signalements publics</h2>
-                <p style="color:var(--uc-text-muted);margin:0;">Consultez l’état d’avancement des incidents dans les villes marocaines.</p>
+                <span class="home-section-kicker">Suivi public</span>
+                <h2 id="home-recent-title">Les derniers signalements.</h2>
+                <p>Consultez les dossiers partagés par les citoyens et suivez leur progression.</p>
             </div>
-            <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">Voir tous les signalements</a>
+            <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">Voir tous les signalements <x-icon name="arrow" size="15" /></a>
         </div>
 
         @if ($recentReports->isEmpty())
@@ -154,25 +237,25 @@
     </div>
 </section>
 
-<section class="section-block">
+<section class="home-engagement section-block" aria-labelledby="home-engagement-title">
     <div class="container">
-        <div class="home-cta-panel">
-            <div>
-                <span class="home-cta-eyebrow">Votre quartier compte</span>
-                <h2>Un problème dans votre rue ? Aidez votre ville à le résoudre.</h2>
-                <p>Partagez son emplacement et suivez les étapes de prise en charge depuis votre espace citoyen.</p>
+        <div class="home-engagement-panel">
+            <div class="home-engagement-mark"><x-icon name="city" size="28" /></div>
+            <div class="home-engagement-copy">
+                <span class="home-section-kicker">Votre quartier compte</span>
+                <h2 id="home-engagement-title">Votre ville mérite le meilleur. Chaque signalement compte.</h2>
+                <p>En signalant les problèmes de votre quartier, vous contribuez à améliorer votre environnement et à rendre les services municipaux plus efficaces.</p>
             </div>
-            @auth
-                <a href="{{ auth()->user()->isDeclarant() ? route('citizen.reports.create') : route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-lg">
-                    {{ auth()->user()->isDeclarant() ? 'Signaler un problème' : 'Accéder à mon espace' }}
-                </a>
-            @else
-                @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Créer un compte citoyen</a>
+            <div class="home-engagement-action">
+                @auth
+                    <a href="{{ auth()->user()->isDeclarant() ? route('citizen.reports.create') : route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-lg">
+                        {{ auth()->user()->isDeclarant() ? 'Participer maintenant' : 'Accéder à mon espace' }}
+                        <x-icon name="arrow" size="17" />
+                    </a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">Se connecter pour signaler</a>
-                @endif
-            @endauth
+                    <a href="{{ $registerEnabled ? route('register') : route('login') }}" class="btn btn-primary btn-lg">Participer maintenant <x-icon name="arrow" size="17" /></a>
+                @endauth
+            </div>
         </div>
     </div>
 </section>

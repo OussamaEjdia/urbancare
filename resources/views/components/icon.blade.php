@@ -69,6 +69,46 @@
             <circle cx="12" cy="12" r="8.5" />
             <path d="M3.8 12h16.4M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17" />
             @break
+        @case('road')
+            <path d="M8 3 4 21M16 3l4 18" />
+            <path d="M12 4v3m0 4v3m0 4v2" stroke-dasharray="2 2" />
+            @break
+        @case('light')
+            <path d="M8 20h8m-7-3h6" />
+            <path d="M9 17a6 6 0 1 1 6 0" />
+            <path d="M12 3v2m7 1.5-1.4 1.4M5.4 6.5 7 8M3 12h2m14 0h2" />
+            @break
+        @case('trash')
+            <path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            @break
+        @case('water')
+            <path d="M12 3s6 6.7 6 11a6 6 0 1 1-12 0c0-4.3 6-11 6-11Z" />
+            <path d="M9 15a3 3 0 0 0 3 3" />
+            @break
+        @case('tree')
+            <path d="M12 21v-7m0 0c-3 0-5-2-5-4a4 4 0 0 1 5-4 4 4 0 0 1 7 2c2 2 0 6-4 6" />
+            <path d="M12 10c-2-4-6-3-7-1-2 3 0 6 4 6" />
+            @break
+        @case('wrench')
+            <path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-3-3z" />
+            @break
+        @case('sign')
+            <path d="M12 21V9m0 0H5l2.5-3L5 3h14l-2.5 3L19 9h-7Z" />
+            @break
+        @case('pin')
+            <path d="M19 10c0 5-7 10.5-7 10.5S5 15 5 10a7 7 0 1 1 14 0Z" />
+            <circle cx="12" cy="10" r="2.3" />
+            @break
+        @case('check')
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 2.5 2.5L16.5 9" />
+            @break
+        @case('city')
+            <path d="M3 21h18M5 21V9l7-5 7 5v12M9 12h1m4 0h1m-6 4h1m4 0h1m-3 5v-4" />
+            @break
+        @case('arrow')
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+            @break
         @case('plus')
             <path d="M12 5v14M5 12h14" />
             @break

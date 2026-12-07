@@ -18,8 +18,9 @@
     <header class="public-header">
         <div class="container public-nav-inner">
             <a href="{{ route('home') }}" class="brand-lockup">
-                <span class="brand-mark">U<span class="brand-mark-accent">C</span></span>
-                <span>UrbanCare</span>
+                <span class="brand-mark"><x-icon name="city" size="20" /></span>
+                <span class="brand-wordmark">Urban<span>Care</span></span>
+                <span class="brand-region">Maroc</span>
             </a>
 
             <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation" aria-expanded="false">
@@ -80,19 +81,59 @@
         @yield('content')
     </main>
 
+    @php
+        $footerCategories = isset($categories)
+            ? $categories->take(5)
+            : \App\Models\Category::query()->active()->orderBy('sort_order')->limit(5)->get();
+        $footerSupportEmail = \App\Models\SystemSetting::getValue('support_email');
+    @endphp
     <footer class="public-footer">
-        <div class="container public-footer-grid">
-            <div class="public-footer-brand">
-                <strong>UrbanCare Maroc</strong>
-                <div>Plateforme citoyenne de signalement et de suivi des infrastructures urbaines.</div>
+        <div class="container">
+            <div class="public-footer-grid">
+                <div class="public-footer-brand">
+                    <a href="{{ route('home') }}" class="footer-brand-lockup">
+                        <span class="footer-brand-mark"><x-icon name="city" size="19" /></span>
+                        <span>UrbanCare <small>Maroc</small></span>
+                    </a>
+                    <p>La plateforme citoyenne pour signaler, localiser et suivre les problèmes urbains.</p>
+                    <span class="footer-brand-note"><x-icon name="pin" size="14" /> Au service des villes marocaines</span>
+                </div>
+
+                <div class="public-footer-column">
+                    <h2>Découvrir</h2>
+                    <a href="{{ route('public.map') }}">Carte du Maroc</a>
+                    <a href="{{ route('public.reports.index') }}">Signalements publics</a>
+                    <a href="{{ route('public.about') }}">À propos d’UrbanCare</a>
+                </div>
+
+                <div class="public-footer-column">
+                    <h2>Catégories</h2>
+                    @forelse ($footerCategories as $category)
+                        <a href="{{ route('public.reports.index', ['category_id' => $category->id]) }}">{{ $category->name }}</a>
+                    @empty
+                        <span class="footer-muted">Les catégories seront bientôt disponibles.</span>
+                    @endforelse
+                </div>
+
+                <div class="public-footer-column public-footer-contact">
+                    <h2>Participer</h2>
+                    @guest
+                        <a href="{{ route('login') }}">Se connecter</a>
+                        @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
+                            <a href="{{ route('register') }}">Créer un compte</a>
+                        @endif
+                    @else
+                        <a href="{{ route(auth()->user()->role->dashboardRoute()) }}">Mon espace</a>
+                    @endguest
+                    @if ($footerSupportEmail)
+                        <a class="footer-support-email" href="mailto:{{ $footerSupportEmail }}">{{ $footerSupportEmail }}</a>
+                    @endif
+                </div>
             </div>
-            <div class="public-footer-links">
-                <a href="{{ route('public.map') }}">Carte du Maroc</a>
-                <a href="{{ route('public.reports.index') }}">Signalements publics</a>
-                <a href="{{ route('public.about') }}">À propos</a>
-                @guest
-                    <a href="{{ route('login') }}">Espace membre</a>
-                @endguest
+
+            <div class="public-footer-bottom">
+                <span>© {{ now()->year }} UrbanCare Maroc</span>
+                <span>Une ville plus attentive commence avec vous.</span>
             </div>
         </div>
     </footer>
