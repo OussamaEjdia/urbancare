@@ -80,7 +80,6 @@
                 </div>
 
                 <div class="form-group">
-                    <p class="form-hint">Le titre, la description et l’emplacement pourront être publiés après validation. Évitez les coordonnées personnelles et les photos montrant des visages ou plaques d’immatriculation.</p>
                     <label class="form-label" for="images">Photographies (JPG, PNG, WEBP — max {{ \App\Models\SystemSetting::getValue('max_upload_mb', 5) }} Mo/fichier)</label>
                     <div class="upload-dropzone">
                         <input type="file" id="images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple data-image-preview="initial-preview-box">

@@ -9,6 +9,7 @@ use App\Models\Neighborhood;
 use App\Models\Report;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class PublicController extends Controller
@@ -24,7 +25,7 @@ class PublicController extends Controller
 
         $recentReports = Report::query()
             ->publicVisible()
-            ->with(['category', 'neighborhood.city', 'initialImages' => fn ($images) => $images->where('is_public', true)])
+            ->with(['category', 'neighborhood.city', 'initialImages'])
             ->latest()
             ->limit(6)
             ->get();
@@ -63,7 +64,7 @@ class PublicController extends Controller
 
         $reports = Report::query()
             ->publicVisible()
-            ->with(['category', 'neighborhood.city', 'initialImages' => fn ($images) => $images->where('is_public', true)])
+            ->with(['category', 'neighborhood.city', 'initialImages', 'reporter'])
             ->filter($filters)
             ->latest()
             ->paginate(9)
@@ -90,16 +91,17 @@ class PublicController extends Controller
 
     public function showReport(Report $report): View
     {
-        abort_unless($report->isPubliclyVisible(), 403);
+        Gate::authorize('view', $report);
 
         $report->load([
             'category',
             'neighborhood.city',
             'department',
-            'initialImages' => fn ($images) => $images->where('is_public', true),
-            'resolutionImages' => fn ($images) => $images->where('is_public', true),
-            'publicComments',
+            'initialImages',
+            'resolutionImages',
+            'publicComments.user',
             'statusHistories',
+            'reporter',
         ]);
 
         return view('public.reports.show', compact('report'));

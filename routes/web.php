@@ -111,7 +111,6 @@ Route::middleware(['auth', 'active.user', 'role:admin'])->prefix('admin')->name(
     Route::get('/carte', [AdminReportController::class, 'map'])->name('reports.map');
     Route::get('/signalements', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/signalements/{report}', [AdminReportController::class, 'show'])->name('reports.show');
-    Route::post('/signalements/{report}/photos/{reportImage}/visibilite', [AdminReportController::class, 'photoVisibility'])->name('reports.photos.visibility');
     Route::post('/signalements/{report}/valider', [AdminReportController::class, 'validateReport'])->name('reports.validate');
     Route::post('/signalements/{report}/rejeter', [AdminReportController::class, 'reject'])->name('reports.reject');
     Route::post('/signalements/{report}/affecter', [AdminReportController::class, 'assign'])->name('reports.assign');

@@ -53,6 +53,10 @@
                         <p style="margin:12px 0 0; color:#B91C1C;">
                             <strong>Motif du rejet :</strong> {{ $report->rejection_reason ?: $contextNote }}
                         </p>
+                    @elseif ($status === \App\Enums\ReportStatus::RESOLVED && ($report->resolution_note || $contextNote))
+                        <p style="margin:12px 0 0; color:#15803D;">
+                            <strong>Note d’intervention :</strong> {{ $report->resolution_note ?: $contextNote }}
+                        </p>
                     @endif
                 </div>
 

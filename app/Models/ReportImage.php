@@ -19,7 +19,6 @@ class ReportImage extends Model
         'mime_type',
         'file_size',
         'image_type',
-        'is_public',
     ];
 
     protected function casts(): array
@@ -27,7 +26,6 @@ class ReportImage extends Model
         return [
             'image_type' => ReportImageType::class,
             'file_size' => 'integer',
-            'is_public' => 'boolean',
         ];
     }
 

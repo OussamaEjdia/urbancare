@@ -1,12 +1,8 @@
 @extends('layouts.workspace')
 
 @section('title', 'Interventions assignées | UrbanCare')
-@section('page_title', 'Interventions actives')
-@section('page_subtitle', 'Traitez les dossiers validés ou en cours')
-
-@section('topbar_actions')
-    <a href="{{ route('agent.reports.history') }}" class="btn btn-outline btn-sm">Dossiers clôturés</a>
-@endsection
+@section('page_title', 'Signalements assignés')
+@section('page_subtitle', 'Filtrez et traitez les dossiers confiés à votre service')
 
 @section('content')
 <form method="GET" action="{{ route('agent.reports.index') }}" class="filter-bar">
@@ -67,7 +63,7 @@
             <x-empty-state title="Aucun signalement trouvé" message="Aucun dossier ne correspond aux critères sélectionnés." />
         @else
             <div class="table-responsive">
-                <table class="uc-table report-table">
+                <table class="uc-table">
                     <thead>
                         <tr>
                             <th>Réf.</th>
@@ -82,22 +78,22 @@
                     <tbody>
                         @foreach ($reports as $report)
                             <tr>
-                                <td data-label="Référence"><strong>#{{ $report->reference }}</strong></td>
-                                <td data-label="Signalement">
+                                <td><strong>#{{ $report->reference }}</strong></td>
+                                <td>
                                     <div style="font-weight:600;">{{ $report->title }}</div>
                                     <div style="font-size:0.78rem;color:var(--uc-text-subtle);">{{ $report->category?->name }}</div>
                                 </td>
-                                <td data-label="Lieu">{{ $report->neighborhood?->full_label }}</td>
-                                <td data-label="Attribution">
+                                <td>{{ $report->neighborhood?->full_label }}</td>
+                                <td>
                                     @if ($report->assignedAgent)
                                         <span>{{ $report->assignedAgent->name }}</span>
                                     @else
                                         <span class="badge badge-neutral">Service ({{ $report->department?->code }})</span>
                                     @endif
                                 </td>
-                                <td data-label="Statut"><x-status-badge :status="$report->status" /></td>
-                                <td data-label="Date">{{ $report->created_at?->format('d/m/Y') }}</td>
-                                <td class="report-table-actions">
+                                <td><x-status-badge :status="$report->status" /></td>
+                                <td>{{ $report->created_at?->format('d/m/Y') }}</td>
+                                <td>
                                     <a href="{{ route('agent.reports.show', $report) }}" class="btn btn-primary btn-sm">Ouvrir</a>
                                 </td>
                             </tr>

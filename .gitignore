@@ -1,11 +1,8 @@
 *.log
 .DS_Store
-.env
-.env.*
-!.env.example
-# Local copy of the earlier, separate six-service prototype.
-/microservices/
-/Start-UrbanCare-Microservices.bat
+/.env
+/.env.*
+!/.env.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
