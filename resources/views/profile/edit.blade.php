@@ -73,29 +73,26 @@
             <h2 class="card-title">Sécurité du mot de passe</h2>
         </div>
         <div class="card-body">
-            @if ($user->password_change_required)
-                <p role="status" class="form-hint">Choisissez un nouveau mot de passe pour accéder à votre espace.</p>
-            @endif
             <form method="POST" action="{{ route('profile.password') }}" data-loading-submit>
                 @csrf
                 @method('PUT')
 
                 <div class="form-group">
                     <label class="form-label" for="current_password">Mot de passe actuel <span class="required-mark">*</span></label>
-                    <input type="password" id="current_password" name="current_password" autocomplete="current-password" class="form-control" required>
+                    <input type="password" id="current_password" name="current_password" class="form-control" required>
                     @error('current_password') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="password">Nouveau mot de passe <span class="required-mark">*</span></label>
-                    <input type="password" id="password" name="password" autocomplete="new-password" class="form-control" required>
+                    <input type="password" id="password" name="password" class="form-control" required>
                     <span class="form-hint">Minimum 8 caractères avec lettres et chiffres.</span>
                     @error('password') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="password_confirmation">Confirmer le nouveau mot de passe <span class="required-mark">*</span></label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" class="form-control" required>
+                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required>
                 </div>
 
                 <button type="submit" class="btn btn-navy">Mettre à jour le mot de passe</button>

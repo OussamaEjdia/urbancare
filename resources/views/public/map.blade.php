@@ -3,10 +3,13 @@
 @section('title', 'Carte interactive du Maroc | UrbanCare')
 
 @section('content')
-<div class="container public-content-page">
+<div class="container" style="padding-block:1.75rem;">
     <div class="section-header">
         <div>
-            <h1>Carte des signalements</h1>
+            <h1 style="margin-bottom:0.25rem;">Carte interactive des signalements au Maroc</h1>
+            <p style="color:var(--uc-text-muted);margin:0;">
+                Filtrez les signalements publics par ville, quartier, catégorie ou statut. Les données personnelles des citoyens restent protégées.
+            </p>
         </div>
         @auth
             @if (auth()->user()->isDeclarant())

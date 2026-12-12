@@ -14,10 +14,8 @@
     $defaultZoom = \App\Models\SystemSetting::getValue('default_map_zoom', '6');
 @endphp
 
-<div class="map-explorer" data-map-explorer>
-    @unless ($compact)
-    <details class="map-filter-panel">
-        <summary>Filtres de la carte</summary>
+<div class="map-explorer {{ $compact ? 'map-explorer-compact' : '' }}" data-map-surface>
+    @if (! $compact)
     <form class="filter-bar" data-map-filters aria-label="Filtrer les signalements affichés sur la carte">
         <div>
             <label class="form-label" for="map_search">Recherche</label>
@@ -71,35 +69,37 @@
             <button type="button" class="btn btn-outline btn-sm" data-map-reset>Réinitialiser</button>
         </div>
     </form>
-    </details>
+    @endif
 
-    @endunless
+    <div class="map-explorer-meta">
+        <div class="map-explorer-feedback">
+            <span class="badge badge-neutral" data-map-count role="status" aria-live="polite">Chargement...</span>
+            <span class="map-feedback" data-map-status role="status" aria-live="polite">Initialisation de la carte du Maroc...</span>
+        </div>
+
+        @if (! $compact)
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.78rem;">
+            @foreach ($statuses as $st)
+                <span style="display:inline-flex;align-items:center;gap:0.3rem;">
+                    <span style="width:10px;height:10px;border-radius:50%;background:{{ $st->color() }};display:inline-block;"></span>
+                    {{ $st->label() }}
+                </span>
+            @endforeach
+        </div>
+        @endif
+    </div>
 
     <div
         class="uc-map-box {{ $heightClass }}"
         data-urbancare-map="explorer"
         data-map-scope="{{ $scope }}"
-        data-map-endpoint="{{ route('api.map.reports', absolute: false) }}"
+        data-map-endpoint="{{ route('api.map.reports') }}"
         data-default-lat="{{ $defaultLat }}"
         data-default-lng="{{ $defaultLng }}"
         data-default-zoom="{{ $defaultZoom }}"
         role="region"
         aria-label="Carte interactive des signalements au Maroc"
     ></div>
-    <div class="map-explorer-meta">
-        <div class="map-explorer-feedback">
-            <strong class="map-count" data-map-count></strong>
-            <span data-map-status role="status">Chargement de la carte…</span>
-            <button type="button" class="btn btn-sm btn-outline" data-map-retry hidden>Réessayer</button>
-        </div>
-        @unless ($compact)
-            <ul class="map-explorer-legend" aria-label="Légende des statuts">
-                @foreach ($statuses as $st)
-                    <li><span style="--pin-color:{{ $st->color() }}" aria-hidden="true"></span>{{ $st->label() }}</li>
-                @endforeach
-            </ul>
-        @endunless
-    </div>
 </div>
 
 @pushOnce('scripts')

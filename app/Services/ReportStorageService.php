@@ -7,19 +7,11 @@ use App\Models\Report;
 use App\Models\ReportImage;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-use RuntimeException;
-use Throwable;
 
 class ReportStorageService
 {
-    public const SANITIZED_PREFIX = 'sanitized/';
-
-    public function __construct(private readonly ReportPhotoSanitizer $photoSanitizer) {}
-
     public function generateUniqueReference(): string
     {
         $maxId = (int) Report::query()->max('id');
@@ -44,48 +36,32 @@ class ReportStorageService
         array $files,
         ReportImageType $type
     ): array {
-        $disk = Storage::disk('report-photos');
-        $paths = [];
+        $stored = [];
 
-        try {
-            return DB::transaction(function () use ($report, $uploader, $files, $type, $disk, &$paths): array {
-                $stored = [];
+        foreach ($files as $file) {
+            if (! $file instanceof UploadedFile || ! $file->isValid()) {
+                continue;
+            }
 
-                foreach ($files as $file) {
-                    $bytes = $file instanceof UploadedFile && $file->isValid() ? $file->get() : false;
-                    $jpeg = is_string($bytes) ? $this->photoSanitizer->toJpeg($bytes) : null;
+            $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+            $safeExtension = in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) ? $extension : 'jpg';
+            $filename = Str::uuid()->toString().'.'.$safeExtension;
+            $directory = "reports/{$report->id}/{$type->value}";
 
-                    if ($jpeg === null) {
-                        $field = $type === ReportImageType::INITIAL ? 'images' : 'resolution_images';
+            $path = $file->storeAs($directory, $filename, 'report-photos');
 
-                        throw ValidationException::withMessages([
-                            $field => 'Cette photo n’a pas pu être traitée. Choisissez une image JPEG, PNG ou WebP de 20 mégapixels maximum.',
-                        ]);
-                    }
-
-                    $path = self::SANITIZED_PREFIX."reports/{$report->id}/{$type->value}/".Str::uuid().'.jpg';
-                    $paths[] = $path;
-                    if (! $disk->put($path, $jpeg)) {
-                        throw new RuntimeException('Impossible d’enregistrer la photographie.');
-                    }
-
-                    $stored[] = ReportImage::query()->create([
-                        'report_id' => $report->id,
-                        'user_id' => $uploader->id,
-                        'image_path' => $path,
-                        'mime_type' => 'image/jpeg',
-                        'file_size' => strlen($jpeg),
-                        'image_type' => $type,
-                    ]);
-                }
-
-                return $stored;
-            });
-        } catch (Throwable $exception) {
-            $disk->delete($paths);
-
-            throw $exception;
+            $stored[] = ReportImage::query()->create([
+                'report_id' => $report->id,
+                'user_id' => $uploader->id,
+                'image_path' => $path,
+                'original_name' => Str::limit(basename($file->getClientOriginalName()), 240, ''),
+                'mime_type' => $file->getMimeType() ?: $file->getClientMimeType(),
+                'file_size' => $file->getSize(),
+                'image_type' => $type->value,
+            ]);
         }
+
+        return $stored;
     }
 
     public function deleteImage(ReportImage $image): void

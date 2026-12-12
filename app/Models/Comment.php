@@ -16,14 +16,12 @@ class Comment extends Model
         'user_id',
         'content',
         'is_internal',
-        'is_public',
     ];
 
     protected function casts(): array
     {
         return [
             'is_internal' => 'boolean',
-            'is_public' => 'boolean',
         ];
     }
 
@@ -39,7 +37,7 @@ class Comment extends Model
 
     public function scopePublicOnly(Builder $query): Builder
     {
-        return $query->where('is_internal', false)->where('is_public', true);
+        return $query->where('is_internal', false);
     }
 
     public function scopeInternalOnly(Builder $query): Builder

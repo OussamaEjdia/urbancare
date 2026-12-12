@@ -3,7 +3,7 @@
 @section('title', 'Signalements publics | UrbanCare Maroc')
 
 @section('content')
-<div class="container public-content-page">
+<div class="container" style="padding-block:1.75rem;">
     <div class="section-header">
         <div>
             <h1 style="margin-bottom:0.25rem;">Signalements publics</h1>

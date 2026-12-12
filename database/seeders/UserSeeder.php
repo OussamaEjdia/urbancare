@@ -7,7 +7,7 @@ use App\Models\City;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -22,12 +22,12 @@ class UserSeeder extends Seeder
         $departments = Department::query()->pluck('id', 'code');
         $cities = City::query()->pluck('id', 'slug');
 
-        User::query()->firstOrCreate(
+        User::query()->updateOrCreate(
             ['email' => 'admin@urbancare.ma'],
             [
                 'name' => 'Mounir El Fassi',
                 'phone' => '+212 661 00 00 01',
-                'password' => Str::password(32),
+                'password' => Hash::make('UrbanCare@2026'),
                 'role' => UserRole::ADMIN->value,
                 'city_id' => $cities['rabat'] ?? null,
                 'address' => 'Avenue Mohammed V, Rabat',
@@ -44,6 +44,7 @@ class UserSeeder extends Seeder
                 'phone' => '+212 661 11 22 01',
                 'dept' => 'VOIRIE',
                 'city' => 'casablanca',
+                'password' => 'Agent@2026',
             ],
             [
                 'email' => 'eclairage.agent@urbancare.ma',
@@ -51,6 +52,7 @@ class UserSeeder extends Seeder
                 'phone' => '+212 661 11 22 02',
                 'dept' => 'ECLAIRAGE',
                 'city' => 'rabat',
+                'password' => 'Agent@2026',
             ],
             [
                 'email' => 'proprete.agent@urbancare.ma',
@@ -58,6 +60,7 @@ class UserSeeder extends Seeder
                 'phone' => '+212 661 11 22 03',
                 'dept' => 'PROPRETE',
                 'city' => 'marrakech',
+                'password' => 'Agent@2026',
             ],
             [
                 'email' => 'assainissement.agent@urbancare.ma',
@@ -65,16 +68,17 @@ class UserSeeder extends Seeder
                 'phone' => '+212 661 11 22 04',
                 'dept' => 'ASSAINISSEMENT',
                 'city' => 'fes',
+                'password' => 'Agent@2026',
             ],
         ];
 
         foreach ($agents as $agent) {
-            User::query()->firstOrCreate(
+            User::query()->updateOrCreate(
                 ['email' => $agent['email']],
                 [
                     'name' => $agent['name'],
                     'phone' => $agent['phone'],
-                    'password' => Str::password(32),
+                    'password' => Hash::make($agent['password']),
                     'role' => UserRole::AGENT->value,
                     'department_id' => $departments[$agent['dept']] ?? null,
                     'city_id' => $cities[$agent['city']] ?? null,
@@ -103,12 +107,12 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($citizens as $citizen) {
-            User::query()->firstOrCreate(
+            User::query()->updateOrCreate(
                 ['email' => $citizen['email']],
                 [
                     'name' => $citizen['name'],
                     'phone' => $citizen['phone'],
-                    'password' => Str::password(32),
+                    'password' => Hash::make('Citoyen@2026'),
                     'role' => UserRole::DECLARANT->value,
                     'city_id' => $cities[$citizen['city']] ?? null,
                     'address' => $citizen['address'],

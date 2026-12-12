@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/urbancare.svg') }}">
     <title>@yield('title', 'UrbanCare — Espace de gestion')</title>
     @php
         $roleCss = match (auth()->user()?->role) {
@@ -27,7 +26,7 @@
     <div class="workspace-shell">
         <aside id="workspace-sidebar" class="workspace-sidebar" data-workspace-sidebar aria-label="Navigation principale">
             <a href="{{ route('home') }}" class="sidebar-brand">
-                <img class="uc-brand-symbol" src="{{ asset('images/urbancare.svg') }}" alt="" width="40" height="40">
+                <span class="sidebar-brand-mark">UC</span>
                 <div>
                     <div class="sidebar-brand-name">UrbanCare</div>
                     <div class="sidebar-brand-role">{{ auth()->user()->role->label() }}</div>

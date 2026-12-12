@@ -56,7 +56,12 @@ class ReportPolicy
 
     public function update(User $user, Report $report): bool
     {
-        return $report->reporter_id === $user->id && $report->status === ReportStatus::RECEIVED;
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $report->reporter_id === $user->id
+            && $report->status === ReportStatus::RECEIVED;
     }
 
     public function validateReport(User $user, Report $report): bool
@@ -75,7 +80,10 @@ class ReportPolicy
 
     public function assign(User $user, Report $report): bool
     {
-        return $user->isAdmin() && in_array($report->status, ReportStatus::agentQueue(), true);
+        return $user->isAdmin() && ! in_array($report->status, [
+            ReportStatus::RESOLVED,
+            ReportStatus::REJECTED,
+        ], true);
     }
 
     public function startProgress(User $user, Report $report): bool
@@ -127,15 +135,12 @@ class ReportPolicy
             return true;
         }
 
-        return $user->isAgent() && in_array($report->status, ReportStatus::agentQueue(), true)
-            && $this->agentCanAccess($user, $report);
+        return $user->isAgent() && $this->agentCanAccess($user, $report);
     }
 
     public function postInternalNote(User $user, Report $report): bool
     {
-        return $user->isAdmin() || ($user->isAgent()
-            && in_array($report->status, ReportStatus::agentQueue(), true)
-            && $this->agentCanAccess($user, $report));
+        return $this->viewInternalNotes($user, $report);
     }
 
     public function viewImage(?User $user, ReportImage $image): bool
@@ -146,23 +151,13 @@ class ReportPolicy
             return false;
         }
 
-        return ($image->is_public && $report->isPubliclyVisible())
-            || ($user?->is_active && ($user->isAdmin() || $report->reporter_id === $user->id
-                || $this->agentCanAccess($user, $report)));
+        return $this->view($user, $report);
     }
 
     public function agentCanAccess(User $agent, Report $report): bool
     {
         if (! $agent->isAgent()) {
             return false;
-        }
-
-        if ($report->status === ReportStatus::RECEIVED) {
-            return false;
-        }
-
-        if (in_array($report->status, ReportStatus::closed(), true)) {
-            return $report->assigned_agent_id === $agent->id || $report->resolved_by_id === $agent->id;
         }
 
         if ($report->assigned_agent_id === $agent->id) {
