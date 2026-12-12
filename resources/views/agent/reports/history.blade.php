@@ -8,10 +8,10 @@
 <div class="card">
     <div class="card-body">
         @if ($reports->isEmpty())
-            <x-empty-state title="Aucun dossier clôturé" message="Vos interventions résolues apparaîtront ici." />
+            <x-empty-state title="Aucun dossier clôturé" message="Les dossiers résolus ou rejetés qui vous sont rattachés apparaîtront ici." />
         @else
             <div class="table-responsive">
-                <table class="uc-table">
+                <table class="uc-table report-table">
                     <thead>
                         <tr>
                             <th>Référence</th>
@@ -26,13 +26,13 @@
                     <tbody>
                         @foreach ($reports as $report)
                             <tr>
-                                <td><strong>#{{ $report->reference }}</strong></td>
-                                <td>{{ $report->title }}</td>
-                                <td>{{ $report->neighborhood?->full_label }}</td>
-                                <td><x-status-badge :status="$report->status" /></td>
-                                <td>{{ $report->resolutionImages->count() }}</td>
-                                <td>{{ ($report->resolved_at ?? $report->updated_at)?->format('d/m/Y H:i') }}</td>
-                                <td>
+                                <td data-label="Référence"><strong>#{{ $report->reference }}</strong></td>
+                                <td data-label="Signalement">{{ $report->title }}</td>
+                                <td data-label="Lieu">{{ $report->neighborhood?->full_label }}</td>
+                                <td data-label="Statut"><x-status-badge :status="$report->status" /></td>
+                                <td data-label="Photos de résolution">{{ $report->resolutionImages->count() }}</td>
+                                <td data-label="Clôturé le">{{ ($report->resolved_at ?? $report->rejected_at ?? $report->updated_at)?->format('d/m/Y H:i') }}</td>
+                                <td class="report-table-actions">
                                     <a href="{{ route('agent.reports.show', $report) }}" class="btn btn-outline btn-sm">Consulter</a>
                                 </td>
                             </tr>

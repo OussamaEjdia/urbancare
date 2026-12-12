@@ -31,175 +31,279 @@ function createPinIcon(color = '#087F8C', size = 28) {
 }
 
 function addOsmTiles(map) {
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
+        referrerPolicy: 'origin',
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributeurs',
-    }).addTo(map);
+    });
+    const warning = document.createElement('div');
+    warning.className = 'map-tile-warning';
+    warning.hidden = true;
+    warning.innerHTML = '<span role="status">Le fond de carte est temporairement indisponible.</span> <button class="btn btn-outline btn-sm" type="button">Recharger le fond</button>';
+    map.getContainer().after(warning);
+
+    let failedTiles = 0;
+    let loadedTiles = 0;
+    tiles.on('loading', () => { failedTiles = loadedTiles = 0; });
+    tiles.on('tileerror', () => { failedTiles++; });
+    tiles.on('tileload', () => { loadedTiles++; });
+    tiles.on('load', () => { warning.hidden = failedTiles === 0 || loadedTiles > 0; });
+    warning.querySelector('button').addEventListener('click', () => tiles.redraw());
+    tiles.addTo(map);
+}
+
+function reportPreview(report, interactive) {
+    const preview = document.createElement('article');
+    preview.className = 'uc-map-preview';
+
+    const photo = document.createElement('div');
+    photo.className = 'uc-map-preview-photo';
+    const fallback = document.createElement('span');
+    fallback.textContent = 'Photo indisponible';
+    photo.append(fallback);
+    if (report.photo_url) {
+        const image = document.createElement('img');
+        image.alt = 'Photo du problème — ' + report.title;
+        image.decoding = 'async';
+        image.addEventListener('load', () => { fallback.hidden = true; }, { once: true });
+        image.addEventListener('error', () => image.remove(), { once: true });
+        image.src = report.photo_url;
+        photo.append(image);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'uc-map-preview-body';
+    const title = document.createElement('h3');
+    title.textContent = report.title;
+    body.append(title);
+
+    if (report.category_name) {
+        const category = document.createElement('p');
+        category.className = 'uc-map-preview-category';
+        category.textContent = report.category_name;
+        body.append(category);
+    }
+    if (report.description) {
+        const description = document.createElement('p');
+        description.textContent = report.description;
+        body.append(description);
+    }
+    if (interactive) {
+        const status = document.createElement('p');
+        status.className = 'uc-map-preview-category';
+        status.textContent = [report.status_label, report.reference, report.is_demo ? 'Démo' : ''].filter(Boolean).join(' · ');
+        body.append(status);
+        if (report.detail_url) {
+            const link = document.createElement('a');
+            link.className = 'uc-map-preview-link';
+            link.href = report.detail_url;
+            link.textContent = 'Consulter le dossier';
+            body.append(link);
+        }
+        if (report.address) {
+            const location = document.createElement('p');
+            location.textContent = report.address;
+            body.append(location);
+        }
+    }
+    preview.append(photo, body);
+    return preview;
+}
+
+function attachReportPreview(map, marker, report) {
+    const pin = marker.getElement();
+    pin.setAttribute('aria-label', report.title + ' — ' + report.status_label);
+    marker.bindPopup(() => reportPreview(report, true), {
+        className: 'uc-report-popup',
+        maxWidth: 250,
+        maxHeight: report.detail_url ? 310 : 240,
+        autoPanPadding: [16, 16],
+    });
+
+    let tooltip = null;
+    let hideTimer;
+    const closePreview = () => {
+        clearTimeout(hideTimer);
+        tooltip?.remove();
+        tooltip = null;
+    };
+    const scheduleClose = () => {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(closePreview, 140);
+    };
+    const showPreview = () => {
+        clearTimeout(hideTimer);
+        if (tooltip || marker.isPopupOpen()) return;
+        const point = map.latLngToContainerPoint(marker.getLatLng());
+        const size = map.getSize();
+        const direction = point.x < 135 ? 'right'
+            : point.x > size.x - 135 ? 'left'
+            : point.y < 245 ? 'bottom' : 'top';
+        const offset = { right: [14, -14], left: [-14, -14], bottom: [0, 5], top: [0, -36] }[direction];
+        tooltip = L.tooltip({ direction, offset, opacity: 1, interactive: true, className: 'uc-report-tooltip' })
+            .setContent(reportPreview(report, false))
+            .setLatLng(marker.getLatLng())
+            .addTo(map);
+        tooltip.getElement().addEventListener('pointerenter', () => clearTimeout(hideTimer));
+        tooltip.getElement().addEventListener('pointerleave', scheduleClose);
+    };
+
+    pin.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') showPreview();
+    });
+    pin.addEventListener('pointerleave', scheduleClose);
+    pin.addEventListener('focus', () => {
+        if (pin.matches(':focus-visible')) showPreview();
+    });
+    pin.addEventListener('blur', closePreview);
+    pin.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closePreview();
+        if (event.key === ' ') {
+            event.preventDefault();
+            marker.openPopup();
+        }
+    });
+    marker.on('popupopen remove', closePreview);
 }
 
 function initExplorerMap(container) {
     const scope = container.dataset.mapScope || 'public';
     const endpoint = container.dataset.mapEndpoint || '/api/map/reports';
-    const initialLat = parseFloat(container.dataset.defaultLat || MOROCCO_DEFAULT_CENTER[0]);
-    const initialLng = parseFloat(container.dataset.defaultLng || MOROCCO_DEFAULT_CENTER[1]);
-    const initialZoom = parseInt(container.dataset.defaultZoom || MOROCCO_DEFAULT_ZOOM, 10);
+    const initialLat = parseFloat(container.dataset.defaultLat);
+    const initialLng = parseFloat(container.dataset.defaultLng);
+    const initialZoom = parseInt(container.dataset.defaultZoom, 10);
+    const validCenter = Number.isFinite(initialLat) && Math.abs(initialLat) <= 90
+        && Number.isFinite(initialLng) && Math.abs(initialLng) <= 180;
+    const center = validCenter ? [initialLat, initialLng] : MOROCCO_DEFAULT_CENTER;
+    const zoom = Number.isFinite(initialZoom) ? initialZoom : MOROCCO_DEFAULT_ZOOM;
 
-    const map = L.map(container).setView([initialLat, initialLng], initialZoom);
+    const map = L.map(container, { minZoom: 2, maxZoom: 19 }).setView(center, zoom);
     addOsmTiles(map);
 
-    const markersLayer = L.layerGroup().addTo(map);
-    const mapSurface = container.closest('[data-map-surface]') || container.closest('.card') || document;
-    const filterForm = mapSurface.querySelector('[data-map-filters]');
-    const countBadge = mapSurface.querySelector('[data-map-count]');
-    const statusText = mapSurface.querySelector('[data-map-status]');
+    const markers = L.layerGroup().addTo(map);
+    const explorer = container.closest('[data-map-explorer]');
+    const form = explorer.querySelector('[data-map-filters]');
+    const count = explorer.querySelector('[data-map-count]');
+    const status = explorer.querySelector('[data-map-status]');
+    const retry = explorer.querySelector('[data-map-retry]');
 
-    let debounceTimer = null;
-    let moveTimer = null;
-    let activeRequest = null;
-    let suppressMoveRefresh = false;
+    let filterTimer;
+    let moveTimer;
+    let activeRequest;
+    let fitting = false;
+    let popupAutoPan = false;
+    let centerBeforePopup;
+    let lastFit = true;
 
-    async function loadReports(fitMapBounds = true) {
+    async function loadReports(fit = true) {
+        clearTimeout(moveTimer);
+        clearTimeout(filterTimer);
+        lastFit = fit;
         activeRequest?.abort();
-        activeRequest = new AbortController();
-        const params = new URLSearchParams();
-        params.set('scope', scope);
-
-        const bounds = map.getBounds();
-        params.set('south', String(bounds.getSouth()));
-        params.set('west', String(bounds.getWest()));
-        params.set('north', String(bounds.getNorth()));
-        params.set('east', String(bounds.getEast()));
-
-        if (filterForm) {
-            const formData = new FormData(filterForm);
-            for (const [k, v] of formData.entries()) {
-                if (String(v).trim() !== '') {
-                    params.set(k, String(v).trim());
-                }
+        const request = new AbortController();
+        activeRequest = request;
+        const params = new URLSearchParams({ scope });
+        if (form) {
+            for (const [name, value] of new FormData(form)) {
+                if (value.trim()) params.set(name, value.trim());
             }
         }
-
-        if (statusText) {
-            statusText.textContent = 'Chargement des signalements sur la carte...';
+        if (!fit) {
+            const bounds = map.getBounds();
+            const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+            params.set('south', clamp(bounds.getSouth(), 90));
+            params.set('west', clamp(bounds.getWest(), 180));
+            params.set('north', clamp(bounds.getNorth(), 90));
+            params.set('east', clamp(bounds.getEast(), 180));
         }
 
+        retry.hidden = true;
+        status.textContent = 'Chargement des signalements…';
         try {
-            const response = await fetch(`${endpoint}?${params.toString()}`, {
+            const response = await fetch(endpoint + '?' + params, {
                 headers: { Accept: 'application/json' },
-                signal: activeRequest.signal,
+                signal: request.signal,
             });
-            if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
+            if (!response.ok) throw new Error(String(response.status));
+            const { reports } = await response.json();
+            if (activeRequest !== request) return;
+
+            const positions = [];
+            markers.clearLayers();
+            for (const report of reports) {
+                if (!Number.isFinite(report.latitude) || !Number.isFinite(report.longitude)) continue;
+                const position = [report.latitude, report.longitude];
+                const marker = L.marker(position, {
+                    icon: createPinIcon(report.status_color || '#236457'),
+                    autoPanOnFocus: false,
+                }).addTo(markers);
+                attachReportPreview(map, marker, report);
+                positions.push(position);
             }
 
-            const payload = await response.json();
-            const reports = payload.reports || [];
-
-            markersLayer.clearLayers();
-            const coords = [];
-
-            reports.forEach((report) => {
-                if (typeof report.latitude !== 'number' || typeof report.longitude !== 'number') {
-                    return;
-                }
-
-                const marker = L.marker([report.latitude, report.longitude], {
-                    icon: createPinIcon(report.status_color || '#087F8C'),
-                });
-
-                const demoTag = report.is_demo
-                    ? '<span class="badge badge-demo" style="margin-inline-start:4px;">Démo</span>'
-                    : '';
-
-                const popupHtml = `
-                    <div class="uc-map-popup">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-                            <strong style="font-size:12px;color:#486581;">#${escapeHtml(report.reference)}</strong>
-                            <div>
-                                <span class="badge" style="background:${escapeHtml(report.status_color)};color:#fff;">${escapeHtml(report.status_label)}</span>
-                                ${demoTag}
-                            </div>
-                        </div>
-                        <h4>${escapeHtml(report.title)}</h4>
-                        <p><strong>Catégorie :</strong> ${escapeHtml(report.category_name)}</p>
-                        <p><strong>Lieu :</strong> ${escapeHtml([report.neighborhood_name, report.city_name].filter(Boolean).join(', ') || report.address)}</p>
-                        <p><strong>Date :</strong> ${escapeHtml(report.created_at)}</p>
-                        <a href="${escapeHtml(report.detail_url)}" class="btn btn-primary btn-sm" style="margin-top:6px;width:100%;">Consulter le dossier</a>
-                    </div>
-                `;
-
-                marker.bindPopup(popupHtml);
-                marker.addTo(markersLayer);
-                coords.push([report.latitude, report.longitude]);
-            });
-
-            if (countBadge) {
-                countBadge.textContent = payload.truncated
-                    ? `${reports.length} / ${payload.count} signalement(s) dans cette zone`
-                    : `${reports.length} signalement(s) affiché(s)`;
-            }
-            if (statusText) {
-                statusText.textContent = payload.truncated
-                    ? 'Plus de 300 signalements dans cette zone. Zoomez sur la carte pour afficher les autres.'
-                    : reports.length > 0
-                        ? 'Cliquez sur un marqueur pour consulter le détail.'
-                        : 'Aucun signalement ne correspond aux filtres sélectionnés.';
-            }
-
-            if (fitMapBounds && coords.length > 0) {
-                const bounds = L.latLngBounds(coords);
-                suppressMoveRefresh = true;
-                map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13, animate: false });
-                window.setTimeout(() => { suppressMoveRefresh = false; }, 100);
+            count.textContent = positions.length + (positions.length === 1 ? ' signalement' : ' signalements');
+            status.textContent = positions.length
+                ? 'Sélectionnez un repère pour consulter le dossier.'
+                : 'Aucun signalement dans cette vue.';
+            if (fit && positions.length) {
+                fitting = true;
+                map.fitBounds(L.latLngBounds(positions), { padding: [44, 44], maxZoom: 12, animate: false });
+                fitting = false;
             }
         } catch (error) {
-            if (error?.name === 'AbortError') return;
-            if (statusText) {
-                statusText.textContent = 'Impossible de charger les marqueurs pour le moment.';
-            }
+            if (error.name === 'AbortError' || activeRequest !== request) return;
+            status.textContent = 'Impossible d’actualiser les signalements.';
+            retry.hidden = false;
         }
     }
 
+    retry.addEventListener('click', () => loadReports(lastFit));
+    map.on('autopanstart', () => {
+        centerBeforePopup ??= map.getCenter();
+        popupAutoPan = true;
+    });
+    map.on('popupclose', () => {
+        if (!centerBeforePopup) return;
+        const center = centerBeforePopup;
+        centerBeforePopup = null;
+        fitting = true;
+        map.panTo(center, { animate: false });
+        fitting = false;
+    });
     map.on('moveend', () => {
-        if (suppressMoveRefresh) return;
+        if (popupAutoPan) {
+            // Refreshing the marker layer here would remove the popup just opened.
+            popupAutoPan = false;
+            return;
+        }
+        if (fitting) return;
+        centerBeforePopup = null;
         clearTimeout(moveTimer);
         moveTimer = setTimeout(() => loadReports(false), 220);
     });
 
-    if (filterForm) {
-        filterForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            loadReports(true);
+    if (form) {
+        const scheduleFilter = () => {
+            clearTimeout(filterTimer);
+            filterTimer = setTimeout(() => loadReports(), 320);
+        };
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            loadReports();
         });
-
-        filterForm.querySelectorAll('select, input[type="date"]').forEach((el) => {
-            el.addEventListener('change', () => {
-                // If city changed, center quickly if coords are present on option
-                if (el.matches('select[name="city_id"]')) {
-                    const opt = el.selectedOptions[0];
-                    if (opt?.dataset.lat && opt?.dataset.lng) {
-                        map.flyTo([parseFloat(opt.dataset.lat), parseFloat(opt.dataset.lng)], 11);
-                    }
-                }
-                loadReports(true);
-            });
-        });
-
-        const searchInput = filterForm.querySelector('input[name="search"]');
-        searchInput?.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => loadReports(true), 320);
-        });
-
-        filterForm.querySelector('[data-map-reset]')?.addEventListener('click', () => {
-            filterForm.reset();
-            map.setView([initialLat, initialLng], initialZoom);
-            loadReports(false);
+        form.addEventListener('change', scheduleFilter);
+        form.querySelector('input[name="search"]')?.addEventListener('input', scheduleFilter);
+        form.querySelector('[data-map-reset]')?.addEventListener('click', () => {
+            form.reset();
+            form.querySelector('[data-city-select]')?.dispatchEvent(new Event('change'));
+            map.setView(center, zoom);
+            loadReports();
         });
     }
 
-    loadReports(true);
+    loadReports();
 }
+
 
 function initPickerMap(container) {
     const latInput = document.getElementById(container.dataset.latInput || 'latitude');
@@ -407,23 +511,28 @@ function initPickerMap(container) {
 }
 
 function initSingleMap(container) {
-    const lat = parseFloat(container.dataset.lat || MOROCCO_DEFAULT_CENTER[0]);
-    const lng = parseFloat(container.dataset.lng || MOROCCO_DEFAULT_CENTER[1]);
+    const lat = parseFloat(container.dataset.lat);
+    const lng = parseFloat(container.dataset.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        container.textContent = 'L’emplacement de ce signalement est indisponible.';
+        return;
+    }
     const color = container.dataset.statusColor || '#087F8C';
-    const title = container.dataset.title || 'Signalement UrbanCare';
-    const address = container.dataset.address || '';
 
     const map = L.map(container).setView([lat, lng], 15);
     addOsmTiles(map);
 
-    const marker = L.marker([lat, lng], { icon: createPinIcon(color, 32) }).addTo(map);
-    marker.bindPopup(`
-        <div class="uc-map-popup">
-            <h4>${escapeHtml(title)}</h4>
-            <p>${escapeHtml(address)}</p>
-            <p style="font-size:11px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</p>
-        </div>
-    `).openPopup();
+    const marker = L.marker([lat, lng], { icon: createPinIcon(color, 32), autoPanOnFocus: false }).addTo(map);
+    attachReportPreview(map, marker, {
+        title: container.dataset.title,
+        status_label: container.dataset.statusLabel,
+        reference: container.dataset.reference,
+        category_name: container.dataset.category,
+        description: container.dataset.description,
+        photo_url: container.dataset.photo,
+        address: container.dataset.address,
+        is_demo: container.dataset.demo === '1',
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {

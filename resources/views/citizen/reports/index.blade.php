@@ -49,7 +49,7 @@
             />
         @else
             <div class="table-responsive">
-                <table class="uc-table">
+                <table class="uc-table report-table">
                     <thead>
                         <tr>
                             <th>Référence</th>
@@ -64,16 +64,16 @@
                     <tbody>
                         @foreach ($reports as $report)
                             <tr>
-                                <td><strong>#{{ $report->reference }}</strong></td>
-                                <td>
+                                <td data-label="Référence"><strong>#{{ $report->reference }}</strong></td>
+                                <td data-label="Signalement">
                                     <div style="font-weight:600;">{{ $report->title }}</div>
                                     <div style="font-size:0.78rem;color:var(--uc-text-subtle);">{{ $report->category?->name }}</div>
                                 </td>
-                                <td>{{ $report->neighborhood?->full_label }}</td>
-                                <td>{{ $report->department?->name ?? 'En attente' }}</td>
-                                <td><x-status-badge :status="$report->status" /></td>
-                                <td>{{ $report->created_at?->format('d/m/Y') }}</td>
-                                <td style="display:flex;gap:0.4rem;">
+                                <td data-label="Lieu">{{ $report->neighborhood?->full_label }}</td>
+                                <td data-label="Service">{{ $report->department?->name ?? 'En attente' }}</td>
+                                <td data-label="Statut"><x-status-badge :status="$report->status" /></td>
+                                <td data-label="Date">{{ $report->created_at?->format('d/m/Y') }}</td>
+                                <td class="report-table-actions">
                                     <a href="{{ route('citizen.reports.show', $report) }}" class="btn btn-primary btn-sm">Suivre</a>
                                     @can('update', $report)
                                         <a href="{{ route('citizen.reports.edit', $report) }}" class="btn btn-outline btn-sm">Modifier</a>

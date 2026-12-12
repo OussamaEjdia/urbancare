@@ -192,9 +192,9 @@ class ReportWorkflowService
         return DB::transaction(function () use ($report, $admin, $departmentId, $agentId, $note): Report {
             $locked = Report::query()->lockForUpdate()->findOrFail($report->id);
 
-            if (in_array($locked->status, [ReportStatus::RESOLVED, ReportStatus::REJECTED], true)) {
+            if (! in_array($locked->status, ReportStatus::agentQueue(), true)) {
                 throw ValidationException::withMessages([
-                    'assignment' => 'Un signalement clôturé ne peut plus être réaffecté.',
+                    'assignment' => 'Seuls les signalements validés ou en cours peuvent être affectés.',
                 ]);
             }
 
@@ -222,6 +222,8 @@ class ReportWorkflowService
                     'status' => 'Le passage en cours nécessite un signalement validé.',
                 ]);
             }
+
+            $actor->can('startProgress', $locked) || abort(403);
 
             // If a department agent claims an unassigned department report, record the assignment history
             if ($actor->isAgent() && $locked->assigned_agent_id === null) {
@@ -291,6 +293,8 @@ class ReportWorkflowService
                 ]);
             }
 
+            $actor->can('resolve', $locked) || abort(403);
+
             if ($resolutionFiles !== []) {
                 $this->storageService->storeImages($locked, $actor, $resolutionFiles, ReportImageType::RESOLUTION);
             }
@@ -341,7 +345,13 @@ class ReportWorkflowService
         });
     }
 
-    public function addComment(Report $report, User $author, string $content, bool $isInternal = false): Comment
+    public function addComment(
+        Report $report,
+        User $author,
+        string $content,
+        bool $isInternal = false,
+        bool $isPublic = false,
+    ): Comment
     {
         $canInternal = $author->isAdmin() || ($author->isAgent() && $author->can('postInternalNote', $report));
         if ($isInternal && ! $canInternal) {
@@ -353,6 +363,7 @@ class ReportWorkflowService
             'user_id' => $author->id,
             'content' => trim($content),
             'is_internal' => $isInternal && $canInternal,
+            'is_public' => ! $isInternal && $isPublic,
         ]);
     }
 
@@ -373,13 +384,7 @@ class ReportWorkflowService
                 ]);
             }
 
-            if ($resolvedDepartmentId === null) {
-                $resolvedDepartmentId = $agent->department_id;
-            } elseif ($agent->department_id !== null && $agent->department_id !== $resolvedDepartmentId) {
-                throw ValidationException::withMessages([
-                    'assigned_agent_id' => 'Cet agent n’appartient pas au service municipal sélectionné.',
-                ]);
-            }
+            $resolvedDepartmentId ??= $report->department_id ?? $agent->department_id;
         }
 
         if ($resolvedDepartmentId === null && $agentId === null) {
