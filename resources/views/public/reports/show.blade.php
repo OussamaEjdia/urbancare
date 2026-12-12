@@ -15,7 +15,7 @@
         <div class="card-header">
             <div>
                 <div style="font-size:0.84rem;color:var(--uc-text-muted);margin-bottom:0.2rem;">
-                    Référence #{{ $report->reference }} &bull; Publié par {{ $report->publicReporterAlias() }} le {{ $report->created_at?->format('d/m/Y à H:i') }}
+                    Référence #{{ $report->reference }} &bull; Signalé le {{ $report->created_at?->format('d/m/Y à H:i') }}
                 </div>
                 <h1 style="margin:0;font-size:1.45rem;">{{ $report->title }}</h1>
             </div>
@@ -48,13 +48,6 @@
             <h3 style="font-size:1rem;margin-bottom:0.4rem;">Description</h3>
             <p style="white-space:pre-line;color:var(--uc-text);margin-bottom:1.25rem;">{{ $report->description }}</p>
 
-            @if ($report->status === \App\Enums\ReportStatus::RESOLVED && $report->resolution_note)
-                <div class="alert alert-success">
-                    <div>
-                        <strong>Note de résolution :</strong> {{ $report->resolution_note }}
-                    </div>
-                </div>
-            @endif
         </div>
     </div>
 
@@ -65,15 +58,7 @@
                 <span style="font-size:0.8rem;color:var(--uc-text-muted);">{{ number_format($report->latitude, 5) }}, {{ number_format($report->longitude, 5) }}</span>
             </div>
             <div class="card-body">
-                <div
-                    class="uc-map-box uc-map-box-sm"
-                    data-urbancare-map="single"
-                    data-lat="{{ $report->latitude }}"
-                    data-lng="{{ $report->longitude }}"
-                    data-status-color="{{ $report->status->color() }}"
-                    data-title="#{{ $report->reference }} — {{ $report->title }}"
-                    data-address="{{ $report->address }}"
-                ></div>
+                <x-report-map :report="$report" />
             </div>
         </div>
 
@@ -90,9 +75,6 @@
                                 <x-status-badge :status="$history->to_status" />
                                 <span style="font-size:0.78rem;color:var(--uc-text-subtle);">{{ $history->created_at?->format('d/m/Y H:i') }}</span>
                             </div>
-                            @if ($history->comment)
-                                <p style="margin:0.4rem 0 0;font-size:0.86rem;color:var(--uc-text-muted);">{{ $history->comment }}</p>
-                            @endif
                         </li>
                     @endforeach
                 </ul>
@@ -144,7 +126,7 @@
                 <div style="border:1px solid var(--uc-border);border-radius:var(--uc-radius-sm);padding:0.85rem 1rem;margin-bottom:0.75rem;">
                     <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--uc-text-muted);margin-bottom:0.35rem;">
                         <strong>
-                            {{ $comment->user?->isDeclarant() ? $report->publicReporterAlias() : ($comment->user?->name ?? 'Service municipal') }}
+                            Service municipal
                         </strong>
                         <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
                     </div>

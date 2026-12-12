@@ -10,7 +10,7 @@
             <img src="{{ $cover->url }}" alt="Photo du signalement {{ $report->reference }}" loading="lazy">
         @else
             <div class="report-card-no-image">
-                Aucune photographie jointe
+                Aucune photo disponible
             </div>
         @endif
         <div class="report-card-flags">
@@ -43,7 +43,6 @@
         </p>
 
         <div class="report-card-footer">
-            <span>Par {{ $report->publicReporterAlias() }}</span>
             <a href="{{ route($routeName, $report) }}" class="btn btn-outline btn-sm">Consulter</a>
         </div>
     </div>

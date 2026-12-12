@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Neighborhood;
 use App\Models\Report;
 use App\Models\SystemSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class MapController extends Controller
 {
@@ -47,19 +50,23 @@ class MapController extends Controller
         ]);
 
         $query = Report::query()
-            ->with(['category', 'neighborhood.city'])
+            ->with([
+                'category',
+                'neighborhood.city',
+                'initialImages' => fn ($images) => $images->select(['id', 'report_id', 'is_public'])
+                    ->when($scope === 'public', fn ($q) => $q->where('is_public', true))
+                    ->orderBy('id')->limit(1),
+            ])
             ->filter($filters);
 
-        if ($request->filled(['south', 'west', 'north', 'east'])) {
-            $query->whereBetween('latitude', [(float) $request->query('south'), (float) $request->query('north')])
-                ->whereBetween('longitude', [(float) $request->query('west'), (float) $request->query('east')]);
-        }
+        $query->whereBetween('latitude', [(float) $request->query('south', -90), (float) $request->query('north', 90)])
+            ->whereBetween('longitude', [(float) $request->query('west', -180), (float) $request->query('east', 180)]);
 
         if ($scope === 'public') {
             $query->publicVisible();
         } elseif ($scope === 'agent') {
             $canClaimDepartmentReports = SystemSetting::isEnabled('allow_department_claim');
-            $query->where(function ($q) use ($user, $canClaimDepartmentReports) {
+            $query->whereIn('status', ReportStatus::agentQueue())->where(function ($q) use ($user, $canClaimDepartmentReports) {
                 $q->where('assigned_agent_id', $user->id);
                 if ($canClaimDepartmentReports && $user->department_id) {
                     $q->orWhere(function ($dq) use ($user) {
@@ -70,10 +77,8 @@ class MapController extends Controller
             });
         }
 
-        $count = (clone $query)->count();
         $reports = $query
             ->latest()
-            ->limit(300)
             ->get()
             ->map(function (Report $report) use ($scope) {
                 $detailUrl = match ($scope) {
@@ -82,6 +87,9 @@ class MapController extends Controller
                     default => route('public.reports.show', $report),
                 };
 
+                $photo = $report->initialImages->first();
+                $photo?->setRelation('report', $report);
+
                 return [
                     'id' => $report->id,
                     'reference' => $report->reference,
@@ -89,8 +97,12 @@ class MapController extends Controller
                     'status' => $report->status->value,
                     'status_label' => $report->status->label(),
                     'status_color' => $report->status->color(),
-                    'category_name' => $report->category?->name ?? 'Autre',
+                    'category_name' => $report->category?->name,
                     'category_color' => $report->category?->color ?? '#087F8C',
+                    'description' => Str::limit(Str::squish($report->description), 125, preserveWords: true),
+                    'photo_url' => $photo && Gate::allows('viewImage', $photo)
+                        ? route('reports.images.show', $photo, absolute: false)
+                        : null,
                     'city_name' => $report->neighborhood?->city?->name,
                     'neighborhood_name' => $report->neighborhood?->name,
                     'address' => $report->address,
@@ -104,9 +116,9 @@ class MapController extends Controller
             ->values();
 
         return response()->json([
-            'count' => $count,
+            'count' => $reports->count(),
             'displayed_count' => $reports->count(),
-            'truncated' => $count > $reports->count(),
+            'truncated' => false,
             'reports' => $reports,
         ]);
     }

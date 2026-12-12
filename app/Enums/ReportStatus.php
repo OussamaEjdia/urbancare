@@ -62,13 +62,24 @@ enum ReportStatus: string
         return in_array($next, $this->allowedTransitions(), true);
     }
 
+    /** @return list<self> */
+    public static function agentQueue(): array
+    {
+        return [self::VALIDATED, self::IN_PROGRESS];
+    }
+
+    /** @return list<self> */
+    public static function closed(): array
+    {
+        return [self::RESOLVED, self::REJECTED];
+    }
+
     /**
      * @return list<self>
      */
     public static function publicVisible(): array
     {
         return [
-            self::RECEIVED,
             self::VALIDATED,
             self::IN_PROGRESS,
             self::RESOLVED,

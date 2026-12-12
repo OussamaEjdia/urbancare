@@ -13,11 +13,16 @@ class StoreCommentRequest extends FormRequest
             return false;
         }
 
-        if ($this->boolean('is_internal')) {
-            return $this->user()->can('postInternalNote', $report);
+        if ($this->routeIs('citizen.reports.comments.store')) {
+            return $report->reporter_id === $this->user()->id;
         }
 
-        return $this->user()->can('comment', $report);
+        return $this->user()->can('postInternalNote', $report);
+    }
+
+    public function isInternal(): bool
+    {
+        return $this->input('is_internal') === null || $this->boolean('is_internal');
     }
 
     public function rules(): array

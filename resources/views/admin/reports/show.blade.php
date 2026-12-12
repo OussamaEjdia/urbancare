@@ -55,13 +55,15 @@
                 <h3 style="font-size:0.95rem;margin-bottom:0.35rem;">Description</h3>
                 <p style="white-space:pre-line;margin-bottom:1.25rem;">{{ $report->description }}</p>
 
+                @if ($report->initialImages->isNotEmpty() || $report->resolutionImages->isNotEmpty())
+                    <p class="form-hint">Avant d’autoriser une photo, vérifiez qu’elle ne montre aucun visage, plaque d’immatriculation ou renseignement personnel.</p>
+                @endif
+
                 @if ($report->initialImages->isNotEmpty())
                     <h4 style="font-size:0.88rem;margin-bottom:0.5rem;">Photographies initiales</h4>
                     <div class="photo-grid" style="margin-bottom:1.25rem;">
                         @foreach ($report->initialImages as $img)
-                            <a href="{{ $img->url }}" target="_blank" class="photo-card">
-                                <img src="{{ $img->url }}" alt="Photo initiale">
-                            </a>
+                            <x-report-photo-review :report="$report" :image="$img" alt="Photo initiale" />
                         @endforeach
                     </div>
                 @endif
@@ -70,9 +72,7 @@
                     <h4 style="font-size:0.88rem;margin-bottom:0.5rem;color:var(--uc-green);">Photos après réparation</h4>
                     <div class="photo-grid">
                         @foreach ($report->resolutionImages as $img)
-                            <a href="{{ $img->url }}" target="_blank" class="photo-card">
-                                <img src="{{ $img->url }}" alt="Photo résolution">
-                            </a>
+                            <x-report-photo-review :report="$report" :image="$img" alt="Photo de résolution" />
                         @endforeach
                     </div>
                 @endif
@@ -134,7 +134,7 @@
                             <div>
                                 <strong>{{ $comment->user?->name }}</strong>
                                 <span class="badge {{ $comment->is_internal ? 'badge-in-progress' : 'badge-neutral' }}">
-                                    {{ $comment->is_internal ? 'Note interne' : 'Public' }}
+                                    {{ $comment->is_internal ? 'Note interne' : ($comment->is_public ? 'Public' : 'Échange avec le déclarant') }}
                                 </span>
                             </div>
                             <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
@@ -151,13 +151,8 @@
                         <label class="form-label" for="content">Ajouter un commentaire ou note interne</label>
                         <textarea id="content" name="content" class="form-control" required></textarea>
                     </div>
-                    <div class="form-group">
-                        <label class="checkbox-row">
-                            <input type="checkbox" name="is_internal" value="1">
-                            <span>Note interne administrative (invisible pour le citoyen)</span>
-                        </label>
-                    </div>
-                    <button type="submit" class="btn btn-navy btn-sm">Publier</button>
+                    <x-report-comment-visibility />
+                    <button type="submit" class="btn btn-navy btn-sm">Enregistrer le message</button>
                 </form>
             </div>
         </div>
@@ -172,6 +167,7 @@
                 <div class="card-body">
                     <form method="POST" action="{{ route('admin.reports.validate', $report) }}" data-loading-submit>
                         @csrf
+                        <p class="form-hint">La validation publie le titre, la description et l’emplacement, ainsi que les photos déjà autorisées. Vérifiez qu’ils ne contiennent pas de données personnelles.</p>
                         <div class="form-group">
                             <label class="form-label" for="val_dept">Service municipal (optionnel)</label>
                             <select id="val_dept" name="department_id" class="form-select">
@@ -186,12 +182,13 @@
                             <select id="val_agent" name="assigned_agent_id" class="form-select">
                                 <option value="">Aucun agent pour l’instant</option>
                                 @foreach ($agents as $agent)
-                                    <option value="{{ $agent->id }}">{{ $agent->name }} ({{ $agent->department?->code }})</option>
+                                    <option value="{{ $agent->id }}">{{ $agent->name }}{{ $agent->department ? ' — '.$agent->department->name : '' }}</option>
                                 @endforeach
                             </select>
+                            <p class="form-hint">Vous pouvez choisir tout agent actif, même s’il appartient à un autre service.</p>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="val_note">Note de validation</label>
+                            <label class="form-label" for="val_note">Note interne de validation</label>
                             <input type="text" id="val_note" name="note" class="form-control" placeholder="Dossier recevable...">
                         </div>
                         <button type="submit" class="btn btn-primary" style="width:100%;">Valider ce signalement</button>
@@ -223,13 +220,14 @@
                                 <option value="">Tout agent du service</option>
                                 @foreach ($agents as $agent)
                                     <option value="{{ $agent->id }}" @selected(old('assigned_agent_id', $report->assigned_agent_id) == $agent->id)>
-                                        {{ $agent->name }} — {{ $agent->department?->name }}
+                                        {{ $agent->name }}{{ $agent->department ? ' — '.$agent->department->name : '' }}
                                     </option>
                                 @endforeach
                             </select>
+                            <p class="form-hint">Une affectation directe est possible pour toute catégorie.</p>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="assign_note">Note d’affectation</label>
+                            <label class="form-label" for="assign_note">Note interne d’affectation</label>
                             <textarea id="assign_note" name="note" class="form-control" style="min-height:70px;" placeholder="Instructions pour l’équipe..."></textarea>
                         </div>
                         <button type="submit" class="btn btn-navy" style="width:100%;">Enregistrer l’affectation</button>
@@ -265,7 +263,7 @@
                             <input type="file" id="admin_res_images" name="resolution_images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="admin_res_note">Note de résolution</label>
+                            <label class="form-label" for="admin_res_note">Note interne de résolution</label>
                             <textarea id="admin_res_note" name="resolution_note" class="form-control" style="min-height:70px;"></textarea>
                         </div>
                         <div class="form-group">
@@ -304,16 +302,7 @@
                 <h3 class="card-title">Carte & Chronologie</h3>
             </div>
             <div class="card-body">
-                <div
-                    class="uc-map-box uc-map-box-sm"
-                    style="margin-bottom:1rem;"
-                    data-urbancare-map="single"
-                    data-lat="{{ $report->latitude }}"
-                    data-lng="{{ $report->longitude }}"
-                    data-status-color="{{ $report->status->color() }}"
-                    data-title="#{{ $report->reference }}"
-                    data-address="{{ $report->address }}"
-                ></div>
+                <x-report-map :report="$report" class="report-map-before-timeline" />
 
                 <ul class="timeline">
                     @foreach ($report->statusHistories as $history)

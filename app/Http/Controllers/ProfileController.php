@@ -6,6 +6,7 @@ use App\Models\City;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -51,15 +52,27 @@ class ProfileController extends Controller
 
     public function updatePassword(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        $temporary = $user->password_change_required;
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => [
+                'required', 'confirmed', Password::min(8)->letters()->numbers(),
+                Rule::when($temporary, ['different:current_password']),
+            ],
         ]);
 
-        $request->user()->update([
-            'password' => Hash::make($validated['password']),
-        ]);
+        $user->password = Hash::make($validated['password']);
+        if ($temporary) {
+            $user->password_change_required = false;
+            $user->setRememberToken(Str::random(60));
+        }
+        $user->save();
 
-        return back()->with('success', 'Votre mot de passe a été modifié avec succès.');
+        $redirect = $temporary
+            ? redirect()->intended(route($user->role->dashboardRoute()))
+            : back();
+
+        return $redirect->with('success', 'Votre mot de passe a été modifié avec succès.');
     }
 }

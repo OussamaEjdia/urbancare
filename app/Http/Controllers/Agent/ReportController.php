@@ -39,6 +39,7 @@ class ReportController extends Controller
         }
 
         $query = Report::query()
+            ->whereIn('status', ReportStatus::agentQueue())
             ->with(['category', 'neighborhood.city', 'department', 'assignedAgent'])
             ->where(function (Builder $q) use ($agent, $filters, $canClaimDepartmentReports) {
                 if (($filters['assignment'] ?? '') === 'mine') {
@@ -54,20 +55,16 @@ class ReportController extends Controller
                         });
                     }
                 }
-            })
-            ->filter($filters);
+            });
 
-        $reports = $query->latest()->paginate(12)->withQueryString();
+        $statuses = ReportStatus::agentQueue();
+        $filters['status'] = in_array($filters['status'] ?? null, array_column($statuses, 'value'), true)
+            ? $filters['status']
+            : null;
+        $reports = $query->filter($filters)->latest()->paginate(12)->withQueryString();
         $categories = Category::query()->active()->get();
         $cities = City::query()->active()->orderBy('name')->get();
         $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
-        $statuses = [
-            ReportStatus::VALIDATED,
-            ReportStatus::IN_PROGRESS,
-            ReportStatus::RESOLVED,
-            ReportStatus::REJECTED,
-        ];
-
         return view('agent.reports.index', compact(
             'reports',
             'categories',
@@ -84,28 +81,22 @@ class ReportController extends Controller
         $agent = $request->user();
 
         $reports = Report::query()
+            ->whereIn('status', ReportStatus::closed())
             ->where(function (Builder $q) use ($agent) {
                 $q->where('resolved_by_id', $agent->id)
-                    ->orWhere(function (Builder $sub) use ($agent) {
-                        $sub->where('assigned_agent_id', $agent->id)
-                            ->whereIn('status', [ReportStatus::RESOLVED->value, ReportStatus::REJECTED->value]);
-                    });
+                    ->orWhere('assigned_agent_id', $agent->id);
             })
             ->with(['category', 'neighborhood.city', 'resolutionImages'])
-            ->latest('resolved_at')
-            ->latest()
+            ->orderByRaw('COALESCE(resolved_at, rejected_at, updated_at) DESC')
+            ->orderByDesc('id')
             ->paginate(12);
 
         return view('agent.reports.history', compact('reports'));
     }
 
-    public function show(Request $request, Report $report): View
+    public function show(Report $report): View
     {
-        $agent = $request->user();
-
-        if (! $agent->can('viewInternalNotes', $report) && $report->assigned_agent_id !== $agent->id) {
-            abort(403, 'Ce signalement n’est pas affecté à votre périmètre d’intervention.');
-        }
+        Gate::authorize('viewInternalNotes', $report);
 
         $report->load([
             'category',
@@ -165,13 +156,14 @@ class ReportController extends Controller
 
     public function storeComment(StoreCommentRequest $request, Report $report): RedirectResponse
     {
-        $isInternal = $request->boolean('is_internal');
+        $isInternal = $request->isInternal();
 
         $this->workflowService->addComment(
             $report,
             $request->user(),
             $request->validated('content'),
-            $isInternal
+            $isInternal,
+            isPublic: ! $isInternal,
         );
 
         return back()->with('success', $isInternal ? 'Note interne enregistrée.' : 'Commentaire public ajouté.');

@@ -17,6 +17,7 @@ use App\Services\ReportStorageService;
 use App\Services\ReportWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -84,14 +85,14 @@ class ReportController extends Controller
             'resolvedBy',
             'initialImages',
             'resolutionImages',
-            'publicComments.user',
-            'statusHistories.changer',
+            'reporterVisibleComments',
+            'statusHistories',
         ]);
 
         return view('citizen.reports.show', compact('report'));
     }
 
-    public function edit(Request $request, Report $report): View
+    public function edit(Report $report): View
     {
         Gate::authorize('update', $report);
 
@@ -108,21 +109,23 @@ class ReportController extends Controller
     {
         $data = $request->validated();
 
-        $report->update([
-            'title' => $data['title'],
-            'description' => $data['description'],
-            'category_id' => $data['category_id'],
-            'neighborhood_id' => $data['neighborhood_id'],
-            'address' => $data['address'],
-            'latitude' => round((float) $data['latitude'], 7),
-            'longitude' => round((float) $data['longitude'], 7),
-            'priority' => $data['priority'] ?? $report->priority->value,
-        ]);
+        DB::transaction(function () use ($request, $report, $data): void {
+            $locked = Report::query()->lockForUpdate()->findOrFail($report->id);
+            Gate::authorize('update', $locked);
 
-        $files = $request->file('images', []);
-        if ($files !== []) {
-            $this->storageService->storeImages($report, $request->user(), $files, ReportImageType::INITIAL);
-        }
+            $locked->update([
+                'title' => $data['title'],
+                'description' => $data['description'],
+                'category_id' => $data['category_id'],
+                'neighborhood_id' => $data['neighborhood_id'],
+                'address' => $data['address'],
+                'latitude' => round((float) $data['latitude'], 7),
+                'longitude' => round((float) $data['longitude'], 7),
+                'priority' => $data['priority'] ?? $locked->priority->value,
+            ]);
+
+            $this->storageService->storeImages($locked, $request->user(), $request->file('images', []), ReportImageType::INITIAL);
+        });
 
         return redirect()
             ->route('citizen.reports.show', $report)
