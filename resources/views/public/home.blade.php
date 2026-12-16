@@ -11,10 +11,10 @@
 <section class="home-hero" aria-labelledby="home-title">
     <div class="container home-hero-grid">
         <div class="home-hero-copy">
-            <span class="home-hero-kicker"><span class="home-hero-kicker-dot" aria-hidden="true"></span> Smart City Maroc <span class="home-hero-kicker-divider">/</span> Signalement géolocalisé</span>
-            <h1 id="home-title">Ensemble, améliorons <span>nos villes.</span></h1>
-            <p class="home-hero-lede">Signalez les problèmes urbains, suivez leur traitement et participez à la transformation de votre ville.</p>
-            <p class="home-hero-description">UrbanCare relie les citoyens aux services municipaux pour localiser les incidents, organiser les interventions et partager leur évolution.</p>
+            <span class="home-hero-kicker"><span class="home-hero-kicker-dot" aria-hidden="true"></span> Service public numérique <span class="home-hero-kicker-divider">/</span> Maroc</span>
+            <h1 id="home-title">Signaler un problème dans <span>votre ville.</span></h1>
+            <p class="home-hero-lede">Déclarez un incident, suivez sa prise en charge et voyez ce qui est résolu près de chez vous.</p>
+            <p class="home-hero-description">UrbanCare permet aux habitants et aux services municipaux de suivre les signalements au même endroit, avec une localisation claire et des mises à jour de statut.</p>
 
             <div class="home-hero-actions">
                 @auth
