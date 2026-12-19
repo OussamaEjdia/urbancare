@@ -146,6 +146,21 @@
         @case('plus')
             <path d="M12 5v14M5 12h14" />
             @break
+        @case('priority-low')
+            <path d="M4 19h4v-5H4zM10 19h4V9h-4zM16 19h4V4h-4z" opacity=".28" />
+            <path d="M4 19h4v-5H4z" fill="currentColor" />
+            @break
+        @case('priority-normal')
+            <path d="M4 19h4v-5H4zM10 19h4V9h-4zM16 19h4V4h-4z" opacity=".28" />
+            <path d="M4 19h4v-5H4zM10 19h4V9h-4z" fill="currentColor" />
+            @break
+        @case('priority-high')
+            <path d="M4 19h4v-5H4zM10 19h4V9h-4zM16 19h4V4h-4z" fill="currentColor" />
+            @break
+        @case('priority-urgent')
+            <path d="M10.4 4.6 2.8 18a1.7 1.7 0 0 0 1.5 2.5h15.4a1.7 1.7 0 0 0 1.5-2.5L13.6 4.6a1.8 1.8 0 0 0-3.2 0Z" />
+            <path d="M12 9v4.5m0 3.2h.01" stroke-width="2.2" />
+            @break
         @default
             <circle cx="12" cy="12" r="8.5" />
     @endswitch

@@ -1,3 +1,4 @@
+import './citizen-report-form';
 import './bootstrap';
 import './reactions';
 
