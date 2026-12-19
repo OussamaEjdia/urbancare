@@ -23,7 +23,7 @@ class MapController extends Controller
     public function predictions(Request $request): JsonResponse
     {
         $user = $request->user();
-        abort_unless($user && $user->is_active && $user->isAdmin(), 403, 'Accès réservé aux administrateurs.');
+        abort_unless($user && $user->is_active && $user->isAdmin(), 403, __('Accès réservé aux administrateurs.'));
 
         $request->validate([
             'south' => ['sometimes', 'numeric', 'between:-90,90'],
@@ -35,11 +35,11 @@ class MapController extends Controller
 
         $bounds = collect(['south', 'west', 'north', 'east'])->map(fn ($key) => $request->query($key));
         if ($bounds->filter(fn ($value) => $value !== null)->isNotEmpty() && $bounds->contains(null)) {
-            abort(422, 'Les quatre limites de la carte sont requises ensemble.');
+            abort(422, __('Les quatre limites de la carte sont requises ensemble.'));
         }
         if ($request->filled('south') && ((float) $request->query('south') > (float) $request->query('north')
             || (float) $request->query('west') > (float) $request->query('east'))) {
-            abort(422, 'Les limites géographiques sont invalides.');
+            abort(422, __('Les limites géographiques sont invalides.'));
         }
 
         $monthExpression = DB::connection()->getDriverName() === 'sqlite'
@@ -94,7 +94,7 @@ class MapController extends Controller
 
         return response()->json([
             'status' => $signals->isNotEmpty() ? 'ready' : ($evidenceCells ? 'no_recent_signal' : 'insufficient_history'),
-            'method' => 'Signal statistique de récurrence par cellule géographique arrondie (~1 km) et catégorie; aucune donnée personnelle utilisée.',
+            'method' => __('Signal statistique de récurrence par cellule géographique arrondie (~1 km) et catégorie; aucune donnée personnelle utilisée.'),
             'history_from' => $from->toDateString(),
             'history_to' => $to->toDateString(),
             'projection_days' => 90,
@@ -108,7 +108,7 @@ class MapController extends Controller
     public function agentRouteStops(Request $request): JsonResponse
     {
         $user = $request->user();
-        abort_unless($user && $user->is_active && $user->isAgent(), 403, 'Accès réservé aux agents municipaux.');
+        abort_unless($user && $user->is_active && $user->isAgent(), 403, __('Accès réservé aux agents municipaux.'));
 
         $stops = Report::query()
             ->with('category:id,name')
@@ -157,15 +157,15 @@ class MapController extends Controller
 
         if ($scope === 'admin') {
             if (! $user || ! $user->is_active || ! $user->isAdmin()) {
-                abort(403, 'Accès réservé aux administrateurs.');
+                abort(403, __('Accès réservé aux administrateurs.'));
             }
         } elseif ($scope === 'agent') {
             if (! $user || ! $user->is_active || ! $user->isAgent()) {
-                abort(403, 'Accès réservé aux agents municipaux.');
+                abort(403, __('Accès réservé aux agents municipaux.'));
             }
         } elseif ($scope === 'citizen') {
             if (! $user || ! $user->is_active || ! $user->isDeclarant()) {
-                abort(403, 'Accès réservé aux citoyens connectés.');
+                abort(403, __('Accès réservé aux citoyens connectés.'));
             }
         } else {
             $scope = 'public';
@@ -289,9 +289,9 @@ class MapController extends Controller
         $user = $request->user();
 
         if ($scope === 'admin') {
-            abort_unless($user && $user->is_active && $user->isAdmin(), 403, 'Accès réservé aux administrateurs.');
+            abort_unless($user && $user->is_active && $user->isAdmin(), 403, __('Accès réservé aux administrateurs.'));
         } elseif ($scope === 'agent') {
-            abort_unless($user && $user->is_active && $user->isAgent(), 403, 'Accès réservé aux agents municipaux.');
+            abort_unless($user && $user->is_active && $user->isAgent(), 403, __('Accès réservé aux agents municipaux.'));
             $canClaim = SystemSetting::isEnabled('allow_department_claim');
             $assignedToAgent = $report->assigned_agent_id === $user->id;
             $claimable = $canClaim && $user->department_id

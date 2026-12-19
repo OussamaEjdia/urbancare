@@ -18,7 +18,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Votre compte a été suspendu par l’administration.',
+                'email' => __('Votre compte a été suspendu par l’administration.'),
             ]);
         }
 

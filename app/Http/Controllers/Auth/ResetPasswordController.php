@@ -36,7 +36,7 @@ class ResetPasswordController extends Controller
             function ($user, string $password) {
                 if ($user->password_change_required && Hash::check($password, $user->password)) {
                     throw ValidationException::withMessages([
-                        'password' => 'Choisissez un mot de passe différent du mot de passe temporaire.',
+                        'password' => __('Choisissez un mot de passe différent du mot de passe temporaire.'),
                     ]);
                 }
 

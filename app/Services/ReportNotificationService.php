@@ -113,7 +113,7 @@ class ReportNotificationService
         }
 
         try {
-            Mail::to($reporter->email)->queue(new ReportStatusMail($report, $status, $note, $eventKind));
+            Mail::to($reporter->email)->locale(in_array($reporter->locale, \App\Support\Locales::codes(), true) ? $reporter->locale : 'fr')->queue(new ReportStatusMail($report, $status, $note, $eventKind));
 
             if (in_array($mailer, ['log', 'array'], true)) {
                 AuditLog::record('notification.email_dev_fallback', $report, [

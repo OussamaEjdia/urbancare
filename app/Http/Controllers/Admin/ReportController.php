@@ -124,7 +124,7 @@ class ReportController extends Controller
             $validated['note'] ?? null
         );
 
-        return back()->with('success', 'Le signalement a été validé avec succès et le déclarant a été notifié.');
+        return back()->with('success', __('Le signalement a été validé avec succès et le déclarant a été notifié.'));
     }
 
     public function reject(RejectReportRequest $request, Report $report): RedirectResponse
@@ -135,7 +135,7 @@ class ReportController extends Controller
             $request->validated('rejection_reason')
         );
 
-        return back()->with('success', 'Le signalement a été rejeté et le motif a été transmis au déclarant.');
+        return back()->with('success', __('Le signalement a été rejeté et le motif a été transmis au déclarant.'));
     }
 
     public function assign(AssignReportRequest $request, Report $report): RedirectResponse
@@ -150,7 +150,7 @@ class ReportController extends Controller
             $validated['note'] ?? null
         );
 
-        return back()->with('success', 'L’affectation a été enregistrée dans l’historique.');
+        return back()->with('success', __('L’affectation a été enregistrée dans l’historique.'));
     }
 
     public function start(Request $request, Report $report): RedirectResponse
@@ -163,7 +163,7 @@ class ReportController extends Controller
 
         $this->workflowService->startProgress($report, $request->user(), $validated['comment'] ?? null);
 
-        return back()->with('success', 'Le signalement est passé au statut « En cours ».');
+        return back()->with('success', __('Le signalement est passé au statut « En cours ».'));
     }
 
     public function resolve(ResolveReportRequest $request, Report $report): RedirectResponse
@@ -176,7 +176,7 @@ class ReportController extends Controller
             $request->boolean('resolution_confirmed')
         );
 
-        return back()->with('success', 'Signalement résolu avec succès. Le déclarant a été notifié automatiquement.');
+        return back()->with('success', __('Signalement résolu avec succès. Le déclarant a été notifié automatiquement.'));
     }
 
     public function photoVisibility(Request $request, Report $report, ReportImage $reportImage): RedirectResponse

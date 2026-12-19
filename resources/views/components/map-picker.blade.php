@@ -6,12 +6,12 @@
 
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Localisation sur la carte du Maroc <span class="required-mark" style="color:var(--uc-red);">*</span></h3>
+        <h3 class="card-title">{{ __('Localisation sur la carte du Maroc') }} <span class="required-mark" style="color:var(--uc-red);">*</span></h3>
         <span class="coords-pill" data-picker-coords>
             @if ($latitude && $longitude)
                 {{ number_format((float) $latitude, 5) }}, {{ number_format((float) $longitude, 5) }}
             @else
-                Cliquez sur la carte
+                {{ __('Cliquez sur la carte') }}
             @endif
         </span>
     </div>
@@ -22,11 +22,11 @@
                 type="text"
                 class="form-control"
                 data-map-search-input
-                aria-label="Rechercher une adresse au Maroc"
-                placeholder="Rechercher une ville, un quartier ou une rue au Maroc (ex : Agdal Rabat)..."
+                aria-label="{{ __('Rechercher une adresse au Maroc') }}"
+                placeholder="{{ __('Rechercher une ville, un quartier ou une rue au Maroc (ex : Agdal Rabat)...') }}"
             >
-            <button type="button" class="btn btn-navy btn-sm" data-map-search-btn>Rechercher</button>
-            <button type="button" class="btn btn-outline btn-sm" data-geolocate-btn>Ma position GPS</button>
+            <button type="button" class="btn btn-navy btn-sm" data-map-search-btn>{{ __('Rechercher') }}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-geolocate-btn>{{ __('Ma position GPS') }}</button>
         </div>
 
         <div data-map-search-results class="search-results-dropdown" style="margin-bottom:0.75rem;"></div>
@@ -38,11 +38,11 @@
             data-lng-input="longitude"
             data-address-input="{{ $addressInputId }}"
             role="region"
-            aria-label="Choisir l’emplacement du signalement sur la carte"
+            aria-label="{{ __('Choisir l’emplacement du signalement sur la carte') }}"
         ></div>
 
         <div class="map-feedback" data-picker-feedback role="status" aria-live="polite">
-            Cliquez sur la carte OpenStreetMap du Maroc ou déplacez le marqueur pour fixer les coordonnées GPS exactes.
+            {{ __('Cliquez sur la carte OpenStreetMap du Maroc ou déplacez le marqueur pour fixer les coordonnées GPS exactes.') }}
         </div>
 
         <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude', $latitude) }}">

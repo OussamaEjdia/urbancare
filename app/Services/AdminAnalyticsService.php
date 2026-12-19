@@ -43,7 +43,7 @@ class AdminAnalyticsService
         $createdCurrent = $this->dailyCounts($criteria, $from, $to, 'created_at');
         $createdValues = $this->bucketCounts($createdCurrent, $from, $granularity, count($buckets));
         $evolutionDatasets = [[
-            'label' => 'Période sélectionnée',
+            'label' => __('Période sélectionnée'),
             'data' => $createdValues,
         ]];
 
@@ -51,7 +51,7 @@ class AdminAnalyticsService
             [$previousFrom, $previousTo] = $this->previousRange($from, $to, $granularity, count($buckets));
             $createdPrevious = $this->dailyCounts($criteria, $previousFrom, $previousTo, 'created_at');
             $evolutionDatasets[] = [
-                'label' => 'Période précédente',
+                'label' => __('Période précédente'),
                 'data' => $this->bucketCounts($createdPrevious, $previousFrom, $granularity, count($buckets)),
             ];
         }
@@ -159,7 +159,7 @@ class AdminAnalyticsService
                     'average_hours' => $performanceHours,
                 ],
                 'by_category' => [
-                    'labels' => $categories->pluck('name')->values()->all(),
+                    'labels' => $categories->map(fn (Category $category) => \App\Support\CatalogText::label($category->name))->values()->all(),
                     'data' => $categories->pluck('reports_count')->map(fn ($count) => (int) $count)->values()->all(),
                     'colors' => $categories->map(fn (Category $category) => $category->color ?: '#28725E')->values()->all(),
                 ],
@@ -245,16 +245,16 @@ class AdminAnalyticsService
         while ($cursor->lte($to) && count($buckets) < 1200) {
             $index = count($buckets) + 1;
             $label = match ($granularity) {
-                'weekly' => 'Semaine '.$index,
-                'monthly' => ucfirst($cursor->copy()->locale('fr')->translatedFormat('M Y')),
+                'weekly' => __('Semaine :number', ['number' => $index]),
+                'monthly' => ucfirst($cursor->copy()->locale(app()->getLocale())->translatedFormat('M Y')),
                 'yearly' => $cursor->format('Y'),
-                default => $cursor->copy()->locale('fr')->translatedFormat('j M'),
+                default => $cursor->copy()->locale(app()->getLocale())->translatedFormat('j M'),
             };
             $buckets[] = ['label' => $label];
             $cursor->{$step}();
         }
 
-        return $buckets ?: [['label' => $from->copy()->locale('fr')->translatedFormat('j M')]];
+        return $buckets ?: [['label' => $from->copy()->locale(app()->getLocale())->translatedFormat('j M')]];
     }
 
     /** @param array<string, int> $dailyCounts

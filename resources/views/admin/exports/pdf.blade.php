@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <title>Rapport UrbanCare</title>
+    <title>{{ __('Rapport UrbanCare') }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #102A43; }
         .header { background: #102A43; color: #FFFFFF; padding: 14px 18px; margin-bottom: 14px; }
@@ -19,31 +19,31 @@
 </head>
 <body>
     <div class="header">
-        <h1>UrbanCare Maroc — Rapport de suivi des signalements</h1>
-        <p>Généré le {{ $generatedAt->format('d/m/Y à H:i') }} &bull; {{ $reports->count() }} dossier(s) inclus</p>
+        <h1>{{ __('UrbanCare Maroc — Rapport de suivi des signalements') }}</h1>
+        <p>{{ __('Généré le :date · :count dossiers inclus', ['date' => $generatedAt->format('d/m/Y H:i'), 'count' => $reports->count()]) }}</p>
     </div>
 
     <table class="kpis">
         <tr>
-            <td><strong>{{ $kpis['total'] }}</strong>Total</td>
-            <td><strong>{{ $kpis['received'] }}</strong>Reçus</td>
-            <td><strong>{{ $kpis['validated'] }}</strong>Validés</td>
-            <td><strong>{{ $kpis['in_progress'] }}</strong>En cours</td>
-            <td><strong>{{ $kpis['resolved'] }}</strong>Résolus ({{ $kpis['resolution_rate'] }}%)</td>
-            <td><strong>{{ $kpis['rejected'] }}</strong>Rejetés</td>
+            <td><strong>{{ $kpis['total'] }}</strong>{{ __('Total') }}</td>
+            <td><strong>{{ $kpis['received'] }}</strong>{{ __('Reçus') }}</td>
+            <td><strong>{{ $kpis['validated'] }}</strong>{{ __('Validés') }}</td>
+            <td><strong>{{ $kpis['in_progress'] }}</strong>{{ __('En cours') }}</td>
+            <td><strong>{{ $kpis['resolved'] }}</strong>{{ __('Résolus') }} ({{ $kpis['resolution_rate'] }}%)</td>
+            <td><strong>{{ $kpis['rejected'] }}</strong>{{ __('Rejetés') }}</td>
         </tr>
     </table>
 
     <table class="data">
         <thead>
             <tr>
-                <th>Réf.</th>
-                <th>Titre</th>
-                <th>Catégorie</th>
-                <th>Ville / Quartier</th>
-                <th>Service & Agent</th>
-                <th>Statut</th>
-                <th>Créé le</th>
+                <th>{{ __('Réf.') }}</th>
+                <th>{{ __('Titre') }}</th>
+                <th>{{ __('Catégorie') }}</th>
+                <th>{{ __('Ville / Quartier') }}</th>
+                <th>{{ __('Service & Agent') }}</th>
+                <th>{{ __('Statut') }}</th>
+                <th>{{ __('Créé le') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -51,10 +51,10 @@
                 <tr>
                     <td><strong>#{{ $report->reference }}</strong></td>
                     <td>{{ $report->title }}</td>
-                    <td>{{ $report->category?->name }}</td>
+                    <td>{{ \App\Support\CatalogText::label($report->category?->name) }}</td>
                     <td>{{ $report->neighborhood?->full_label }}</td>
                     <td>
-                        {{ $report->department?->name ?? 'Non affecté' }}
+                        {{ \App\Support\CatalogText::label($report->department?->name) ?? __('Non affecté') }}
                         @if ($report->assignedAgent)
                             <br><small>{{ $report->assignedAgent->name }}</small>
                         @endif

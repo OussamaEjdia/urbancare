@@ -68,6 +68,8 @@ class ReportStatusNotification extends Notification
 
         return [
             'type' => 'report_status',
+            'event_kind' => $this->eventKind,
+            'department' => $this->report->department?->name,
             'report_id' => $this->report->id,
             'reference' => $this->report->reference,
             'title' => $this->report->title,

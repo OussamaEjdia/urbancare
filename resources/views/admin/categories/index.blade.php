@@ -1,74 +1,74 @@
 @extends('layouts.workspace')
 
-@section('title', 'Category Management | UrbanCare')
-@section('page_title', 'Category Management')
-@section('page_subtitle', 'Find and manage report categories')
+@section('title', __('Category Management | UrbanCare'))
+@section('page_title', __('Category Management'))
+@section('page_subtitle', __('Find and manage report categories'))
 
 @section('content')
 <div class="category-management-page">
     <header class="category-management-heading">
         <div>
-            <h1>Category Management</h1>
-            <p>Find and manage report categories.</p>
+            <h1>{{ __('Category Management') }}</h1>
+            <p>{{ __('Find and manage report categories.') }}</p>
         </div>
         <button type="button" class="btn btn-primary" data-category-add-toggle aria-expanded="{{ old('_category_form') === 'create' && $errors->any() ? 'true' : 'false' }}" aria-controls="category-create-panel">
             <x-icon name="plus" size="17" />
-            <span>Add Category</span>
+            <span>{{ __('Add Category') }}</span>
         </button>
     </header>
 
     <section id="category-create-panel" class="category-create-panel" @if (!(old('_category_form') === 'create' && $errors->any())) hidden @endif aria-labelledby="category-create-title">
-        <h2 id="category-create-title">Add a category</h2>
+        <h2 id="category-create-title">{{ __('Add a category') }}</h2>
         <form method="POST" action="{{ route('admin.categories.store') }}" data-loading-submit class="category-short-form">
             @csrf
             <input type="hidden" name="_category_form" value="create">
             <div class="category-short-form-fields">
                 <div class="form-group">
-                    <label class="form-label" for="new-category-name">Name <span class="required-mark">*</span></label>
+                    <label class="form-label" for="new-category-name">{{ __('Name') }} <span class="required-mark">*</span></label>
                     <input type="text" id="new-category-name" name="name" value="{{ old('_category_form') === 'create' ? old('name') : '' }}" class="form-control" maxlength="120" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="new-category-description">Description</label>
+                    <label class="form-label" for="new-category-description">{{ __('Description') }}</label>
                     <input type="text" id="new-category-description" name="description" value="{{ old('_category_form') === 'create' ? old('description') : '' }}" class="form-control" maxlength="1000">
                 </div>
             </div>
 
             <details class="category-advanced-settings">
-                <summary>More settings</summary>
+                <summary>{{ __('More settings') }}</summary>
                 <div class="category-advanced-fields">
                     <div class="form-group">
-                        <label class="form-label" for="new-category-department">Default service</label>
+                        <label class="form-label" for="new-category-department">{{ __('Default service') }}</label>
                         <select id="new-category-department" name="default_department_id" class="form-select">
-                            <option value="">None</option>
+                            <option value="">{{ __('None') }}</option>
                             @foreach ($departments as $department)
-                                <option value="{{ $department->id }}" @selected(old('_category_form') === 'create' && old('default_department_id') == $department->id)>{{ $department->name }}</option>
+                                <option value="{{ $department->id }}" @selected(old('_category_form') === 'create' && old('default_department_id') == $department->id)>{{ \App\Support\CatalogText::label($department->name) }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="new-category-color">Color</label>
+                        <label class="form-label" for="new-category-color">{{ __('Color') }}</label>
                         <input type="text" id="new-category-color" name="color" value="{{ old('_category_form') === 'create' ? old('color', '#087F8C') : '#087F8C' }}" class="form-control" maxlength="20" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="new-category-order">Display order</label>
+                        <label class="form-label" for="new-category-order">{{ __('Display order') }}</label>
                         <input type="number" id="new-category-order" name="sort_order" value="{{ old('_category_form') === 'create' ? old('sort_order', 10) : 10 }}" class="form-control" min="0" max="999">
                     </div>
                 </div>
             </details>
 
             <div class="category-form-actions">
-                <button type="submit" class="btn btn-primary">Add Category</button>
-                <button type="button" class="btn btn-outline" data-category-create-cancel>Cancel</button>
+                <button type="submit" class="btn btn-primary">{{ __('Add Category') }}</button>
+                <button type="button" class="btn btn-outline" data-category-create-cancel>{{ __('Cancel') }}</button>
             </div>
         </form>
     </section>
 
     <div class="category-list-toolbar">
-        <h2>Categories <span>({{ $categories->count() }})</span></h2>
+        <h2>{{ __('Categories') }} <span>({{ $categories->count() }})</span></h2>
         <label class="category-search">
             <x-icon name="search" size="18" />
-            <span class="sr-only">Search categories</span>
-            <input type="search" data-category-search placeholder="Search categories…" autocomplete="off">
+            <span class="sr-only">{{ __('Search categories') }}</span>
+            <input type="search" data-category-search placeholder="{{ __('Search categories…') }}" autocomplete="off">
         </label>
     </div>
 
@@ -76,10 +76,10 @@
         <table class="uc-table category-management-table">
             <thead>
                 <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">{{ __('Name') }}</th>
+                    <th scope="col">{{ __('Description') }}</th>
+                    <th scope="col">{{ __('Status') }}</th>
+                    <th scope="col">{{ __('Actions') }}</th>
                 </tr>
             </thead>
             <tbody data-category-table-body>
@@ -89,25 +89,25 @@
                         $searchText = \Illuminate\Support\Str::lower($category->name.' '.$category->description);
                     @endphp
                     <tr data-category-main-row data-category-key="{{ $category->id }}" data-search-text="{{ $searchText }}">
-                        <td data-label="Name"><strong class="category-name">{{ $category->name }}</strong></td>
-                        <td data-label="Description"><span class="category-description">{{ $category->description ?: '—' }}</span></td>
-                        <td data-label="Status"><span class="category-status {{ $category->is_active ? 'is-active' : 'is-inactive' }}">{{ $category->is_active ? 'Active' : 'Inactive' }}</span></td>
-                        <td data-label="Actions">
+                        <td data-label="{{ __('Name') }}"><strong class="category-name">{{ \App\Support\CatalogText::label($category->name) }}</strong></td>
+                        <td data-label="{{ __('Description') }}"><span class="category-description">{{ \App\Support\CatalogText::label($category->description) ?: '—' }}</span></td>
+                        <td data-label="{{ __('Status') }}"><span class="category-status {{ $category->is_active ? 'is-active' : 'is-inactive' }}">{{ $category->is_active ? __('Active') : __('Inactive') }}</span></td>
+                        <td data-label="{{ __('Actions') }}">
                             <div class="category-row-actions">
-                                <button type="button" class="category-icon-button" data-category-edit-toggle aria-controls="category-edit-{{ $category->id }}" aria-expanded="{{ $editFormMatchesOld ? 'true' : 'false' }}" title="Edit {{ $category->name }}" aria-label="Edit {{ $category->name }}">
+                                <button type="button" class="category-icon-button" data-category-edit-toggle aria-controls="category-edit-{{ $category->id }}" aria-expanded="{{ $editFormMatchesOld ? 'true' : 'false' }}" title="{{ __('Modifier :category', ['category' => \App\Support\CatalogText::label($category->name)]) }}" aria-label="{{ __('Modifier :category', ['category' => \App\Support\CatalogText::label($category->name)]) }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>
                                 </button>
                                 @if ($category->reports_count > 0)
-                                    <span class="category-delete-wrap" title="This category is used by {{ $category->reports_count }} report(s). Reassign those reports before deleting it.">
-                                        <button type="button" class="category-icon-button is-danger" aria-label="Delete {{ $category->name }} unavailable" disabled>
+                                    <span class="category-delete-wrap" title="{{ __('Cette catégorie est utilisée par :count signalement(s). Réaffectez-les avant de la supprimer.', ['count' => $category->reports_count]) }}">
+                                        <button type="button" class="category-icon-button is-danger" aria-label="{{ __('Supprimer :category', ['category' => \App\Support\CatalogText::label($category->name)]) }} unavailable" disabled>
                                             <x-icon name="trash" size="17" />
                                         </button>
                                     </span>
                                 @else
-                                    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm="Delete ‘{{ $category->name }}’? This cannot be undone." data-loading-submit>
+                                    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm="{{ __('Supprimer « :category » ? Cette action est irréversible.', ['category' => \App\Support\CatalogText::label($category->name)]) }}" data-loading-submit>
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="category-icon-button is-danger" title="Delete {{ $category->name }}" aria-label="Delete {{ $category->name }}">
+                                        <button type="submit" class="category-icon-button is-danger" title="{{ __('Supprimer :category', ['category' => \App\Support\CatalogText::label($category->name)]) }}" aria-label="{{ __('Supprimer :category', ['category' => \App\Support\CatalogText::label($category->name)]) }}">
                                             <x-icon name="trash" size="17" />
                                         </button>
                                     </form>
@@ -116,7 +116,7 @@
                         </td>
                     </tr>
                     <tr id="category-edit-{{ $category->id }}" class="category-edit-row" data-category-detail-row data-category-key="{{ $category->id }}" @if (!$editFormMatchesOld) hidden @endif>
-                        <td colspan="4" data-label="Edit category">
+                        <td colspan="4" data-label="{{ __('Edit category') }}">
                             <form method="POST" action="{{ route('admin.categories.update', $category) }}" data-loading-submit class="category-short-form">
                                 @csrf
                                 @method('PUT')
@@ -126,57 +126,57 @@
                                 @php($editValue = fn (string $key, mixed $fallback) => $editFormMatchesOld ? old($key, $fallback) : $fallback)
                                 <div class="category-short-form-fields">
                                     <div class="form-group">
-                                        <label class="form-label" for="category-name-{{ $category->id }}">Name <span class="required-mark">*</span></label>
-                                        <input type="text" id="category-name-{{ $category->id }}" name="name" value="{{ $editValue('name', $category->name) }}" class="form-control" maxlength="120" required>
+                                        <label class="form-label" for="category-name-{{ $category->id }}">{{ __('Name') }} <span class="required-mark">*</span></label>
+                                        <input type="text" id="category-name-{{ $category->id }}" name="name" value="{{ $editValue('name', \App\Support\CatalogText::label($category->name)) }}" class="form-control" maxlength="120" required>
                                     </div>
                                     <div class="form-group">
-                                        <label class="form-label" for="category-description-{{ $category->id }}">Description</label>
-                                        <input type="text" id="category-description-{{ $category->id }}" name="description" value="{{ $editValue('description', $category->description) }}" class="form-control" maxlength="1000">
+                                        <label class="form-label" for="category-description-{{ $category->id }}">{{ __('Description') }}</label>
+                                        <input type="text" id="category-description-{{ $category->id }}" name="description" value="{{ $editValue('description', \App\Support\CatalogText::label($category->description)) }}" class="form-control" maxlength="1000">
                                     </div>
                                     <label class="category-active-toggle" for="category-active-{{ $category->id }}">
                                         <input type="checkbox" id="category-active-{{ $category->id }}" name="is_active" value="1" @checked($editValue('is_active', $category->is_active ? '1' : '0'))>
-                                        <span>Active</span>
+                                        <span>{{ __('Active') }}</span>
                                     </label>
                                 </div>
 
                                 <details class="category-advanced-settings">
-                                    <summary>More settings</summary>
+                                    <summary>{{ __('More settings') }}</summary>
                                     <div class="category-advanced-fields">
                                         <div class="form-group">
-                                            <label class="form-label" for="category-department-{{ $category->id }}">Default service</label>
+                                            <label class="form-label" for="category-department-{{ $category->id }}">{{ __('Default service') }}</label>
                                             <select id="category-department-{{ $category->id }}" name="default_department_id" class="form-select">
-                                                <option value="">None</option>
+                                                <option value="">{{ __('None') }}</option>
                                                 @foreach ($departments as $department)
-                                                    <option value="{{ $department->id }}" @selected($editValue('default_department_id', $category->default_department_id) == $department->id)>{{ $department->name }}</option>
+                                                    <option value="{{ $department->id }}" @selected($editValue('default_department_id', $category->default_department_id) == $department->id)>{{ \App\Support\CatalogText::label($department->name) }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label" for="category-color-{{ $category->id }}">Color</label>
+                                            <label class="form-label" for="category-color-{{ $category->id }}">{{ __('Color') }}</label>
                                             <input type="text" id="category-color-{{ $category->id }}" name="color" value="{{ $editValue('color', $category->color) }}" class="form-control" maxlength="20" required>
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label" for="category-order-{{ $category->id }}">Display order</label>
+                                            <label class="form-label" for="category-order-{{ $category->id }}">{{ __('Display order') }}</label>
                                             <input type="number" id="category-order-{{ $category->id }}" name="sort_order" value="{{ $editValue('sort_order', $category->sort_order) }}" class="form-control" min="0" max="999">
                                         </div>
                                     </div>
                                 </details>
 
                                 <div class="category-form-actions">
-                                    <button type="submit" class="btn btn-primary">Save changes</button>
-                                    <button type="button" class="btn btn-outline" data-category-edit-cancel>Cancel</button>
+                                    <button type="submit" class="btn btn-primary">{{ __('Save changes') }}</button>
+                                    <button type="button" class="btn btn-outline" data-category-edit-cancel>{{ __('Cancel') }}</button>
                                 </div>
                             </form>
                         </td>
                     </tr>
                 @empty
                     <tr data-category-empty>
-                        <td colspan="4" class="category-empty-state">No categories yet. Add one to get started.</td>
+                        <td colspan="4" class="category-empty-state">{{ __('No categories yet. Add one to get started.') }}</td>
                     </tr>
                 @endforelse
                 @if ($categories->isNotEmpty())
                     <tr data-category-no-results hidden>
-                        <td colspan="4" class="category-empty-state">No categories match your search.</td>
+                        <td colspan="4" class="category-empty-state">{{ __('No categories match your search.') }}</td>
                     </tr>
                 @endif
             </tbody>

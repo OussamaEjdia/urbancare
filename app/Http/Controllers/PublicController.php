@@ -100,6 +100,7 @@ class PublicController extends Controller
             'category',
             'neighborhood.city',
             'department',
+            'assignedAgent',
             'initialImages' => fn ($images) => $images->where('is_public', true),
             'resolutionImages' => fn ($images) => $images->where('is_public', true),
             'publicComments.user',
@@ -115,12 +116,12 @@ class PublicController extends Controller
 
         $workflow->addComment($report, $request->user(), $request->validated('content'), false, true, $request->validated('submission_token'));
 
-        return back()->with('success', 'Votre commentaire a été ajouté.');
+        return back()->with('success', __('Votre commentaire a été ajouté.'));
     }
 
     public function switchLocale(Request $request, string $locale): RedirectResponse
     {
-        if (! in_array($locale, ['fr', 'ar'], true)) {
+        if (! in_array($locale, \App\Support\Locales::codes(), true)) {
             $locale = 'fr';
         }
 

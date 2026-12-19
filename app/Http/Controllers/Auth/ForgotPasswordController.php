@@ -30,13 +30,13 @@ class ForgotPasswordController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors([
-                    'email' => 'Impossible d’envoyer l’e-mail de réinitialisation. Vérifiez la configuration SMTP.',
+                    'email' => __('Impossible d’envoyer l’e-mail de réinitialisation. Vérifiez la configuration SMTP.'),
                 ]);
         }
 
         if ($status === Password::RESET_LINK_SENT) {
             $note = config('mail.default') === 'log'
-                ? ' (Mode développement : le lien a été enregistré dans storage/logs/laravel.log).'
+                ? __(' (Mode développement : le lien a été enregistré dans storage/logs/laravel.log).')
                 : '';
 
             return back()->with('status', __($status).$note);

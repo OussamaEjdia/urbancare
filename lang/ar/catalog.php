@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'labels' => [
+        'Voirie et nids-de-poule' => 'الطرق والحفر',
+        'Éclairage public défectueux' => 'أعطال الإنارة العمومية',
+        'Propreté et déchets urbains' => 'النظافة والنفايات الحضرية',
+        'Assainissement et fuites d’eau' => 'التطهير وتسربات المياه',
+        'Espaces verts et arbres' => 'المساحات الخضراء والأشجار',
+        'Trottoirs et mobilier urbain' => 'الأرصفة والتجهيزات الحضرية',
+        'Signalisation routière' => 'التشوير الطرقي',
+        'Service de la voirie' => 'مصلحة الطرق',
+        'Service de l\'éclairage public' => 'مصلحة الإنارة العمومية',
+        'Service de propreté' => 'مصلحة النظافة',
+        'Service des espaces verts' => 'مصلحة المساحات الخضراء',
+        'Service d\'assainissement' => 'مصلحة التطهير',
+        'Service des travaux publics' => 'مصلحة الأشغال العمومية',
+        'Dégradations de la chaussée, affaissements, nids-de-poule et fissures dangereuses.' => 'تلف الطرق وهبوطها والحفر والتشققات الخطيرة.',
+        'Lampadaires éteints, câbles apparents, pannes de secteur dans les rues et places publiques.' => 'مصابيح شوارع مطفأة وأسلاك مكشوفة وانقطاعات كهربائية في الشوارع والساحات العامة.',
+        'Dépôts sauvages, bacs débordants, accumulation de gravats ou encombrants.' => 'مطارح عشوائية وحاويات ممتلئة وتراكم الأنقاض أو النفايات الكبيرة.',
+        'Regards obstrués, eaux stagnantes, tampons manquants ou fuites sur la voie publique.' => 'بالوعات مسدودة ومياه راكدة وأغطية قنوات مفقودة أو تسربات في الأماكن العامة.',
+        'Branches menaçantes, dégradation de jardins publics, bancs ou systèmes d’arrosage.' => 'أغصان مهددة وتلف الحدائق العامة أو المقاعد أو أنظمة الري.',
+        'Trottoirs endommagés, potelets arrachés, barrières ou abribus détériorés.' => 'أرصفة متضررة وأعمدة منزوعة وحواجز أو محطات حافلات تالفة.',
+        'Panneaux manquants ou illisibles, feux tricolores en panne, passages piétons effacés.' => 'علامات مفقودة أو غير مقروءة وإشارات ضوئية معطلة وممرات راجلين باهتة.',
+        'Entretien des chaussées, réparation des nids-de-poule, pavage et signalisation horizontale et verticale.' => 'صيانة الطرق وإصلاح الحفر والرصف والتشوير الأفقي والعمودي.',
+        'Maintenance des candélabres, armoires électriques, remplacement des lampes LED et sécurisation nocturne.' => 'صيانة أعمدة الإنارة والخزائن الكهربائية واستبدال مصابيح LED وتأمين الإنارة ليلًا.',
+        'Collecte des déchets ménagers, élimination des dépôts sauvages, balayage et nettoiement urbain.' => 'جمع النفايات المنزلية وإزالة المطارح العشوائية وكنس وتنظيف الشوارع.',
+        'Entretien des parcs, jardins publics, élagage des arbres, arrosage et préservation du patrimoine végétal.' => 'صيانة الحدائق العامة والمتنزهات وتشذيب الأشجار والري والحفاظ على الغطاء النباتي.',
+        'Curage des regards, évacuation des eaux pluviales, réparation des fuites et réseaux d’assainissement.' => 'تنقية البالوعات وتصريف مياه الأمطار وإصلاح التسربات وشبكات التطهير.',
+        'Réfection des trottoirs, mobilier urbain, barrières de sécurité et ouvrages d’art municipaux.' => 'إصلاح الأرصفة والتجهيزات الحضرية وحواجز السلامة والمنشآت الجماعية.',
+    ],
+];

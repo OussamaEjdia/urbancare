@@ -40,8 +40,10 @@ class UserController extends Controller
         $departments = Department::query()->active()->orderBy('name')->get();
         $cities = City::query()->active()->orderBy('name')->get();
         $roles = UserRole::cases();
+        $roleStats = User::query()->selectRaw('role, COUNT(*) as total, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active')
+            ->groupBy('role')->get()->keyBy(fn ($row) => $row->role->value);
 
-        return view('admin.users.index', compact('users', 'departments', 'cities', 'roles', 'filters'));
+        return view('admin.users.index', compact('users', 'departments', 'cities', 'roles', 'filters', 'roleStats'));
     }
 
     public function create(): View
@@ -88,7 +90,7 @@ class UserController extends Controller
 
         AuditLog::record('admin.user_created', $user, ['role' => $user->role->value], $request->user(), $request);
 
-        return redirect()->route('admin.users.index')->with('success', 'Compte utilisateur créé avec succès.');
+        return redirect()->route('admin.users.index')->with('success', __('Compte utilisateur créé avec succès.'));
     }
 
     public function edit(User $user): View
@@ -115,7 +117,7 @@ class UserController extends Controller
         ]);
 
         if ($user->id === $request->user()->id && ! $request->boolean('is_active', true)) {
-            return back()->withErrors(['is_active' => 'Vous ne pouvez pas désactiver votre propre compte administrateur.']);
+            return back()->withErrors(['is_active' => __('Vous ne pouvez pas désactiver votre propre compte administrateur.')]);
         }
 
         $payload = [
@@ -137,13 +139,13 @@ class UserController extends Controller
 
         AuditLog::record('admin.user_updated', $user, ['role' => $user->role->value], $request->user(), $request);
 
-        return redirect()->route('admin.users.index')->with('success', 'Compte utilisateur mis à jour.');
+        return redirect()->route('admin.users.index')->with('success', __('Compte utilisateur mis à jour.'));
     }
 
     public function toggleActive(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
-            return back()->withErrors(['user' => 'Vous ne pouvez pas modifier votre propre statut d’activation.']);
+            return back()->withErrors(['user' => __('Vous ne pouvez pas modifier votre propre statut d’activation.')]);
         }
 
         $user->update(['is_active' => ! $user->is_active]);

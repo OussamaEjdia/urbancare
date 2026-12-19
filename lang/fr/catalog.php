@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'labels' => [
+        'Voirie et nids-de-poule' => 'Voirie et nids-de-poule',
+        'Éclairage public défectueux' => 'Éclairage public défectueux',
+        'Propreté et déchets urbains' => 'Propreté et déchets urbains',
+        'Assainissement et fuites d’eau' => 'Assainissement et fuites d’eau',
+        'Espaces verts et arbres' => 'Espaces verts et arbres',
+        'Trottoirs et mobilier urbain' => 'Trottoirs et mobilier urbain',
+        'Signalisation routière' => 'Signalisation routière',
+        'Service de la voirie' => 'Service de la voirie',
+        'Service de l\'éclairage public' => 'Service de l\'éclairage public',
+        'Service de propreté' => 'Service de propreté',
+        'Service des espaces verts' => 'Service des espaces verts',
+        'Service d\'assainissement' => 'Service d\'assainissement',
+        'Service des travaux publics' => 'Service des travaux publics',
+        'Dégradations de la chaussée, affaissements, nids-de-poule et fissures dangereuses.' => 'Dégradations de la chaussée, affaissements, nids-de-poule et fissures dangereuses.',
+        'Lampadaires éteints, câbles apparents, pannes de secteur dans les rues et places publiques.' => 'Lampadaires éteints, câbles apparents, pannes de secteur dans les rues et places publiques.',
+        'Dépôts sauvages, bacs débordants, accumulation de gravats ou encombrants.' => 'Dépôts sauvages, bacs débordants, accumulation de gravats ou encombrants.',
+        'Regards obstrués, eaux stagnantes, tampons manquants ou fuites sur la voie publique.' => 'Regards obstrués, eaux stagnantes, tampons manquants ou fuites sur la voie publique.',
+        'Branches menaçantes, dégradation de jardins publics, bancs ou systèmes d’arrosage.' => 'Branches menaçantes, dégradation de jardins publics, bancs ou systèmes d’arrosage.',
+        'Trottoirs endommagés, potelets arrachés, barrières ou abribus détériorés.' => 'Trottoirs endommagés, potelets arrachés, barrières ou abribus détériorés.',
+        'Panneaux manquants ou illisibles, feux tricolores en panne, passages piétons effacés.' => 'Panneaux manquants ou illisibles, feux tricolores en panne, passages piétons effacés.',
+        'Entretien des chaussées, réparation des nids-de-poule, pavage et signalisation horizontale et verticale.' => 'Entretien des chaussées, réparation des nids-de-poule, pavage et signalisation horizontale et verticale.',
+        'Maintenance des candélabres, armoires électriques, remplacement des lampes LED et sécurisation nocturne.' => 'Maintenance des candélabres, armoires électriques, remplacement des lampes LED et sécurisation nocturne.',
+        'Collecte des déchets ménagers, élimination des dépôts sauvages, balayage et nettoiement urbain.' => 'Collecte des déchets ménagers, élimination des dépôts sauvages, balayage et nettoiement urbain.',
+        'Entretien des parcs, jardins publics, élagage des arbres, arrosage et préservation du patrimoine végétal.' => 'Entretien des parcs, jardins publics, élagage des arbres, arrosage et préservation du patrimoine végétal.',
+        'Curage des regards, évacuation des eaux pluviales, réparation des fuites et réseaux d’assainissement.' => 'Curage des regards, évacuation des eaux pluviales, réparation des fuites et réseaux d’assainissement.',
+        'Réfection des trottoirs, mobilier urbain, barrières de sécurité et ouvrages d’art municipaux.' => 'Réfection des trottoirs, mobilier urbain, barrières de sécurité et ouvrages d’art municipaux.',
+    ],
+];

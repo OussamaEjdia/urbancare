@@ -8,9 +8,9 @@
             <line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
     </div>
-    <h3 style="margin-bottom:0.35rem;font-size:1.05rem;">{{ $title }}</h3>
-    <p style="margin-bottom:1rem;max-width:44ch;margin-inline:auto;">{{ $message }}</p>
+    <h3 style="margin-bottom:0.35rem;font-size:1.05rem;">{{ __($title) }}</h3>
+    <p style="margin-bottom:1rem;max-width:44ch;margin-inline:auto;">{{ __($message) }}</p>
     @if ($actionUrl && $actionLabel)
-        <a href="{{ $actionUrl }}" class="btn btn-primary btn-sm">{{ $actionLabel }}</a>
+        <a href="{{ $actionUrl }}" class="btn btn-primary btn-sm">{{ __($actionLabel) }}</a>
     @endif
 </div>

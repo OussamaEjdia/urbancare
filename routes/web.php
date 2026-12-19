@@ -23,6 +23,10 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReactionController;
+use App\Http\Controllers\AgentRatingController;
+use App\Http\Controllers\PublicAgentController;
+use App\Http\Controllers\ProfilePhotoController;
+use App\Http\Controllers\Admin\AgentRatingController as AdminAgentRatingController;
 use App\Http\Controllers\ReportImageController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +36,8 @@ Route::get('/a-propos', [PublicController::class, 'about'])->name('public.about'
 Route::get('/carte', [PublicController::class, 'map'])->name('public.map');
 Route::get('/signalements', [PublicController::class, 'reports'])->name('public.reports.index');
 Route::get('/signalements/{report}', [PublicController::class, 'showReport'])->name('public.reports.show');
+Route::get('/agents/{user}', [PublicAgentController::class, 'show'])->name('public.agents.show');
+Route::get('/medias/profils/{user}', [ProfilePhotoController::class, 'show'])->name('profiles.photo');
 Route::get('/langue/{locale}', [PublicController::class, 'switchLocale'])->name('locale.switch');
 
 // Secure report image streaming
@@ -80,6 +86,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profil/mot-de-passe', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profil/photo', [ProfilePhotoController::class, 'store'])->name('profile.photo');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/tout-lire', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
@@ -99,6 +106,7 @@ Route::middleware(['auth', 'active.user', 'role:declarant,agent,admin'])->prefix
     Route::get('/mes-signalements/{report}/modifier', [CitizenReportController::class, 'edit'])->name('reports.edit');
     Route::put('/mes-signalements/{report}', [CitizenReportController::class, 'update'])->name('reports.update');
     Route::post('/mes-signalements/{report}/commentaires', [CitizenReportController::class, 'storeComment'])->name('reports.comments.store');
+    Route::post('/mes-signalements/{report}/evaluation', [AgentRatingController::class, 'store'])->name('reports.rating.store');
 });
 
 // Agent municipal space
@@ -117,6 +125,8 @@ Route::middleware(['auth', 'active.user', 'role:agent'])->prefix('agent')->name(
 Route::middleware(['auth', 'active.user', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/tableau-de-bord', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/tableau-de-bord/analytiques', AdminAnalyticsController::class)->name('analytics.data');
+    Route::get('/evaluations', [AdminAgentRatingController::class, 'index'])->name('ratings.index');
+    Route::patch('/evaluations/{rating}', [AdminAgentRatingController::class, 'moderate'])->name('ratings.moderate');
 
     Route::get('/carte', [AdminReportController::class, 'map'])->name('reports.map');
     Route::get('/signalements', [AdminReportController::class, 'index'])->name('reports.index');

@@ -49,6 +49,6 @@ class RegisterController extends Controller
 
         return redirect()
             ->route('citizen.dashboard')
-            ->with('success', 'Bienvenue sur UrbanCare ! Votre compte citoyen a été créé.');
+            ->with('success', __('Bienvenue sur UrbanCare ! Votre compte citoyen a été créé.'));
     }
 }

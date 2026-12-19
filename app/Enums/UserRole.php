@@ -11,9 +11,9 @@ enum UserRole: string
     public function label(): string
     {
         return match ($this) {
-            self::DECLARANT => 'Citoyen / Déclarant',
-            self::AGENT => 'Agent municipal',
-            self::ADMIN => 'Administrateur',
+            self::DECLARANT => __('Citoyen / Déclarant'),
+            self::AGENT => __('Agent municipal'),
+            self::ADMIN => __('Administrateur'),
         };
     }
 

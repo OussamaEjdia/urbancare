@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -89,15 +90,22 @@ function createPinIcon(color = '#087F8C', size = 28) {
 }
 
 function addOsmTiles(map) {
+    const zoom = map.zoomControl?.getContainer();
+    for (const [selector, label] of [['.leaflet-control-zoom-in', 'Zoom avant'], ['.leaflet-control-zoom-out', 'Zoom arrière']]) {
+        const button = zoom?.querySelector(selector);
+        if (button) { button.title = tr(label); button.setAttribute('aria-label', tr(label)); }
+    }
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         referrerPolicy: 'origin',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributeurs',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ' + tr('contributeurs'),
     });
     const warning = document.createElement('div');
     warning.className = 'map-tile-warning';
     warning.hidden = true;
-    warning.innerHTML = '<span role="status">Le fond de carte est temporairement indisponible.</span> <button class="btn btn-outline btn-sm" type="button">Recharger le fond</button>';
+    warning.innerHTML = '<span role="status"></span> <button class="btn btn-outline btn-sm" type="button"></button>';
+    warning.querySelector('span').textContent = tr('Le fond de carte est temporairement indisponible.');
+    warning.querySelector('button').textContent = tr('Recharger le fond');
     map.getContainer().append(warning);
 
     let failedTiles = 0;
@@ -115,9 +123,9 @@ function reportPreview(report, interactive) {
     preview.className = 'uc-map-preview';
 
     const photo = document.createElement('div');
-    photo.className = 'uc-map-preview-photo';
+    photo.className = "uc-map-preview-photo";
     const fallback = document.createElement('span');
-    fallback.textContent = 'Photo indisponible';
+    fallback.textContent = tr("Photo indisponible");
     photo.append(fallback);
     if (report.photo_url) {
         const image = document.createElement('img');
@@ -138,7 +146,7 @@ function reportPreview(report, interactive) {
     if (report.category_name) {
         const category = document.createElement('p');
         category.className = 'uc-map-preview-category';
-        category.textContent = report.category_name;
+        category.textContent = tr(report.category_name);
         body.append(category);
     }
     if (report.description) {
@@ -149,13 +157,13 @@ function reportPreview(report, interactive) {
     if (interactive) {
         const status = document.createElement('p');
         status.className = 'uc-map-preview-category';
-        status.textContent = [report.status_label, report.reference, report.is_demo ? 'Démo' : ''].filter(Boolean).join(' · ');
+        status.textContent = [report.status_label, report.reference, report.is_demo ? tr("Démo") : ''].filter(Boolean).join(' · ');
         body.append(status);
         if (report.detail_url) {
             const link = document.createElement('a');
             link.className = 'uc-map-preview-link';
             link.href = report.detail_url;
-            link.textContent = 'Consulter le dossier';
+            link.textContent = tr('Consulter le dossier');
             body.append(link);
         }
         if (report.address) {
@@ -432,29 +440,29 @@ function initExplorerMap(container) {
     function update3dReportData() {
         const data = reportFeatureCollection();
         set3dSourceData('uc-reports-clustered', data);
-        set3dSourceData('uc-reports-points-source', data);
+        set3dSourceData("uc-reports-points-source", data);
         update3dLayerVisibility();
     }
     function update3dNeighborhoodData() {
-        const data = pointCollection(neighborhoodItems, (item) => ({ id: String(item.id), name: item.name || 'Quartier' }));
-        set3dSourceData('uc-neighborhood-source', data);
+        const data = pointCollection(neighborhoodItems, (item) => ({ id: String(item.id), name: item.name || tr('Quartier') }));
+        set3dSourceData("uc-neighborhood-source", data);
         update3dLayerVisibility();
     }
     function update3dPredictionData(items) {
         const data = pointCollection(items, (item) => ({
-            category: item.category_name || 'Récurrence observée',
+            category: item.category_name ? tr(item.category_name) : tr("Récurrence observée"),
             history: Number(item.historical_reports) || 0,
             months: Number(item.active_months) || 0,
             recent: Number(item.reports_last_90_days) || 0,
             level: item.level || 'moderate',
         }));
-        set3dSourceData('uc-prediction-source', data);
+        set3dSourceData("uc-prediction-source", data);
         update3dLayerVisibility();
     }
     function update3dRouteData(items) {
         const ordered = planStopOrder(items);
         const data = pointCollection(ordered, (item) => ({ id: String(item.id), step: ordered.indexOf(item) + 1 }));
-        set3dSourceData('uc-route-source', data);
+        set3dSourceData("uc-route-source", data);
         update3dLayerVisibility();
     }
     function add3dLayers() {
@@ -465,10 +473,10 @@ function initExplorerMap(container) {
             if (!map3d.getSource(id)) map3d.addSource(id, { type: 'geojson', data, ...options });
         };
         addSource('uc-reports-clustered', reportFeatureCollection(), { cluster: true, clusterRadius: 48, clusterMaxZoom: 15 });
-        addSource('uc-reports-points-source', reportFeatureCollection());
-        addSource('uc-neighborhood-source', pointCollection(neighborhoodItems, (item) => ({ id: String(item.id), name: item.name || 'Quartier' })));
-        addSource('uc-prediction-source', pointCollection([], () => ({})));
-        addSource('uc-route-source', pointCollection([], () => ({})));
+        addSource("uc-reports-points-source", reportFeatureCollection());
+        addSource("uc-neighborhood-source", pointCollection(neighborhoodItems, (item) => ({ id: String(item.id), name: item.name || tr('Quartier') })));
+        addSource("uc-prediction-source", pointCollection([], () => ({})));
+        addSource("uc-route-source", pointCollection([], () => ({})));
 
         const paintPoint = {
             'circle-color': ['get', 'color'], 'circle-radius': ['match', ['get', 'priority'], 'urgent', 10, 'high', 8, 6],
@@ -479,16 +487,16 @@ function initExplorerMap(container) {
             'circle-radius': ['step', ['get', 'point_count'], 18, 10, 23, 35, 29], 'circle-stroke-color': '#fffdf7', 'circle-stroke-width': 2,
         } }, beforeLabels);
         if (!map3d.getLayer('uc-report-cluster-count')) map3d.addLayer({ id: 'uc-report-cluster-count', type: 'symbol', source: 'uc-reports-clustered', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12, 'text-font': ['Open Sans Bold'] }, paint: { 'text-color': '#ffffff' } }, beforeLabels);
-        if (!map3d.getLayer('uc-report-points')) map3d.addLayer({ id: 'uc-report-points', type: 'circle', source: 'uc-reports-points-source', paint: paintPoint }, beforeLabels);
-        if (!map3d.getLayer('uc-neighborhood-points')) map3d.addLayer({ id: 'uc-neighborhood-points', type: 'circle', source: 'uc-neighborhood-source', paint: { 'circle-radius': 7, 'circle-color': '#327b62', 'circle-stroke-color': '#f7f5eb', 'circle-stroke-width': 2 } }, beforeLabels);
-        if (!map3d.getLayer('uc-neighborhood-labels')) map3d.addLayer({ id: 'uc-neighborhood-labels', type: 'symbol', source: 'uc-neighborhood-source', layout: { 'text-field': ['get', 'name'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-font': ['Open Sans Semibold'], 'text-optional': true }, paint: { 'text-color': '#174b39', 'text-halo-color': '#fffdf7', 'text-halo-width': 1.5 } }, beforeLabels);
-        if (!map3d.getLayer('uc-prediction-points')) map3d.addLayer({ id: 'uc-prediction-points', type: 'circle', source: 'uc-prediction-source', paint: {
+        if (!map3d.getLayer('uc-report-points')) map3d.addLayer({ id: 'uc-report-points', type: 'circle', source: "uc-reports-points-source", paint: paintPoint }, beforeLabels);
+        if (!map3d.getLayer('uc-neighborhood-points')) map3d.addLayer({ id: 'uc-neighborhood-points', type: 'circle', source: "uc-neighborhood-source", paint: { 'circle-radius': 7, 'circle-color': '#327b62', 'circle-stroke-color': '#f7f5eb', 'circle-stroke-width': 2 } }, beforeLabels);
+        if (!map3d.getLayer('uc-neighborhood-labels')) map3d.addLayer({ id: 'uc-neighborhood-labels', type: 'symbol', source: "uc-neighborhood-source", layout: { 'text-field': ['get', 'name'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-font': ['Open Sans Semibold'], 'text-optional': true }, paint: { 'text-color': '#174b39', 'text-halo-color': '#fffdf7', 'text-halo-width': 1.5 } }, beforeLabels);
+        if (!map3d.getLayer('uc-prediction-points')) map3d.addLayer({ id: 'uc-prediction-points', type: 'circle', source: "uc-prediction-source", paint: {
             'circle-radius': ['match', ['get', 'level'], 'elevated', 17, 'moderate', 13, 10],
             'circle-color': ['match', ['get', 'level'], 'elevated', '#c24735', 'moderate', '#d98b37', '#e4bd58'],
             'circle-opacity': .34, 'circle-stroke-color': ['match', ['get', 'level'], 'elevated', '#a53025', 'moderate', '#b46b21', '#9a7b27'], 'circle-stroke-width': 2,
         } }, beforeLabels);
-        if (!map3d.getLayer('uc-route-points')) map3d.addLayer({ id: 'uc-route-points', type: 'circle', source: 'uc-route-source', paint: { 'circle-radius': 15, 'circle-color': '#173f34', 'circle-stroke-color': '#f1b66c', 'circle-stroke-width': 3 } }, beforeLabels);
-        if (!map3d.getLayer('uc-route-labels')) map3d.addLayer({ id: 'uc-route-labels', type: 'symbol', source: 'uc-route-source', layout: { 'text-field': ['get', 'step'], 'text-size': 12, 'text-font': ['Open Sans Bold'] }, paint: { 'text-color': '#fffdf7' } }, beforeLabels);
+        if (!map3d.getLayer('uc-route-points')) map3d.addLayer({ id: 'uc-route-points', type: 'circle', source: "uc-route-source", paint: { 'circle-radius': 15, 'circle-color': '#173f34', 'circle-stroke-color': '#f1b66c', 'circle-stroke-width': 3 } }, beforeLabels);
+        if (!map3d.getLayer('uc-route-labels')) map3d.addLayer({ id: 'uc-route-labels', type: 'symbol', source: "uc-route-source", layout: { 'text-field': ['get', 'step'], 'text-size': 12, 'text-font': ['Open Sans Bold'] }, paint: { 'text-color': '#fffdf7' } }, beforeLabels);
 
         if (!map3dInteractionsBound) {
         map3d.on('click', 'uc-report-points', (event) => {
@@ -501,7 +509,7 @@ function initExplorerMap(container) {
             if (!feature) return;
             map3d.getSource('uc-reports-clustered').getClusterExpansionZoom(Number(feature.properties.cluster_id))
                 .then((targetZoom) => map3d?.easeTo({ center: feature.geometry.coordinates, zoom: targetZoom }))
-                .catch(() => { status.textContent = 'Impossible d’agrandir ce groupe de signalements.'; });
+                .catch(() => { status.textContent = tr('Impossible d’agrandir ce groupe de signalements.'); });
         });
         map3d.on('click', 'uc-neighborhood-points', (event) => {
             const item = neighborhoodItems.find((neighborhood) => String(neighborhood.id) === String(event.features?.[0]?.properties?.id));
@@ -512,8 +520,8 @@ function initExplorerMap(container) {
             if (!properties) return;
             const popup = document.createElement('div'); popup.className = 'map-prediction-popup';
             const title = document.createElement('strong'); title.textContent = properties.category;
-            const details = document.createElement('span'); details.textContent = `${properties.history} historiques sur ${properties.months} mois actifs; ${properties.recent} sur les 90 derniers jours.`;
-            const disclaimer = document.createElement('small'); disclaimer.textContent = 'Récurrence agrégée observée, pas un incident confirmé.';
+            const details = document.createElement('span'); details.textContent = tr(':history historiques sur :months mois actifs; :recent sur les 90 derniers jours.', properties);
+            const disclaimer = document.createElement('small'); disclaimer.textContent = tr("Récurrence agrégée observée, pas un incident confirmé.");
             popup.append(title, details, disclaimer);
             new MapLibrePopupClass({ closeButton: true, maxWidth: '280px' }).setLngLat(event.lngLat).setDOMContent(popup).addTo(map3d);
         });
@@ -535,9 +543,9 @@ function initExplorerMap(container) {
         update3dPredictionData(predictionItems);
         update3dRouteData(assignedTasks);
         update3dLayerVisibility();
-        set3dStatus('Bâtiments 3D selon les géométries et hauteurs cartographiées disponibles. Inclinez ou faites pivoter la carte pour explorer.', false);
+        set3dStatus(tr("Bâtiments 3D selon les géométries et hauteurs cartographiées disponibles. Inclinez ou faites pivoter la carte pour explorer."), false);
         clearTimeout(map3dLoadTimer);
-        status.textContent = 'Vue 3D active · bâtiments et hauteurs présents dans les données cartographiques.';
+        status.textContent = tr("Vue 3D active · bâtiments et hauteurs présents dans les données cartographiques.");
     }
     const current3dStyle = () => 'https://tiles.openfreemap.org/styles/liberty';
     function leave3d(message = '') {
@@ -556,7 +564,7 @@ function initExplorerMap(container) {
         if (stage) delete stage.dataset.mapRenderer;
         if (map3dBox) map3dBox.hidden = true;
         map3dToggle?.setAttribute('aria-pressed', 'false');
-        if (map3dToggle) map3dToggle.querySelector('span:last-child').textContent = 'Vue 3D';
+        if (map3dToggle) map3dToggle.querySelector('span:last-child').textContent = tr('Vue 3D');
         set3dStatus(message, Boolean(message));
         map.invalidateSize({ pan: false });
         if (message) status.textContent = message;
@@ -581,10 +589,10 @@ function initExplorerMap(container) {
         map3dBox.hidden = false;
         stage.dataset.mapRenderer = '3d';
         map3dToggle?.setAttribute('aria-pressed', 'true');
-        if (map3dToggle) map3dToggle.querySelector('span:last-child').textContent = 'Vue 2D';
+        if (map3dToggle) map3dToggle.querySelector('span:last-child').textContent = tr('Vue 2D');
         map3dInteractionsBound = false;
         try {
-            set3dStatus('Chargement du moteur 3D et des bâtiments cartographiés…', true);
+            set3dStatus(tr("Chargement du moteur 3D et des bâtiments cartographiés…"), true);
             const [mapModule] = await Promise.all([
                 import('maplibre-gl'),
                 import('maplibre-gl/dist/maplibre-gl.css'),
@@ -593,7 +601,7 @@ function initExplorerMap(container) {
             MapLibreMapClass = mapModule.Map;
             MapLibrePopupClass = mapModule.Popup;
             mapModule.setWorkerUrl(maplibreWorkerUrl);
-            set3dStatus('Chargement du fond vectoriel et des bâtiments cartographiés…', true);
+            set3dStatus(tr("Chargement du fond vectoriel et des bâtiments cartographiés…"), true);
             map3d = new MapLibreMapClass({
                 container: map3dBox,
                 style: current3dStyle(),
@@ -618,15 +626,15 @@ function initExplorerMap(container) {
             map3d.on('error', (event) => {
                 if (!map3dReady && event.error) {
                     console.error('UrbanCare 3D map style error:', event.error);
-                    set3dStatus('Le fond 3D ne répond pas. Vérifiez la connexion puis revenez en 2D.', true);
+                    set3dStatus(tr("Le fond 3D ne répond pas. Vérifiez la connexion puis revenez en 2D."), true);
                 }
             });
             map3dLoadTimer = setTimeout(() => {
-                if (map3d && !map3dReady) leave3d('Le fond 3D a mis trop de temps à répondre. La carte 2D reste disponible.');
+                if (map3d && !map3dReady) leave3d(tr("Le fond 3D a mis trop de temps à répondre. La carte 2D reste disponible."));
             }, 20000);
         } catch (error) {
             console.error('UrbanCare 3D map initialization failed:', error);
-            leave3d('Impossible d’initialiser la vue 3D dans ce navigateur. La carte 2D reste disponible.');
+            leave3d(tr("Impossible d’initialiser la vue 3D dans ce navigateur. La carte 2D reste disponible."));
         }
     }
     map3dToggle?.addEventListener('click', () => map3d || map3dLoading ? leave3d() : enter3d());
@@ -689,7 +697,7 @@ function initExplorerMap(container) {
         routeList.replaceChildren();
         update3dRouteData(planStopOrder(items));
         if (!items.length) {
-            routeStatus.textContent = 'Aucun dossier actif géolocalisé ne vous est actuellement affecté.';
+            routeStatus.textContent = tr("Aucun dossier actif géolocalisé ne vous est actuellement affecté.");
             return;
         }
         const ordered = items;
@@ -700,8 +708,8 @@ function initExplorerMap(container) {
                 html: `<span class="uc-route-stop" aria-hidden="true"><i>${index + 1}</i></span>`,
                 className: 'uc-route-stop-wrap', iconSize: [32, 32], iconAnchor: [16, 16],
             });
-            L.marker([stop.latitude, stop.longitude], { icon, keyboard: true, title: `Étape ${index + 1} · ${stop.title}` })
-                .bindTooltip(`Étape ${index + 1} · ${stop.priority_label}`)
+            L.marker([stop.latitude, stop.longitude], { icon, keyboard: true, title: tr('Étape :number · :title', {number: index + 1, title: stop.title}) })
+                .bindTooltip(tr('Étape :number · :priority', {number: index + 1, priority: stop.priority_label}))
                 .addTo(routeMarkers);
 
             const item = document.createElement('li');
@@ -711,17 +719,21 @@ function initExplorerMap(container) {
             focus.addEventListener('click', () => activeFlyTo(stop.latitude, stop.longitude, Math.max(activeZoom(), 15)));
             const meta = document.createElement('span');
             const legKm = index ? directDistanceKm(ordered[index - 1], stop) : null;
-            meta.textContent = `${stop.category_name || 'Signalement'}${legKm === null ? ' · première étape' : ` · ${legKm.toFixed(1)} km à vol d’oiseau`}`;
-            const link = document.createElement('a'); link.href = stop.detail_url; link.textContent = stop.reference || 'Ouvrir le dossier';
+            meta.textContent = `${(stop.category_name ? tr(stop.category_name) : tr("Signalement"))}${legKm === null ? tr(" · première étape") : tr(" · :v0 km à vol d’oiseau", {v0: (legKm.toFixed(1))})}`;
+            const link = document.createElement('a'); link.href = stop.detail_url; link.textContent = stop.reference || tr('Ouvrir le dossier');
             item.append(focus, meta, link); routeList.append(item);
         });
-        routeStatus.textContent = `${ordered.length} ${ordered.length > 1 ? 'arrêts' : 'arrêt'} affecté${ordered.length > 1 ? 's' : ''} · ${totalKm.toFixed(1)} km cumulés à vol d’oiseau · recalculé à ${new Intl.DateTimeFormat('fr-MA', { hour: '2-digit', minute: '2-digit' }).format(new Date())}.`;
+        routeStatus.textContent = tr('Arrêts affectés : :count · :distance km cumulés à vol d’oiseau · recalculé à :time.', {
+            count: ordered.length,
+            distance: totalKm.toFixed(1),
+            time: new Intl.DateTimeFormat(document.documentElement.lang + '-MA', { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+        });
     }
     async function loadAssignedRoute() {
         if (!routeVisible || !agentRouteEndpoint || !routeStatus) return;
         activeRouteRequest?.abort();
         const request = new AbortController(); activeRouteRequest = request;
-        routeStatus.textContent = 'Actualisation des dossiers affectés…';
+        routeStatus.textContent = tr("Actualisation des dossiers affectés…");
         try {
             const response = await fetch(agentRouteEndpoint, { headers: { Accept: 'application/json' }, signal: request.signal });
             if (!response.ok) throw new Error(String(response.status));
@@ -731,7 +743,7 @@ function initExplorerMap(container) {
                 .map((stop) => ({ ...stop, latitude: Number(stop.latitude), longitude: Number(stop.longitude) }));
             renderAssignedRoute(assignedTasks);
         } catch (error) {
-            if (error.name !== 'AbortError' && activeRouteRequest === request) routeStatus.textContent = 'La liste des tâches affectées est temporairement indisponible.';
+            if (error.name !== 'AbortError' && activeRouteRequest === request) routeStatus.textContent = tr("La liste des tâches affectées est temporairement indisponible.");
         }
     }
     function renderPredictionFeatures(items) {
@@ -745,9 +757,11 @@ function initExplorerMap(container) {
                 fillColor: color, fillOpacity: .27,
             }).addTo(predictionsLayer);
             const popup = document.createElement('div'); popup.className = 'map-prediction-popup';
-            const heading = document.createElement('strong'); heading.textContent = item.category_name || 'Catégorie inconnue';
-            const detail = document.createElement('span'); detail.textContent = `${item.historical_reports} signalements observés sur ${item.active_months} mois actifs; ${item.reports_last_90_days} sur les 90 derniers jours.`;
-            const note = document.createElement('small'); note.textContent = 'Indicateur agrégé de récurrence, pas un incident confirmé.';
+            const heading = document.createElement('strong'); heading.textContent = item.category_name ? tr(item.category_name) : tr("Catégorie inconnue");
+            const detail = document.createElement('span'); detail.textContent = tr(':history signalements observés sur :months mois actifs; :recent sur les 90 derniers jours.', {
+                history: item.historical_reports, months: item.active_months, recent: item.reports_last_90_days,
+            });
+            const note = document.createElement('small'); note.textContent = tr("Indicateur agrégé de récurrence, pas un incident confirmé.");
             popup.append(heading, detail, note); marker.bindPopup(popup);
         }
         update3dPredictionData(items);
@@ -763,21 +777,23 @@ function initExplorerMap(container) {
         });
         const categoryId = form?.elements.category_id?.value;
         if (categoryId) params.set('category_id', categoryId);
-        predictionStatus.textContent = 'Analyse de l’historique agrégé…';
+        predictionStatus.textContent = tr("Analyse de l’historique agrégé…");
         try {
             const response = await fetch(`${predictionsEndpoint}?${params}`, { headers: { Accept: 'application/json' }, signal: request.signal });
             if (!response.ok) throw new Error(String(response.status));
             const data = await response.json();
             if (activePredictionRequest !== request || !predictionVisible) return;
             renderPredictionFeatures(data.predictions || []);
-            const filterNote = categoryId ? ' pour la catégorie sélectionnée' : '';
+            const filterNote = categoryId ? tr(" pour la catégorie sélectionnée") : '';
             predictionStatus.textContent = data.status === 'ready'
-                ? `${data.predictions.length} zone${data.predictions.length > 1 ? 's' : ''} avec une récurrence observée${filterNote}. Période : ${data.history_from} – ${data.history_to}; horizon indicatif : 90 jours. ${data.method}`
+                ? tr('Zones avec une récurrence observée : :count:filter. Période : :from – :to; horizon indicatif : 90 jours. :method', {
+                    count: data.predictions.length, filter: filterNote, from: data.history_from, to: data.history_to, method: data.method,
+                })
                 : data.status === 'no_recent_signal'
-                    ? `Historique suffisant, sans récurrence récente répondant aux critères${filterNote}. Période : ${data.history_from} – ${data.history_to}.`
-                    : `Historique insuffisant : au moins 4 dossiers sur 3 mois distincts et une activité dans les 90 derniers jours sont requis par zone et catégorie${filterNote}. Période analysée : ${data.history_from} – ${data.history_to}.`;
+                    ? tr("Historique suffisant, sans récurrence récente répondant aux critères:v0. Période : :v1 – :v2.", {v0: (filterNote), v1: (data.history_from), v2: (data.history_to)})
+                    : tr("Historique insuffisant : au moins 4 dossiers sur 3 mois distincts et une activité dans les 90 derniers jours sont requis par zone et catégorie:v0. Période analysée : :v1 – :v2.", {v0: (filterNote), v1: (data.history_from), v2: (data.history_to)});
         } catch (error) {
-            if (error.name !== 'AbortError' && activePredictionRequest === request) predictionStatus.textContent = 'L’analyse historique est temporairement indisponible.';
+            if (error.name !== 'AbortError' && activePredictionRequest === request) predictionStatus.textContent = tr('L’analyse historique est temporairement indisponible.');
         }
     }
     function schedulePredictionRefresh() {
@@ -789,22 +805,22 @@ function initExplorerMap(container) {
         if (!inspectorContent) return;
         inspectorContent.replaceChildren();
         const photo = document.createElement('div');
-        photo.className = 'map-inspector-photo';
-        photo.textContent = 'Aucune photo publique';
+        photo.className = "map-inspector-photo";
+        photo.textContent = tr("Aucune photo publique");
         if (report.photo_url) {
             const image = document.createElement('img');
-            image.alt = `Photo : ${report.title || 'signalement'}`;
+            image.alt = tr('Photo : :title', {title: report.title || tr('signalement')});
             image.loading = 'lazy';
-            photo.textContent = 'Chargement de la photo…';
+            photo.textContent = tr("Chargement de la photo…");
             image.addEventListener('load', () => photo.replaceChildren(image), { once: true });
-            image.addEventListener('error', () => { photo.textContent = 'Photo indisponible'; }, { once: true });
+            image.addEventListener('error', () => { photo.textContent = tr("Photo indisponible"); }, { once: true });
             image.src = report.photo_url;
         }
         const reference = document.createElement('div');
         reference.className = 'map-inspector-reference';
-        reference.textContent = report.reference ? `DOSSIER ${report.reference}` : 'DOSSIER URBANCARE';
+        reference.textContent = report.reference ? tr('DOSSIER :reference', {reference: report.reference}) : tr('DOSSIER URBANCARE');
         const title = document.createElement('h3');
-        title.textContent = report.title || 'Signalement urbain';
+        title.textContent = report.title || tr("Signalement urbain");
         const chips = document.createElement('div');
         chips.className = 'map-chip-row';
         const chip = (label, color, className = '') => {
@@ -817,13 +833,13 @@ function initExplorerMap(container) {
             item.textContent = label;
             chips.append(item);
         };
-        chip(report.status_label || 'Statut inconnu', report.status_color);
-        chip(report.priority_label || 'Priorité normale', '', `map-priority-${report.priority || 'normal'}`);
-        if (report.category_name) chip(report.category_name, report.category_color);
+        chip(report.status_label || tr("Statut inconnu"), report.status_color);
+        chip(report.priority_label || tr("Priorité normale"), '', `map-priority-${report.priority || 'normal'}`);
+        if (report.category_name) chip(tr(report.category_name), report.category_color);
 
         const description = document.createElement('p');
         description.className = 'map-inspector-description';
-        description.textContent = report.description || 'Aucune description fournie.';
+        description.textContent = report.description || tr('Aucune description fournie.');
         const facts = document.createElement('dl');
         facts.className = 'map-inspector-facts';
         const addFact = (label, value) => {
@@ -834,28 +850,28 @@ function initExplorerMap(container) {
             facts.append(row); row.append(term, definition);
         };
         addFact('Emplacement', [report.address, report.neighborhood_name, report.city_name].filter(Boolean).join(', '));
-        addFact('Signalé le', report.created_at);
-        addFact('Agent affecté', report.assigned_agent_name);
-        addFact('Coordonnées', `${Number(report.latitude).toFixed(5)}, ${Number(report.longitude).toFixed(5)}`);
+        addFact(tr("Signalé le"), report.created_at);
+        addFact(tr("Agent affecté"), report.assigned_agent_name);
+        addFact(tr("Coordonnées"), `${Number(report.latitude).toFixed(5)}, ${Number(report.longitude).toFixed(5)}`);
         const link = document.createElement('a');
-        link.className = 'map-detail-link'; link.href = report.detail_url || '#'; link.textContent = 'Ouvrir le dossier complet →';
+        link.className = 'map-detail-link'; link.href = report.detail_url || '#'; link.textContent = tr('Ouvrir le dossier complet →');
         inspectorContent.append(photo, reference, title, chips, description, facts, link);
         showInspector();
     }
     function renderAnalytics(data) {
         if (!inspectorContent) return;
         inspectorContent.replaceChildren();
-        const headingLabel = document.createElement('div'); headingLabel.className = 'map-inspector-reference'; headingLabel.textContent = 'ANALYSE DU QUARTIER';
-        const title = document.createElement('h3'); title.textContent = data.neighborhood?.name || 'Quartier';
-        const city = document.createElement('p'); city.className = 'map-inspector-description'; city.textContent = data.neighborhood?.city_name || 'Maroc';
+        const headingLabel = document.createElement('div'); headingLabel.className = 'map-inspector-reference'; headingLabel.textContent = tr('ANALYSE DU QUARTIER');
+        const title = document.createElement('h3'); title.textContent = data.neighborhood?.name || tr('Quartier');
+        const city = document.createElement('p'); city.className = 'map-inspector-description'; city.textContent = data.neighborhood?.city_name || tr("Maroc");
         const metrics = document.createElement('div'); metrics.className = 'map-analytics-metrics';
         const metric = (value, label) => { const item = document.createElement('div'); item.className = 'map-analytics-metric'; const n = document.createElement('strong'); n.textContent = value; const t = document.createElement('span'); t.textContent = label; item.append(n, t); metrics.append(item); };
-        metric(data.total, 'signalements visibles'); metric(data.resolved, 'résolus'); metric(data.pending, 'en attente'); metric(`${data.resolution_rate}%`, 'taux de résolution');
-        const average = document.createElement('p'); average.className = 'map-inspector-description'; average.textContent = data.average_resolution_hours === null ? 'Le délai moyen apparaîtra lorsque des dossiers seront résolus.' : `Délai moyen de résolution : ${data.average_resolution_hours} h`;
+        metric(data.total, tr('signalements visibles')); metric(data.resolved, tr("résolus")); metric(data.pending, tr('en attente')); metric(`${data.resolution_rate}%`, tr("taux de résolution"));
+        const average = document.createElement('p'); average.className = 'map-inspector-description'; average.textContent = data.average_resolution_hours === null ? tr("Le délai moyen apparaîtra lorsque des dossiers seront résolus.") : tr("Délai moyen de résolution : :v0 h", {v0: (data.average_resolution_hours)});
         const list = document.createElement('div'); list.className = 'map-analytics-categories';
         if (data.by_category?.length) {
-            for (const item of data.by_category) { const row = document.createElement('div'); row.className = 'map-analytics-category'; const label = document.createElement('span'); label.textContent = item.name; const value = document.createElement('b'); value.textContent = item.count; row.append(label, value); list.append(row); }
-        } else { const empty = document.createElement('p'); empty.className = 'map-analytics-empty'; empty.textContent = 'Aucun signalement correspondant dans ce quartier.'; list.append(empty); }
+            for (const item of data.by_category) { const row = document.createElement('div'); row.className = 'map-analytics-category'; const label = document.createElement('span'); label.textContent = tr(item.name); const value = document.createElement('b'); value.textContent = item.count; row.append(label, value); list.append(row); }
+        } else { const empty = document.createElement('p'); empty.className = 'map-analytics-empty'; empty.textContent = tr("Aucun signalement correspondant dans ce quartier."); list.append(empty); }
         inspectorContent.append(headingLabel, title, city, metrics, average, list);
         showInspector();
     }
@@ -865,7 +881,7 @@ function initExplorerMap(container) {
         showInspector();
         if (detailCache.has(report.id)) { renderReportDetail(detailCache.get(report.id)); return; }
         inspectorContent.replaceChildren();
-        const loading = document.createElement('p'); loading.className = 'map-inspector-description'; loading.textContent = 'Ouverture du dossier…'; inspectorContent.append(loading);
+        const loading = document.createElement('p'); loading.className = 'map-inspector-description'; loading.textContent = tr('Ouverture du dossier…'); inspectorContent.append(loading);
         activeDetailRequest?.abort();
         const request = new AbortController(); activeDetailRequest = request;
         try {
@@ -878,7 +894,7 @@ function initExplorerMap(container) {
             renderReportDetail(data.report);
         } catch (error) {
             if (error.name === 'AbortError') return;
-            if (selectedReportId === report.id) { loading.textContent = 'Impossible de charger les détails du dossier.'; }
+            if (selectedReportId === report.id) { loading.textContent = tr("Impossible de charger les détails du dossier."); }
         }
     }
     async function loadNeighborhoodAnalytics(neighborhoodId) {
@@ -886,7 +902,7 @@ function initExplorerMap(container) {
         const request = new AbortController(); activeAnalyticsRequest = request;
         showInspector();
         inspectorContent.replaceChildren();
-        const loading = document.createElement('p'); loading.className = 'map-inspector-description'; loading.textContent = 'Calcul des indicateurs du quartier…'; inspectorContent.append(loading);
+        const loading = document.createElement('p'); loading.className = 'map-inspector-description'; loading.textContent = tr('Calcul des indicateurs du quartier…'); inspectorContent.append(loading);
         try {
             const url = analyticsTemplate.replace('__NEIGHBORHOOD__', encodeURIComponent(neighborhoodId));
             const params = new URLSearchParams({ scope: effectiveScope() });
@@ -901,7 +917,7 @@ function initExplorerMap(container) {
             const data = await response.json();
             if (activeAnalyticsRequest === request) renderAnalytics(data);
         } catch (error) {
-            if (error.name !== 'AbortError' && activeAnalyticsRequest === request) loading.textContent = 'Les indicateurs de ce quartier sont indisponibles.';
+            if (error.name !== 'AbortError' && activeAnalyticsRequest === request) loading.textContent = tr('Les indicateurs de ce quartier sont indisponibles.');
         }
     }
     function selectNeighborhood(neighborhood) {
@@ -944,7 +960,7 @@ function initExplorerMap(container) {
             const cluster = L.marker(bounds.getCenter(), {
                 icon: L.divIcon({ html: `<span class="uc-map-cluster">${group.length}</span>`, className: 'uc-map-cluster-wrap', iconSize: [44, 44], iconAnchor: [22, 22] }),
                 keyboard: true,
-                title: `${group.length} signalements — zoomer pour les séparer`,
+                title: tr(":v0 signalements — zoomer pour les séparer", {v0: (group.length)}),
             }).addTo(markers);
             cluster.on('click', () => map.fitBounds(bounds, { padding: [48, 48], maxZoom: Math.min(17, map.getZoom() + 4) }));
         }
@@ -974,7 +990,7 @@ function initExplorerMap(container) {
         const ordered = [...months.keys()].sort().slice(-12);
         timelineTrack.replaceChildren();
         if (!ordered.length) {
-            const empty = document.createElement('span'); empty.className = 'map-timeline-empty'; empty.textContent = 'Aucune activité datée dans cette vue pour les filtres choisis.'; timelineTrack.append(empty); renderComparison(); return;
+            const empty = document.createElement('span'); empty.className = 'map-timeline-empty'; empty.textContent = tr("Aucune activité datée dans cette vue pour les filtres choisis."); timelineTrack.append(empty); renderComparison(); return;
         }
         const max = Math.max(...ordered.map((key) => months.get(key)));
         const fromValue = form?.elements.date_from?.value || '';
@@ -991,9 +1007,9 @@ function initExplorerMap(container) {
             button.dataset.mapMonth = key;
             if (compareSlot) button.dataset.comparePeriod = compareSlot;
             button.setAttribute('aria-pressed', String(compareSlot !== '' || (fromValue === start && toValue === end)));
-            button.setAttribute('aria-label', `${new Intl.DateTimeFormat('fr-MA', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))} : ${months.get(key)} signalements`);
+            button.setAttribute('aria-label', `${new Intl.DateTimeFormat(document.documentElement.lang + '-MA', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))} : ${months.get(key)} signalements`);
             const bar = document.createElement('i'); bar.className = 'map-timeline-bar'; bar.style.height = `${Math.max(4, 28 * months.get(key) / max)}px`;
-            const label = document.createElement('span'); label.className = 'map-timeline-label'; label.textContent = new Intl.DateTimeFormat('fr-MA', { month: 'short' }).format(new Date(year, month - 1, 1));
+            const label = document.createElement('span'); label.className = 'map-timeline-label'; label.textContent = new Intl.DateTimeFormat(document.documentElement.lang + '-MA', { month: 'short' }).format(new Date(year, month - 1, 1));
             button.append(bar, label);
             button.addEventListener('click', () => {
                 if (compareEnabled) comparePeriods[activeCompareSlot] = key;
@@ -1017,13 +1033,13 @@ function initExplorerMap(container) {
         compareSummary.hidden = !compareEnabled || !periodA || !periodB;
         if (!compareEnabled || !periodA || !periodB) {
             if (compareEnabled) compareHint.textContent = periodA
-                ? 'Période A choisie. Sélectionnez Période B et choisissez un autre mois.'
-                : 'Choisissez un mois pour A, puis sélectionnez B pour comparer.';
+                ? tr("Période A choisie. Sélectionnez Période B et choisissez un autre mois.")
+                : tr("Choisissez un mois pour A, puis sélectionnez B pour comparer.");
             return;
         }
         if (periodA === periodB) {
             compareHint.hidden = false;
-            compareHint.textContent = 'Choisissez deux mois différents pour comparer l’activité.';
+            compareHint.textContent = tr("Choisissez deux mois différents pour comparer l’activité.");
             compareSummary.hidden = true;
             return;
         }
@@ -1033,7 +1049,7 @@ function initExplorerMap(container) {
         const difference = totalB - totalA;
         const periodLabel = (key) => {
             const [year, month] = key.split('-').map(Number);
-            return new Intl.DateTimeFormat('fr-MA', { month: 'short', year: 'numeric' }).format(new Date(year, month - 1, 1));
+            return new Intl.DateTimeFormat(document.documentElement.lang + '-MA', { month: 'short', year: 'numeric' }).format(new Date(year, month - 1, 1));
         };
         compareSummary.replaceChildren();
         const metric = (label, value, detail, className = '') => {
@@ -1043,9 +1059,9 @@ function initExplorerMap(container) {
             const note = document.createElement('small'); note.textContent = detail;
             item.append(name, number, note); compareSummary.append(item);
         };
-        metric(`A · ${periodLabel(periodA)}`, String(totalA), 'signalements');
-        metric(`B · ${periodLabel(periodB)}`, String(totalB), 'signalements');
-        metric('Écart B − A', `${difference > 0 ? '+' : ''}${difference}`, difference > 0 ? 'hausse' : difference < 0 ? 'baisse' : 'activité identique', 'is-delta');
+        metric(`A · ${periodLabel(periodA)}`, String(totalA), tr('signalements'));
+        metric(`B · ${periodLabel(periodB)}`, String(totalB), tr('signalements'));
+        metric(tr("Écart B − A"), `${difference > 0 ? '+' : ''}${difference}`, difference > 0 ? tr("hausse") : difference < 0 ? tr("baisse") : tr("activité identique"), 'is-delta');
     }
     function updateFilterCount() {
         if (!form || !filterCount) return;
@@ -1069,12 +1085,12 @@ function initExplorerMap(container) {
                 renderNeighborhoodCenters(valid);
             }
         } catch (error) {
-            if (error.name !== 'AbortError') { status.textContent = 'Les centres de quartier ne sont pas disponibles.'; }
+            if (error.name !== 'AbortError') { status.textContent = tr('Les centres de quartier ne sont pas disponibles.'); }
         }
     }
     function addNeighborhoodMarker(item) {
         const marker = L.marker([Number(item.latitude), Number(item.longitude)], { icon: neighborhoodIcon(), keyboard: true, title: `${item.name} — centre indicatif du quartier` }).addTo(neighborhoods);
-        marker.bindTooltip(`${item.name} · centre indicatif`, { direction: 'top' });
+        marker.bindTooltip(tr(':name · centre indicatif', {name: item.name}), { direction: 'top' });
         marker.on('click', () => selectNeighborhood(item));
     }
     function drawNeighborhoodMarkers() {
@@ -1133,7 +1149,7 @@ function initExplorerMap(container) {
         }
 
         if (retry) retry.hidden = true;
-        if (!options.silent) status.textContent = 'Chargement des signalements…';
+        if (!options.silent) status.textContent = tr("Chargement des signalements…");
         try {
             const data = await fetchMapReports(endpoint + '?' + params, request.signal);
             if (activeRequest !== request) return;
@@ -1144,13 +1160,13 @@ function initExplorerMap(container) {
             else if (!timelineReports.length) timelineReports = reports.slice();
             renderMarkers();
             renderTimeline();
-            count.textContent = `${reports.length} ${reports.length === 1 ? 'signalement' : 'signalements'}`;
+            count.textContent = `${reports.length} ${reports.length === 1 ? tr("signalement") : tr('signalements')}`;
             status.textContent = reports.length
                 ? (baseScope === 'agent'
-                    ? 'Sélectionnez un repère ou un quartier.'
-                    : 'Sélectionnez un repère ou un quartier pour explorer les données.')
-                : 'Aucun signalement dans cette vue avec les filtres choisis.';
-            liveLabel.textContent = `Données actualisées à ${new Intl.DateTimeFormat('fr-MA', { hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
+                    ? tr("Sélectionnez un repère ou un quartier.")
+                    : tr("Sélectionnez un repère ou un quartier pour explorer les données."))
+                : tr("Aucun signalement dans cette vue avec les filtres choisis.");
+            liveLabel.textContent = tr("Données actualisées à :v0", {v0: (new Intl.DateTimeFormat(document.documentElement.lang + '-MA', { hour: '2-digit', minute: '2-digit' }).format(new Date()))});
             liveIndicator?.classList.remove('is-error', 'is-stale');
             if (fit && reports.length && !options.poll) {
                 fitting = true;
@@ -1174,8 +1190,8 @@ function initExplorerMap(container) {
             if (predictionVisible) schedulePredictionRefresh();
         } catch (error) {
             if (error.name === 'AbortError' || activeRequest !== request) return;
-            status.textContent = 'Impossible d’actualiser les signalements.';
-            liveLabel.textContent = 'Connexion aux données interrompue';
+            status.textContent = tr('Impossible d’actualiser les signalements.');
+            liveLabel.textContent = tr("Connexion aux données interrompue");
             liveIndicator?.classList.add('is-error');
             if (retry) retry.hidden = false;
         } finally {
@@ -1200,13 +1216,13 @@ function initExplorerMap(container) {
     explorer.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => is3dActive() ? map3d.zoomOut() : map.zoomOut());
     explorer.querySelector('[data-map-home]')?.addEventListener('click', () => activeSetView(center[0], center[1], zoom));
     explorer.querySelector('[data-map-locate]')?.addEventListener('click', () => {
-        if (!navigator.geolocation) { status.textContent = 'La géolocalisation n’est pas disponible dans ce navigateur.'; return; }
-        status.textContent = 'Recherche de votre position…';
+        if (!navigator.geolocation) { status.textContent = tr("La géolocalisation n’est pas disponible dans ce navigateur."); return; }
+        status.textContent = tr("Recherche de votre position…");
         navigator.geolocation.getCurrentPosition((position) => {
             const { latitude, longitude } = position.coords;
-            if (latitude < 20 || latitude > 36.5 || longitude < -17.5 || longitude > -.5) { status.textContent = 'La position actuelle semble hors du Maroc.'; return; }
+            if (latitude < 20 || latitude > 36.5 || longitude < -17.5 || longitude > -.5) { status.textContent = tr("La position actuelle semble hors du Maroc."); return; }
             activeFlyTo(latitude, longitude, 14);
-        }, () => { status.textContent = 'Position indisponible. Vérifiez l’autorisation de géolocalisation.'; }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+        }, () => { status.textContent = tr("Position indisponible. Vérifiez l’autorisation de géolocalisation."); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
     });
     explorer.querySelector('[data-map-inspector-close]')?.addEventListener('click', closeInspector);
 
@@ -1238,16 +1254,16 @@ function initExplorerMap(container) {
             modeButtons.forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
             syncReportLayers();
             status.textContent = mode === 'clusters'
-                ? 'Les repères proches sont regroupés selon le niveau de zoom.'
-                : 'Chaque repère représente un signalement.';
+                ? tr("Les repères proches sont regroupés selon le niveau de zoom.")
+                : tr("Chaque repère représente un signalement.");
         });
     }
     reportsToggle?.addEventListener('click', () => {
         reportsVisible = !reportsVisible;
         reportsToggle.setAttribute('aria-pressed', String(reportsVisible));
-        reportsToggle.title = reportsVisible ? 'Masquer les signalements' : 'Afficher les signalements';
+        reportsToggle.title = reportsVisible ? tr("Masquer les signalements") : tr("Afficher les signalements");
         syncReportLayers();
-        status.textContent = reportsVisible ? 'La couche des signalements est affichée.' : 'La couche des signalements est masquée.';
+        status.textContent = reportsVisible ? tr("La couche des signalements est affichée.") : tr("La couche des signalements est masquée.");
     });
 
     compareToggle?.addEventListener('click', () => {
@@ -1288,7 +1304,7 @@ function initExplorerMap(container) {
     ownToggle?.addEventListener('click', () => {
         ownMode = !ownMode;
         ownToggle.setAttribute('aria-pressed', ownMode ? 'true' : 'false');
-        if (searchHint) { searchHint.hidden = false; searchHint.textContent = ownMode ? 'Vue privée : seuls vos signalements sont affichés.' : 'Vue publique : seuls les dossiers visibles par tous sont affichés.'; setTimeout(() => { searchHint.hidden = true; }, 3600); }
+        if (searchHint) { searchHint.hidden = false; searchHint.textContent = ownMode ? tr("Vue privée : seuls vos signalements sont affichés.") : tr("Vue publique : seuls les dossiers visibles par tous sont affichés."); setTimeout(() => { searchHint.hidden = true; }, 3600); }
         closeInspector();
         detailCache.clear();
         loadReports(true);
@@ -1413,7 +1429,7 @@ function initPickerMap(container) {
     async function reverseGeocode(lat, lng) {
         if (!addressInput) return;
         if (feedbackEl) {
-            feedbackEl.textContent = 'Recherche de l’adresse approximative...';
+            feedbackEl.textContent = tr("Recherche de l’adresse approximative...");
         }
 
         try {
@@ -1427,12 +1443,12 @@ function initPickerMap(container) {
             }
             if (feedbackEl) {
                 feedbackEl.textContent = data.source === 'nominatim'
-                    ? 'Adresse récupérée via OpenStreetMap / Nominatim.'
-                    : 'Coordonnées enregistrées. Vous pouvez préciser l’adresse manuellement.';
+                    ? tr("Adresse récupérée via OpenStreetMap / Nominatim.")
+                    : tr("Coordonnées enregistrées. Vous pouvez préciser l’adresse manuellement.");
             }
         } catch {
             if (feedbackEl) {
-                feedbackEl.textContent = 'Position sélectionnée. Précisez l’adresse ci-dessous si besoin.';
+                feedbackEl.textContent = tr("Position sélectionnée. Précisez l’adresse ci-dessous si besoin.");
             }
         }
     }
@@ -1474,13 +1490,13 @@ function initPickerMap(container) {
     geolocateBtn?.addEventListener('click', () => {
         if (!navigator.geolocation) {
             if (feedbackEl) {
-                feedbackEl.textContent = 'La géolocalisation n’est pas prise en charge par ce navigateur.';
+                feedbackEl.textContent = tr("La géolocalisation n’est pas prise en charge par ce navigateur.");
             }
             return;
         }
 
         if (feedbackEl) {
-            feedbackEl.textContent = 'Demande de votre position GPS en cours...';
+            feedbackEl.textContent = tr("Demande de votre position GPS en cours...");
         }
 
         navigator.geolocation.getCurrentPosition(
@@ -1489,7 +1505,7 @@ function initPickerMap(container) {
                 const lng = pos.coords.longitude;
                 if (lat < 20.0 || lat > 36.5 || lng < -17.5 || lng > -0.5) {
                     if (feedbackEl) {
-                        feedbackEl.textContent = 'La position détectée semble hors du Maroc. Cliquez manuellement sur la carte.';
+                        feedbackEl.textContent = tr("La position détectée semble hors du Maroc. Cliquez manuellement sur la carte.");
                     }
                     return;
                 }
@@ -1497,12 +1513,12 @@ function initPickerMap(container) {
             },
             (err) => {
                 const messages = {
-                    1: 'Autorisation de géolocalisation refusée. Vous pouvez cliquer directement sur la carte.',
-                    2: 'Position GPS indisponible actuellement. Utilisez la recherche ou cliquez sur la carte.',
-                    3: 'Délai de localisation dépassé. Cliquez sur la carte pour positionner le marqueur.',
+                    1: tr("Autorisation de géolocalisation refusée. Vous pouvez cliquer directement sur la carte."),
+                    2: tr("Position GPS indisponible actuellement. Utilisez la recherche ou cliquez sur la carte."),
+                    3: tr("Délai de localisation dépassé. Cliquez sur la carte pour positionner le marqueur."),
                 };
                 if (feedbackEl) {
-                    feedbackEl.textContent = messages[err.code] || 'Impossible d’obtenir votre position actuelle.';
+                    feedbackEl.textContent = messages[err.code] || tr("Impossible d’obtenir votre position actuelle.");
                 }
             },
             { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
@@ -1513,11 +1529,11 @@ function initPickerMap(container) {
     async function runAddressSearch() {
         const q = (searchInput?.value || '').trim();
         if (q.length < 2) {
-            if (feedbackEl) feedbackEl.textContent = 'Saisissez au moins 2 caractères pour rechercher une ville ou rue.';
+            if (feedbackEl) feedbackEl.textContent = tr("Saisissez au moins 2 caractères pour rechercher une ville ou rue.");
             return;
         }
 
-        if (feedbackEl) feedbackEl.textContent = 'Recherche en cours...';
+        if (feedbackEl) feedbackEl.textContent = tr("Recherche en cours...");
         if (searchResultsBox) searchResultsBox.innerHTML = '';
 
         try {
@@ -1530,7 +1546,7 @@ function initPickerMap(container) {
             if (!searchResultsBox) return;
 
             if (results.length === 0) {
-                if (feedbackEl) feedbackEl.textContent = 'Aucun résultat trouvé au Maroc pour cette recherche.';
+                if (feedbackEl) feedbackEl.textContent = tr("Aucun résultat trouvé au Maroc pour cette recherche.");
                 return;
             }
 
@@ -1547,14 +1563,14 @@ function initPickerMap(container) {
                         addressInput.value = item.label;
                     }
                     searchResultsBox.innerHTML = '';
-                    if (feedbackEl) feedbackEl.textContent = 'Emplacement sélectionné depuis la recherche.';
+                    if (feedbackEl) feedbackEl.textContent = tr("Emplacement sélectionné depuis la recherche.");
                 });
                 searchResultsBox.appendChild(btn);
             });
 
-            if (feedbackEl) feedbackEl.textContent = `${results.length} suggestion(s) trouvée(s).`;
+            if (feedbackEl) feedbackEl.textContent = tr(":v0 suggestion(s) trouvée(s).", {v0: (results.length)});
         } catch {
-            if (feedbackEl) feedbackEl.textContent = 'Erreur lors de la recherche d’adresse.';
+            if (feedbackEl) feedbackEl.textContent = tr("Erreur lors de la recherche d’adresse.");
         }
     }
 
@@ -1585,7 +1601,7 @@ function initSingleMap(container) {
     const lat = parseFloat(container.dataset.lat);
     const lng = parseFloat(container.dataset.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-        container.textContent = 'L’emplacement de ce signalement est indisponible.';
+        container.textContent = tr("L’emplacement de ce signalement est indisponible.");
         return;
     }
     const color = container.dataset.statusColor || '#087F8C';

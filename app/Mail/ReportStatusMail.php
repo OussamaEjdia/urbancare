@@ -29,15 +29,15 @@ class ReportStatusMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         if ($this->eventKind === 'ASSIGNED') {
-            return new Envelope(subject: 'Votre signalement #'.$this->report->reference.' a été affecté');
+            return new Envelope(subject: __('Votre signalement #:reference a été affecté', ['reference' => $this->report->reference]));
         }
 
         $subject = match ($this->newStatus) {
-            ReportStatus::RESOLVED => 'Votre signalement a été résolu !',
-            ReportStatus::REJECTED => 'Mise à jour de votre signalement #'.$this->report->reference.' — Rejeté',
-            ReportStatus::VALIDATED => 'Votre signalement #'.$this->report->reference.' a été validé',
-            ReportStatus::IN_PROGRESS => 'Prise en charge de votre signalement #'.$this->report->reference,
-            ReportStatus::RECEIVED => 'Confirmation de réception — Signalement #'.$this->report->reference,
+            ReportStatus::RESOLVED => __('Votre signalement a été résolu !'),
+            ReportStatus::REJECTED => __('Mise à jour de votre signalement #:reference — Rejeté', ['reference' => $this->report->reference]),
+            ReportStatus::VALIDATED => __('Votre signalement #:reference a été validé', ['reference' => $this->report->reference]),
+            ReportStatus::IN_PROGRESS => __('Prise en charge de votre signalement #:reference', ['reference' => $this->report->reference]),
+            ReportStatus::RECEIVED => __('Confirmation de réception — Signalement #:reference', ['reference' => $this->report->reference]),
         };
 
         return new Envelope(subject: $subject);

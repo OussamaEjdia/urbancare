@@ -6,7 +6,7 @@
 @endphp
 <div class="reaction-picker" data-reaction-picker data-target-type="{{ $targetType }}" data-target-id="{{ $targetId }}"
      data-reaction-url="{{ route('reactions.store') }}" role="group"
-     aria-label="{{ $targetType === 'report' ? 'Réactions au signalement' : 'Réactions au commentaire' }}">
+     aria-label="{{ $targetType === 'report' ? __('Réactions au signalement') : __('Réactions au commentaire') }}">
     <div class="reaction-options">
         @foreach (\App\Enums\ReactionType::cases() as $reaction)
             <button type="button" class="reaction-option {{ $summary['selected'] === $reaction->value ? 'is-selected' : '' }}"
@@ -22,6 +22,6 @@
     </div>
     <span class="reaction-message" data-reaction-message role="status" aria-live="polite"></span>
     @guest
-        <a class="reaction-sign-in" href="{{ route('login') }}">Connectez-vous pour réagir</a>
+        <a class="reaction-sign-in" href="{{ route('login') }}">{{ __('Connectez-vous pour réagir') }}</a>
     @endguest
 </div>

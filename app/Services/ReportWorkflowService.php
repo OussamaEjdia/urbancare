@@ -91,7 +91,7 @@ class ReportWorkflowService
 
             if (! $previousStatus->canTransitionTo(ReportStatus::VALIDATED)) {
                 throw ValidationException::withMessages([
-                    'status' => 'Ce signalement ne peut pas être validé depuis le statut actuel : '.$previousStatus->label().'.',
+                    'status' => __('Ce signalement ne peut pas être validé depuis le statut actuel : ').$previousStatus->label().'.',
                 ]);
             }
 
@@ -136,7 +136,7 @@ class ReportWorkflowService
         $cleanReason = trim($reason);
         if ($cleanReason === '') {
             throw ValidationException::withMessages([
-                'rejection_reason' => 'Un motif de rejet est obligatoire pour rejeter un signalement.',
+                'rejection_reason' => __('Un motif de rejet est obligatoire pour rejeter un signalement.'),
             ]);
         }
 
@@ -146,7 +146,7 @@ class ReportWorkflowService
 
             if (! $previousStatus->canTransitionTo(ReportStatus::REJECTED)) {
                 throw ValidationException::withMessages([
-                    'status' => 'Impossible de rejeter un signalement au statut : '.$previousStatus->label().'.',
+                    'status' => __('Impossible de rejeter un signalement au statut : ').$previousStatus->label().'.',
                 ]);
             }
 
@@ -194,7 +194,7 @@ class ReportWorkflowService
 
             if (! in_array($locked->status, ReportStatus::agentQueue(), true)) {
                 throw ValidationException::withMessages([
-                    'assignment' => 'Seuls les signalements validés ou en cours peuvent être affectés.',
+                    'assignment' => __('Seuls les signalements validés ou en cours peuvent être affectés.'),
                 ]);
             }
 
@@ -219,7 +219,7 @@ class ReportWorkflowService
 
             if (! $previousStatus->canTransitionTo(ReportStatus::IN_PROGRESS)) {
                 throw ValidationException::withMessages([
-                    'status' => 'Le passage en cours nécessite un signalement validé.',
+                    'status' => __('Le passage en cours nécessite un signalement validé.'),
                 ]);
             }
 
@@ -279,7 +279,7 @@ class ReportWorkflowService
     ): Report {
         if (! $confirmed) {
             throw ValidationException::withMessages([
-                'resolution_confirmed' => 'Veuillez confirmer explicitement la résolution effective du problème.',
+                'resolution_confirmed' => __('Veuillez confirmer explicitement la résolution effective du problème.'),
             ]);
         }
 
@@ -289,7 +289,7 @@ class ReportWorkflowService
 
             if (! $previousStatus->canTransitionTo(ReportStatus::RESOLVED)) {
                 throw ValidationException::withMessages([
-                    'status' => 'Seul un signalement « En cours » peut être marqué comme résolu.',
+                    'status' => __('Seul un signalement « En cours » peut être marqué comme résolu.'),
                 ]);
             }
 
@@ -302,7 +302,7 @@ class ReportWorkflowService
             $resolutionImageCount = $locked->resolutionImages()->count();
             if ($resolutionImageCount < 1) {
                 throw ValidationException::withMessages([
-                    'resolution_images' => 'Au moins une photo de résolution après réparation est obligatoire avant la clôture.',
+                    'resolution_images' => __('Au moins une photo de résolution après réparation est obligatoire avant la clôture.'),
                 ]);
             }
 
@@ -356,7 +356,7 @@ class ReportWorkflowService
     {
         $canInternal = $author->isAdmin() || ($author->isAgent() && $author->can('postInternalNote', $report));
         if ($isInternal && ! $canInternal) {
-            abort(403, 'Vous n’êtes pas autorisé à publier une note interne.');
+            abort(403, __('Vous n’êtes pas autorisé à publier une note interne.'));
         }
 
         $attributes = [
@@ -391,7 +391,7 @@ class ReportWorkflowService
             $agent = User::query()->findOrFail($agentId);
             if ($agent->role !== UserRole::AGENT || ! $agent->is_active) {
                 throw ValidationException::withMessages([
-                    'assigned_agent_id' => 'L’utilisateur sélectionné doit être un agent municipal actif.',
+                    'assigned_agent_id' => __('L’utilisateur sélectionné doit être un agent municipal actif.'),
                 ]);
             }
 
@@ -400,7 +400,7 @@ class ReportWorkflowService
 
         if ($resolvedDepartmentId === null && $agentId === null) {
             throw ValidationException::withMessages([
-                'department_id' => 'Veuillez sélectionner au moins un service municipal ou un agent.',
+                'department_id' => __('Veuillez sélectionner au moins un service municipal ou un agent.'),
             ]);
         }
 

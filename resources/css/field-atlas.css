@@ -1,4 +1,8 @@
+@import './localization.css';
 @import './public-footer.css';
+@import './agent-ratings.css';
+@import './users-management.css';
+@import './rating-management.css';
 
 /*
  * UrbanCare Field Atlas

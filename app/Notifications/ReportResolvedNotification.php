@@ -27,8 +27,16 @@ class ReportResolvedNotification extends Notification
      */
     public function toDatabase(object $notifiable): array
     {
+        $agent = app(\App\Services\AgentRatingService::class)->eligibleAgent($this->report);
+        $message = sprintf(
+            'Le problème signalé (#%s — %s) a été réparé par nos services.',
+            $this->report->reference,
+            $this->report->title
+        );
+
         return [
             'type' => 'report_resolved',
+            'has_rating' => (bool) $agent,
             'report_id' => $this->report->id,
             'reference' => $this->report->reference,
             'title' => $this->report->title,
@@ -36,12 +44,8 @@ class ReportResolvedNotification extends Notification
             'status' => ReportStatus::RESOLVED->value,
             'status_label' => ReportStatus::RESOLVED->label(),
             'subject' => 'Votre signalement a été résolu !',
-            'message' => sprintf(
-                'Le problème signalé (#%s — %s) a été réparé par nos services.',
-                $this->report->reference,
-                $this->report->title
-            ),
-            'url' => route('citizen.reports.show', $this->report),
+            'message' => $message.($agent ? ' Vous pouvez maintenant évaluer l’agent municipal.' : ''),
+            'url' => route('citizen.reports.show', $this->report).($agent ? '#evaluation' : ''),
         ];
     }
 }

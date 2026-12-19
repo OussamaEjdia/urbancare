@@ -45,7 +45,7 @@ class DepartmentController extends Controller
 
         AuditLog::record('admin.department_created', $department, [], $request->user(), $request);
 
-        return back()->with('success', 'Service municipal ajouté.');
+        return back()->with('success', __('Service municipal ajouté.'));
     }
 
     public function update(Request $request, Department $department): RedirectResponse
@@ -70,6 +70,6 @@ class DepartmentController extends Controller
 
         AuditLog::record('admin.department_updated', $department, [], $request->user(), $request);
 
-        return back()->with('success', 'Service municipal mis à jour.');
+        return back()->with('success', __('Service municipal mis à jour.'));
     }
 }

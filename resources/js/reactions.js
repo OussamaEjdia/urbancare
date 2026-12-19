@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 document.addEventListener('DOMContentLoaded', () => {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
@@ -44,9 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         item.classList.add('just-selected');
                     }
                 });
-                message.textContent = summary.selected ? 'Réaction enregistrée.' : 'Réaction retirée.';
+                message.textContent = summary.selected ? tr("Réaction enregistrée.") : tr("Réaction retirée.");
             } catch {
-                message.textContent = 'Impossible de mettre à jour la réaction. Réessayez.';
+                message.textContent = tr("Impossible de mettre à jour la réaction. Réessayez.");
             } finally {
                 pending = false;
                 buttons.forEach((item) => { item.disabled = false; });

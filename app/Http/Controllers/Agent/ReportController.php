@@ -126,7 +126,7 @@ class ReportController extends Controller
 
         $this->workflowService->startProgress($report, $request->user(), $validated['comment'] ?? null);
 
-        return back()->with('success', 'L’intervention a bien été démarrée (statut : En cours).');
+        return back()->with('success', __('L’intervention a bien été démarrée (statut : En cours).'));
     }
 
     public function uploadResolutionImages(UploadResolutionImagesRequest $request, Report $report): RedirectResponse
@@ -151,7 +151,7 @@ class ReportController extends Controller
             $request->boolean('resolution_confirmed')
         );
 
-        return back()->with('success', 'Signalement marqué comme résolu ! Le déclarant a été automatiquement notifié.');
+        return back()->with('success', __('Signalement marqué comme résolu ! Le déclarant a été automatiquement notifié.'));
     }
 
     public function storeComment(StoreCommentRequest $request, Report $report): RedirectResponse

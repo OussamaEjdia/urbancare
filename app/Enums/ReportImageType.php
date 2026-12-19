@@ -10,8 +10,8 @@ enum ReportImageType: string
     public function label(): string
     {
         return match ($this) {
-            self::INITIAL => 'Photo initiale',
-            self::RESOLUTION => 'Photo après intervention',
+            self::INITIAL => __('Photo initiale'),
+            self::RESOLUTION => __('Photo après intervention'),
         };
     }
 }

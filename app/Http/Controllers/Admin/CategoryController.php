@@ -53,7 +53,7 @@ class CategoryController extends Controller
 
         AuditLog::record('admin.category_created', $category, [], $request->user(), $request);
 
-        return back()->with('success', 'Category added successfully.');
+        return back()->with('success', __('Category added successfully.'));
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -80,7 +80,7 @@ class CategoryController extends Controller
 
         AuditLog::record('admin.category_updated', $category, [], $request->user(), $request);
 
-        return back()->with('success', 'Category updated successfully.');
+        return back()->with('success', __('Category updated successfully.'));
     }
 
     public function destroy(Request $request, Category $category): RedirectResponse
@@ -104,13 +104,13 @@ class CategoryController extends Controller
                 return (bool) $lockedCategory->delete();
             });
         } catch (QueryException) {
-            return back()->with('warning', 'This category could not be deleted because it is still in use. Reassign its reports first.');
+            return back()->with('warning', __('This category could not be deleted because it is still in use. Reassign its reports first.'));
         }
 
         if (! $deleted) {
-            return back()->with('warning', 'This category is used by existing reports and cannot be deleted. Reassign those reports first.');
+            return back()->with('warning', __('This category is used by existing reports and cannot be deleted. Reassign those reports first.'));
         }
 
-        return back()->with('success', 'Category deleted successfully.');
+        return back()->with('success', __('Category deleted successfully.'));
     }
 }

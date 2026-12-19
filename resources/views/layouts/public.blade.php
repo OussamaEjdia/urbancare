@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="UrbanCare relie les citoyens marocains aux services municipaux pour signaler et suivre les problèmes urbains.">
+    <meta name="description" content="{{ __('UrbanCare relie les citoyens marocains aux services municipaux pour signaler et suivre les problèmes urbains.') }}">
     <meta name="theme-color" content="#f3f0e6">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/urbancare.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <x-theme-bootstrap />
-    <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
+    <title>@yield('title', __('UrbanCare — Plateforme Smart City du Maroc'))</title>
     @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
     @vite(['resources/css/field-atlas.css'])
 </head>
     <body class="public-site">
-    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+    <a class="skip-link" href="#main-content">{{ __('Aller au contenu principal') }}</a>
     <header class="public-header">
         <div class="container public-nav-inner">
             <a href="{{ route('home') }}" class="brand-lockup">
@@ -25,15 +25,15 @@
                 <span>UrbanCare</span>
             </a>
 
-            <button type="button" class="btn btn-outline public-menu-toggle" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation" aria-expanded="false">
+            <button type="button" class="btn btn-outline public-menu-toggle" data-nav-toggle aria-label="{{ __('Ouvrir le menu de navigation') }}" aria-controls="public-navigation" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                     <path d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
-                Menu
+                {{ __('Menu') }}
             </button>
 
             <div id="public-navigation" class="public-nav-panel" data-public-nav-links>
-                <nav class="public-nav-links" aria-label="Navigation principale">
+                <nav class="public-nav-links" aria-label="{{ __('Navigation principale') }}">
                     <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
                         {{ __('urbancare.nav.home') }}
                     </a>
@@ -50,11 +50,7 @@
 
                 <div class="public-nav-actions">
                     <x-theme-switcher />
-                    <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}"
-                       class="btn btn-outline btn-sm language-toggle"
-                       aria-label="Changer la langue">
-                        {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
-                    </a>
+                    <x-language-switcher />
 
                     @auth
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm public-notifications-link">
@@ -101,37 +97,37 @@
                 <div class="public-footer-brand">
                     <a href="{{ route('home') }}" class="footer-brand-lockup">
                         <img class="uc-brand-symbol" src="{{ asset('images/urbancare.svg') }}" alt="" width="38" height="38">
-                        <span>UrbanCare <small>Maroc</small></span>
+                        <span>UrbanCare <small>{{ __('Maroc') }}</small></span>
                     </a>
-                    <p>La plateforme citoyenne pour signaler, localiser et suivre les problèmes urbains.</p>
-                    <span class="footer-brand-note"><x-icon name="pin" size="14" /> Au service des villes marocaines</span>
+                    <p>{{ __('La plateforme citoyenne pour signaler, localiser et suivre les problèmes urbains.') }}</p>
+                    <span class="footer-brand-note"><x-icon name="pin" size="14" /> {{ __('Au service des villes marocaines') }}</span>
                 </div>
 
                 <div class="public-footer-column">
-                    <h2>Découvrir</h2>
-                    <a href="{{ route('public.map') }}">Carte du Maroc</a>
-                    <a href="{{ route('public.reports.index') }}">Signalements publics</a>
-                    <a href="{{ route('public.about') }}">À propos d’UrbanCare</a>
+                    <h2>{{ __('Découvrir') }}</h2>
+                    <a href="{{ route('public.map') }}">{{ __('Carte du Maroc') }}</a>
+                    <a href="{{ route('public.reports.index') }}">{{ __('Signalements publics') }}</a>
+                    <a href="{{ route('public.about') }}">{{ __('À propos d’UrbanCare') }}</a>
                 </div>
 
                 <div class="public-footer-column">
-                    <h2>Catégories</h2>
+                    <h2>{{ __('Catégories') }}</h2>
                     @forelse ($footerCategories as $category)
-                        <a href="{{ route('public.reports.index', ['category_id' => $category->id]) }}">{{ $category->name }}</a>
+                        <a href="{{ route('public.reports.index', ['category_id' => $category->id]) }}">{{ \App\Support\CatalogText::label($category->name) }}</a>
                     @empty
-                        <span class="footer-muted">Les catégories seront bientôt disponibles.</span>
+                        <span class="footer-muted">{{ __('Les catégories seront bientôt disponibles.') }}</span>
                     @endforelse
                 </div>
 
                 <div class="public-footer-column public-footer-contact">
-                    <h2>Participer</h2>
+                    <h2>{{ __('Participer') }}</h2>
                     @guest
-                        <a href="{{ route('login') }}">Se connecter</a>
+                        <a href="{{ route('login') }}">{{ __('Se connecter') }}</a>
                         @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
-                            <a href="{{ route('register') }}">Créer un compte</a>
+                            <a href="{{ route('register') }}">{{ __('Créer un compte') }}</a>
                         @endif
                     @else
-                        <a href="{{ route(auth()->user()->role->dashboardRoute()) }}">Mon espace</a>
+                        <a href="{{ route(auth()->user()->role->dashboardRoute()) }}">{{ __('Mon espace') }}</a>
                     @endguest
                     @if ($footerSupportEmail)
                         <a class="footer-support-email" href="mailto:{{ $footerSupportEmail }}">{{ $footerSupportEmail }}</a>
@@ -141,7 +137,7 @@
 
             <div class="public-footer-bottom">
                 <span>© {{ now()->year }} UrbanCare Maroc</span>
-                <span>Une ville plus attentive commence avec vous.</span>
+                <span>{{ __('Une ville plus attentive commence avec vous.') }}</span>
             </div>
         </div>
     </footer>

@@ -1,14 +1,14 @@
 @extends('layouts.workspace')
 
-@section('title', 'Services municipaux | Admin UrbanCare')
-@section('page_title', 'Services municipaux')
-@section('page_subtitle', 'Gérez les directions et services techniques en charge des interventions')
+@section('title', __('Services municipaux | Admin UrbanCare'))
+@section('page_title', __('Services municipaux'))
+@section('page_subtitle', __('Gérez les directions et services techniques en charge des interventions'))
 
 @section('content')
 <div class="admin-split-2">
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Services enregistrés ({{ $departments->count() }})</h2>
+            <h2 class="card-title"> {{ __('Services enregistrés') }} ({{ $departments->count() }})</h2>
         </div>
         <div class="card-body">
             @foreach ($departments as $dept)
@@ -17,23 +17,23 @@
                     @method('PUT')
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label">Nom</label>
+                            <label class="form-label">{{ __('Nom') }}</label>
                             <input type="text" name="name" value="{{ $dept->name }}" class="form-control" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Code</label>
+                            <label class="form-label">{{ __('Code') }}</label>
                             <input type="text" name="code" value="{{ $dept->code }}" class="form-control" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Email</label>
+                            <label class="form-label">{{ __('Email') }}</label>
                             <input type="email" name="email" value="{{ $dept->email }}" class="form-control">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Téléphone</label>
+                            <label class="form-label">{{ __('Téléphone') }}</label>
                             <input type="text" name="phone" value="{{ $dept->phone }}" class="form-control">
                         </div>
                         <div class="form-group form-group-full">
-                            <label class="form-label">Description</label>
+                            <label class="form-label">{{ __('Description') }}</label>
                             <input type="text" name="description" value="{{ $dept->description }}" class="form-control">
                         </div>
                     </div>
@@ -41,11 +41,11 @@
                         <div style="display:flex;gap:0.8rem;align-items:center;font-size:0.82rem;color:var(--uc-text-muted);">
                             <label class="checkbox-row">
                                 <input type="checkbox" name="is_active" value="1" @checked($dept->is_active)>
-                                <span>Actif</span>
+                                <span>{{ __('Actif') }}</span>
                             </label>
                             <span>{{ $dept->agents_count }} agent(s) &bull; {{ $dept->reports_count }} dossier(s)</span>
                         </div>
-                        <button type="submit" class="btn btn-outline btn-sm">Enregistrer</button>
+                        <button type="submit" class="btn btn-outline btn-sm">{{ __('Enregistrer') }}</button>
                     </div>
                 </form>
             @endforeach
@@ -54,32 +54,32 @@
 
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Ajouter un service municipal</h2>
+            <h2 class="card-title">{{ __('Ajouter un service municipal') }}</h2>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('admin.departments.store') }}" data-loading-submit>
                 @csrf
                 <div class="form-group">
-                    <label class="form-label" for="name">Nom du service <span class="required-mark">*</span></label>
-                    <input type="text" id="name" name="name" class="form-control" required placeholder="Ex : Service d’urbanisme">
+                    <label class="form-label" for="name">{{ __('Nom du service') }} <span class="required-mark">*</span></label>
+                    <input type="text" id="name" name="name" class="form-control" required placeholder="{{ __('Ex : Service d’urbanisme') }}">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="code">Code unique <span class="required-mark">*</span></label>
-                    <input type="text" id="code" name="code" class="form-control" required placeholder="URBANISME">
+                    <label class="form-label" for="code">{{ __('Code unique') }} <span class="required-mark">*</span></label>
+                    <input type="text" id="code" name="code" class="form-control" required placeholder="{{ __('URBANISME') }}">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="email">E-mail de contact</label>
+                    <label class="form-label" for="email">{{ __('E-mail de contact') }}</label>
                     <input type="email" id="email" name="email" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="phone">Téléphone</label>
+                    <label class="form-label" for="phone">{{ __('Téléphone') }}</label>
                     <input type="text" id="phone" name="phone" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="description">Description des missions</label>
+                    <label class="form-label" for="description">{{ __('Description des missions') }}</label>
                     <textarea id="description" name="description" class="form-control"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Créer le service</button>
+                <button type="submit" class="btn btn-primary">{{ __('Créer le service') }}</button>
             </form>
         </div>
     </div>

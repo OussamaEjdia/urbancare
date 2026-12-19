@@ -30,8 +30,8 @@ class ResolveReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'resolution_confirmed.required' => 'La confirmation de réparation est obligatoire.',
-            'resolution_confirmed.accepted' => 'Vous devez confirmer que le problème a bien été réparé.',
+            'resolution_confirmed.required' => __('La confirmation de réparation est obligatoire.'),
+            'resolution_confirmed.accepted' => __('Vous devez confirmer que le problème a bien été réparé.'),
         ];
     }
 }

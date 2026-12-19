@@ -55,6 +55,6 @@ class SettingController extends Controller
 
         AuditLog::record('admin.settings_updated', null, ['updated_by' => $request->user()->email], $request->user(), $request);
 
-        return back()->with('success', 'Les paramètres système ont été enregistrés.');
+        return back()->with('success', __('Les paramètres système ont été enregistrés.'));
     }
 }

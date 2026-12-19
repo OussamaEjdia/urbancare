@@ -16,11 +16,11 @@
     data-status-label="{{ $report->status->label() }}"
     data-reference="{{ $report->reference }}"
     data-title="{{ $report->title }}"
-    data-category="{{ $report->category?->name }}"
+    data-category="{{ \App\Support\CatalogText::label($report->category?->name) }}"
     data-description="{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($report->description), 125, preserveWords: true) }}"
     data-photo="{{ $photoUrl }}"
     data-address="{{ $report->address }}"
     data-demo="{{ (int) $report->is_demo }}"
     role="region"
-    aria-label="Localisation du signalement"
+    aria-label="{{ __('Localisation du signalement') }}"
 ></div>

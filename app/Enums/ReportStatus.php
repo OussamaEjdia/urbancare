@@ -13,11 +13,11 @@ enum ReportStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::RECEIVED => 'Reçu',
-            self::VALIDATED => 'Validé',
-            self::IN_PROGRESS => 'En cours',
-            self::RESOLVED => 'Résolu',
-            self::REJECTED => 'Rejeté',
+            self::RECEIVED => __('Reçu'),
+            self::VALIDATED => __('Validé'),
+            self::IN_PROGRESS => __('En cours'),
+            self::RESOLVED => __('Résolu'),
+            self::REJECTED => __('Rejeté'),
         };
     }
 

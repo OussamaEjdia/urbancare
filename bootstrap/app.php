@@ -21,8 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
-            EnsureUserIsActive::class,
             SetLocale::class,
+            EnsureUserIsActive::class,
             RequirePasswordChange::class,
         ]);
     })

@@ -40,7 +40,7 @@ class LoginController extends Controller
 
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Votre compte est actuellement désactivé. Contactez l’administration.']);
+                ->withErrors(['email' => __('Votre compte est actuellement désactivé. Contactez l’administration.')]);
         }
 
         $request->session()->regenerate();
@@ -65,6 +65,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Vous avez été déconnecté avec succès.');
+        return redirect()->route('home')->with('success', __('Vous avez été déconnecté avec succès.'));
     }
 }

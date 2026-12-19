@@ -551,7 +551,7 @@ class UrbanCareCoreTest extends TestCase
             'description' => 'Temporary category used to verify the management workflow.',
             'color' => '#087F8C',
             'sort_order' => 21,
-        ])->assertRedirect()->assertSessionHas('success', 'Category added successfully.');
+        ])->assertRedirect()->assertSessionHas('success', __('Category added successfully.'));
 
         $category = Category::query()->where('name', 'Temporary street furniture')->firstOrFail();
 
@@ -561,7 +561,7 @@ class UrbanCareCoreTest extends TestCase
             'color' => '#397D5C',
             'sort_order' => 22,
             'is_active' => '0',
-        ])->assertRedirect()->assertSessionHas('success', 'Category updated successfully.');
+        ])->assertRedirect()->assertSessionHas('success', __('Category updated successfully.'));
 
         $this->assertDatabaseHas('categories', [
             'id' => $category->id,
@@ -571,7 +571,7 @@ class UrbanCareCoreTest extends TestCase
         ]);
 
         $this->delete(route('admin.categories.destroy', $category))
-            ->assertRedirect()->assertSessionHas('success', 'Category deleted successfully.');
+            ->assertRedirect()->assertSessionHas('success', __('Category deleted successfully.'));
 
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
         $this->assertDatabaseHas('audit_logs', [
@@ -589,7 +589,7 @@ class UrbanCareCoreTest extends TestCase
         $this->actingAs($admin)
             ->delete(route('admin.categories.destroy', $category))
             ->assertRedirect()
-            ->assertSessionHas('warning', 'This category is used by existing reports and cannot be deleted. Reassign those reports first.');
+            ->assertSessionHas('warning', __('This category is used by existing reports and cannot be deleted. Reassign those reports first.'));
 
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
         $this->assertDatabaseHas('reports', ['id' => $report->id, 'category_id' => $category->id]);

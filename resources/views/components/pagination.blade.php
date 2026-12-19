@@ -1,13 +1,13 @@
 @if ($paginator->hasPages())
-    <nav class="uc-pagination" aria-label="Pagination">
+    <nav class="uc-pagination" aria-label="{{ __('Pagination') }}">
         <div>
-            Affichage de {{ $paginator->firstItem() }} à {{ $paginator->lastItem() }} sur {{ $paginator->total() }} résultats
+            {{ __('Affichage de :first à :last sur :total résultats', ['first' => $paginator->firstItem(), 'last' => $paginator->lastItem(), 'total' => $paginator->total()]) }}
         </div>
         <div class="uc-pagination-links">
             @if ($paginator->onFirstPage())
-                <span class="uc-page-link is-disabled">Précédent</span>
+                <span class="uc-page-link is-disabled">{{ __('Précédent') }}</span>
             @else
-                <a class="uc-page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">Précédent</a>
+                <a class="uc-page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('Précédent') }}</a>
             @endif
 
             @foreach ($elements as $element)
@@ -27,9 +27,9 @@
             @endforeach
 
             @if ($paginator->hasMorePages())
-                <a class="uc-page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">Suivant</a>
+                <a class="uc-page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('Suivant') }}</a>
             @else
-                <span class="uc-page-link is-disabled">Suivant</span>
+                <span class="uc-page-link is-disabled">{{ __('Suivant') }}</span>
             @endif
         </div>
     </nav>

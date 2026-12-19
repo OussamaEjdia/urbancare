@@ -23,8 +23,8 @@ class RejectReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'rejection_reason.required' => 'Un motif de rejet explicite est obligatoire.',
-            'rejection_reason.min' => 'Le motif de rejet doit contenir au moins :min caractères.',
+            'rejection_reason.required' => __('Un motif de rejet explicite est obligatoire.'),
+            'rejection_reason.min' => __('Le motif de rejet doit contenir au moins :min caractères.'),
         ];
     }
 }

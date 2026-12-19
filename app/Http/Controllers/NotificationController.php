@@ -24,14 +24,14 @@ class NotificationController extends Controller
         $notification = $this->findOwnedNotification($request, $id);
         $notification->markAsRead();
 
-        return back()->with('success', 'Notification marquée comme lue.');
+        return back()->with('success', __('Notification marquée comme lue.'));
     }
 
     public function markAllAsRead(Request $request): RedirectResponse
     {
         $request->user()->unreadNotifications->markAsRead();
 
-        return back()->with('success', 'Toutes vos notifications ont été marquées comme lues.');
+        return back()->with('success', __('Toutes vos notifications ont été marquées comme lues.'));
     }
 
     public function open(Request $request, string $id): RedirectResponse

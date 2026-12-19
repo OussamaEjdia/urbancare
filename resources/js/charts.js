@@ -1,13 +1,14 @@
+import { tr } from './i18n';
 import Chart from 'chart.js/auto';
 
-const number = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+const number = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 1 });
 const chartNames = {
-    evolution: 'Évolution des signalements',
-    status: 'Répartition par statut',
-    performance: 'Rythme de résolution',
+    evolution: tr("Évolution des signalements"),
+    status: tr("Répartition par statut"),
+    performance: tr("Rythme de résolution"),
     city: 'Signalements par ville',
-    category: 'Problèmes les plus signalés',
-    rate: 'Résolution globale',
+    category: tr("Problèmes les plus signalés"),
+    rate: tr("Résolution globale"),
 };
 
 const isDark = () => document.documentElement.dataset.theme === 'dark';
@@ -211,7 +212,7 @@ function createCharts(canvases, initial) {
             elements: { line: { tension: .36 }, point: { radius: 2.5, hoverRadius: 5, hitRadius: 12 } },
             scales: {
                 x: { ...axisOptions(), grid: { display: false }, ticks: { ...axisOptions().ticks, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
-                y: { ...axisOptions(), beginAtZero: true, title: { display: true, text: 'Dossiers', color: colors.muted, font: { family: 'DM Sans, sans-serif', size: 9, weight: '600' } }, ticks: { ...axisOptions().ticks, precision: 0 } },
+                y: { ...axisOptions(), beginAtZero: true, title: { display: true, text: tr("Dossiers"), color: colors.muted, font: { family: 'DM Sans, sans-serif', size: 9, weight: '600' } }, ticks: { ...axisOptions().ticks, precision: 0 } },
                 yHours: { ...axisOptions(), position: 'right', beginAtZero: true, title: { display: true, text: 'Heures', color: colors.muted, font: { family: 'DM Sans, sans-serif', size: 9, weight: '600' } }, grid: { drawOnChartArea: false }, ticks: { ...axisOptions().ticks, precision: 0 } },
             },
         },
@@ -249,13 +250,13 @@ function createCharts(canvases, initial) {
 
     charts.rate = new Chart(canvases.rate, {
         type: 'doughnut',
-        data: { labels: ['Résolus', 'À traiter'], datasets: [{ data: [0, 100], backgroundColor: colors.track, hoverBackgroundColor: colors.track, borderWidth: 0, hoverOffset: 2 }] },
+        data: { labels: [tr("Résolus"), tr("À traiter")], datasets: [{ data: [0, 100], backgroundColor: colors.track, hoverBackgroundColor: colors.track, borderWidth: 0, hoverOffset: 2 }] },
         options: {
             ...commonOptions({ legend: false }),
             rotation: -90,
             circumference: 360,
             cutout: '82%',
-            plugins: { ...commonOptions({ legend: false }).plugins, tooltip: { ...commonOptions({ legend: false }).plugins.tooltip, displayColors: false, callbacks: { label(context) { return ` ${context.label} : ${number.format(context.raw)}%`; } } }, urbancareAnalyticsCenter: { value: '0%', caption: 'résolus', large: true } },
+            plugins: { ...commonOptions({ legend: false }).plugins, tooltip: { ...commonOptions({ legend: false }).plugins.tooltip, displayColors: false, callbacks: { label(context) { return ` ${context.label} : ${number.format(context.raw)}%`; } } }, urbancareAnalyticsCenter: { value: '0%', caption: tr("résolus"), large: true } },
         },
         plugins: [centerLabel, rateProgress],
     });
@@ -290,13 +291,13 @@ function updateCharts(charts, payload, { animate = true } = {}) {
     charts.status.data.datasets[0].borderColor = colors.surface;
     charts.status.options.plugins.urbancareAnalyticsCenter = {
         value: number.format((chartsData.by_status.data || []).reduce((sum, value) => sum + Number(value || 0), 0)),
-        caption: 'dossiers',
+        caption: tr("dossiers"),
     };
 
     charts.performance.data.labels = chartsData.resolution_performance.labels || [];
     charts.performance.data.datasets = [
         {
-            label: 'Dossiers résolus',
+            label: tr("Dossiers résolus"),
             data: chartsData.resolution_performance.resolved || [],
             unit: 'dossier(s)',
             borderColor: colors.green,
@@ -308,7 +309,7 @@ function updateCharts(charts, payload, { animate = true } = {}) {
             yAxisID: 'y',
         },
         {
-            label: 'Délai moyen',
+            label: tr("Délai moyen"),
             data: chartsData.resolution_performance.average_hours || [],
             unit: 'h',
             borderColor: colors.orange,
@@ -336,7 +337,7 @@ function updateCharts(charts, payload, { animate = true } = {}) {
     rateDataset.data = [rate, Number(chartsData.resolution_rate.remaining || 0)];
     rateDataset.backgroundColor = colors.track;
     rateDataset.hoverBackgroundColor = colors.track;
-    charts.rate.options.plugins.urbancareAnalyticsCenter = { value: `${number.format(rate)}%`, caption: 'résolus', large: true };
+    charts.rate.options.plugins.urbancareAnalyticsCenter = { value: `${number.format(rate)}%`, caption: tr("résolus"), large: true };
 
     Object.values(charts).forEach((chart) => chart.update(animate ? undefined : 'none'));
     updateSummary(payload.summary);
@@ -418,7 +419,7 @@ async function downloadOverviewPng(charts, payload) {
     ctx.fillText('UrbanCare · Analyses territoriales', 38, 46);
     ctx.fillStyle = colors.muted;
     ctx.font = '13px "DM Sans", Arial, sans-serif';
-    ctx.fillText(`${payload.filters.date_from} — ${payload.filters.date_to}   ·   ${payload.summary.total} dossiers`, 40, 73);
+    ctx.fillText(tr(":v0 — :v1   ·   :v2 dossiers", {v0: (payload.filters.date_from), v1: (payload.filters.date_to), v2: (payload.summary.total)}), 40, 73);
 
     for (const [index, [key, chart]] of Object.entries(charts).entries()) {
         const col = index % 2;
@@ -452,20 +453,20 @@ function csvCell(value) {
 }
 
 function exportCsv(payload) {
-    const rows = [['Mesure', 'Période', 'Série', 'Valeur']];
+    const rows = [['Mesure', tr("Période"), tr("Série"), tr("Valeur")]];
     const charts = payload.charts;
     charts.evolution.datasets.forEach((dataset) => dataset.data.forEach((value, index) => rows.push([chartNames.evolution, charts.evolution.labels[index], dataset.label, value])));
     charts.by_status.labels.forEach((label, index) => rows.push([chartNames.status, label, 'Signalements', charts.by_status.data[index]]));
     charts.by_city.labels.forEach((label, index) => rows.push([chartNames.city, label, 'Signalements', charts.by_city.data[index]]));
     charts.resolution_performance.labels.forEach((label, index) => {
-        rows.push([chartNames.performance, label, 'Dossiers résolus', charts.resolution_performance.resolved[index]]);
-        rows.push([chartNames.performance, label, 'Délai moyen (h)', charts.resolution_performance.average_hours[index] ?? '']);
+        rows.push([chartNames.performance, label, tr("Dossiers résolus"), charts.resolution_performance.resolved[index]]);
+        rows.push([chartNames.performance, label, tr("Délai moyen (h)"), charts.resolution_performance.average_hours[index] ?? '']);
     });
     charts.by_category.labels.forEach((label, index) => rows.push([chartNames.category, label, 'Signalements', charts.by_category.data[index]]));
-    rows.push([chartNames.rate, 'Période sélectionnée', 'Taux de résolution (%)', payload.summary.resolution_rate]);
-    rows.push(['Résumé', 'Période sélectionnée', 'Dossiers analysés', payload.summary.total]);
-    rows.push(['Résumé', 'Période sélectionnée', 'Dossiers résolus', payload.summary.resolved]);
-    rows.push(['Résumé', 'Période sélectionnée', 'Délai moyen (h)', payload.summary.average_resolution_hours]);
+    rows.push([chartNames.rate, tr("Période sélectionnée"), tr("Taux de résolution (%)"), payload.summary.resolution_rate]);
+    rows.push([tr("Résumé"), tr("Période sélectionnée"), tr("Dossiers analysés"), payload.summary.total]);
+    rows.push([tr("Résumé"), tr("Période sélectionnée"), tr("Dossiers résolus"), payload.summary.resolved]);
+    rows.push([tr("Résumé"), tr("Période sélectionnée"), tr("Délai moyen (h)"), payload.summary.average_resolution_hours]);
     const csv = `\ufeff${rows.map((row) => row.map(csvCell).join(';')).join('\r\n')}`;
     downloadBlob(`urbancare-analyses-${payload.filters.date_from}-${payload.filters.date_to}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
 }
@@ -517,7 +518,7 @@ async function startAnalytics() {
         const from = form.elements.date_from.value;
         const to = form.elements.date_to.value;
         if (from && to && from > to) {
-            setFeedback('La date de début doit précéder ou égaler la date de fin.', 'error');
+            setFeedback(tr("La date de début doit précéder ou égaler la date de fin."), 'error');
             form.elements.date_to.setAttribute('aria-invalid', 'true');
             return;
         }
@@ -539,16 +540,16 @@ async function startAnalytics() {
             const payload = await response.json();
             if (!response.ok) {
                 const validationMessage = Object.values(payload.errors || {}).flat()[0];
-                throw new Error(validationMessage || 'Les analyses n’ont pas pu être actualisées.');
+                throw new Error(validationMessage || tr("Les analyses n’ont pas pu être actualisées."));
             }
             if (currentRequest !== requestNumber) return;
             currentPayload = payload;
             updateCharts(charts, payload);
             syncNeighborhoods(payload.options.neighborhoods);
-            setFeedback(`${number.format(payload.summary.total)} dossiers · données actualisées à ${new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date())}`, 'success');
+            setFeedback(tr(":v0 dossiers · données actualisées à :v1", {v0: (number.format(payload.summary.total)), v1: (new Intl.DateTimeFormat(document.documentElement.lang, { hour: '2-digit', minute: '2-digit' }).format(new Date()))}), 'success');
         } catch (error) {
             if (error.name === 'AbortError') return;
-            setFeedback(error.message || 'Une erreur est survenue lors de l’actualisation.', 'error');
+            setFeedback(error.message || tr("Une erreur est survenue lors de l’actualisation."), 'error');
         } finally {
             if (currentRequest === requestNumber) root.classList.remove('is-loading');
         }

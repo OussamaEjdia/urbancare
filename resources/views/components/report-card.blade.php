@@ -36,7 +36,7 @@
             </svg>
             {{ $report->created_at?->format('d/m/Y') }}
         </time>
-        <a class="report-card-arrow" href="{{ route($routeName, $report) }}" aria-label="Consulter le signalement {{ $report->reference }}">
+        <a class="report-card-arrow" href="{{ route($routeName, $report) }}" aria-label="{{ __('Consulter le signalement :reference', ['reference' => $report->reference]) }}">
             <x-icon name="arrow" size="19" />
         </a>
     </div>
@@ -44,11 +44,11 @@
     <div class="report-card-media">
         <div class="report-card-thumb">
             @if ($cover)
-                <img src="{{ $cover->url }}" alt="Photo du signalement {{ $report->reference }}" loading="lazy">
+                <img src="{{ $cover->url }}" alt="{{ __('Photo du signalement :reference', ['reference' => $report->reference]) }}" loading="lazy">
             @else
                 <div class="report-card-no-image">
                     <x-icon name="map" size="27" />
-                    <span>Aucune photo disponible</span>
+                    <span>{{ __('Aucune photo disponible') }}</span>
                 </div>
             @endif
         </div>
@@ -66,7 +66,7 @@
             <x-icon name="pin" size="17" />
             <span dir="auto">
                 @if ($report->category)
-                    <strong>{{ $report->category->name }}</strong>
+                    <strong>{{ \App\Support\CatalogText::label($report->category->name) }}</strong>
                     <span aria-hidden="true"> · </span>
                 @endif
                 {{ $report->neighborhood?->full_label ?? $report->address }}
@@ -78,20 +78,20 @@
         <div class="report-card-footer">
             <div class="report-card-details">
                 @if ($updated)
-                    <time class="report-card-updated" datetime="{{ $updated->toIso8601String() }}" title="Dernière mise à jour : {{ $updated->format('d/m/Y H:i') }}" aria-label="Dernière mise à jour : {{ $updated->format('d/m/Y H:i') }}">
+                    <time class="report-card-updated" datetime="{{ $updated->toIso8601String() }}" title="{{ __('Dernière mise à jour : :date', ['date' => $updated->format('d/m/Y H:i')]) }}" aria-label="{{ __('Dernière mise à jour : :date', ['date' => $updated->format('d/m/Y H:i')]) }}">
                         <x-icon name="history" size="17" />
                         {{ preg_replace('/\s+/u', '', $updated->copy()->locale('fr')->diffForHumans(now(), true, true, 1)) }}
                     </time>
                 @endif
             </div>
             <a class="report-card-consult" href="{{ route($routeName, $report) }}">
-                Consulter <x-icon name="arrow" size="17" />
+                {{ __('Consulter') }} <x-icon name="arrow" size="17" />
             </a>
         </div>
         <div class="report-card-reference">
             #{{ $report->reference }}
             @if ($report->is_demo)
-                <span class="badge badge-demo report-card-demo">Démo</span>
+                <span class="badge badge-demo report-card-demo">{{ __('Démo') }}</span>
             @endif
         </div>
     </div>

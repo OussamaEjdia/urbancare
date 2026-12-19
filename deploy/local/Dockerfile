@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY vite.config.js ./
 COPY resources ./resources
+COPY lang ./lang
 RUN npm run build
 
 FROM php:8.3-apache-bookworm AS php

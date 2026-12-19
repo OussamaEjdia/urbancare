@@ -39,10 +39,10 @@ class StoreReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'latitude.required' => 'Veuillez sélectionner l’emplacement du problème sur la carte du Maroc.',
-            'longitude.required' => 'Veuillez sélectionner l’emplacement du problème sur la carte du Maroc.',
-            'latitude.between' => 'La latitude doit se situer sur le territoire marocain (entre 20.0 et 36.5).',
-            'longitude.between' => 'La longitude doit se situer sur le territoire marocain (entre -17.5 et -0.5).',
+            'latitude.required' => __('Veuillez sélectionner l’emplacement du problème sur la carte du Maroc.'),
+            'longitude.required' => __('Veuillez sélectionner l’emplacement du problème sur la carte du Maroc.'),
+            'latitude.between' => __('La latitude doit se situer sur le territoire marocain (entre 20.0 et 36.5).'),
+            'longitude.between' => __('La longitude doit se situer sur le territoire marocain (entre -17.5 et -0.5).'),
         ];
     }
 }

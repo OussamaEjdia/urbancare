@@ -12,10 +12,10 @@ enum ReportPriority: string
     public function label(): string
     {
         return match ($this) {
-            self::LOW => 'Faible',
-            self::NORMAL => 'Normale',
-            self::HIGH => 'Élevée',
-            self::URGENT => 'Urgente',
+            self::LOW => __('Faible'),
+            self::NORMAL => __('Normale'),
+            self::HIGH => __('Élevée'),
+            self::URGENT => __('Urgente'),
         };
     }
 }

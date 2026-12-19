@@ -20,7 +20,7 @@ class ReportImageController extends Controller
 
         $disk = Storage::disk('report-photos');
         $path = $reportImage->image_path;
-        abort_unless($disk->exists($path), 404, 'Photographie introuvable.');
+        abort_unless($disk->exists($path), 404, __('Photographie introuvable.'));
 
         $headers = [
             'Cache-Control' => 'private, no-store',

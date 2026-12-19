@@ -27,6 +27,7 @@ class User extends Authenticatable
         'address',
         'locale',
         'is_active',
+        'profile_photo_path',
     ];
 
     protected $hidden = [
@@ -114,6 +115,16 @@ class User extends Authenticatable
     public function assignedReports(): HasMany
     {
         return $this->hasMany(Report::class, 'assigned_agent_id');
+    }
+
+    public function receivedRatings(): HasMany
+    {
+        return $this->hasMany(AgentRating::class, 'agent_id');
+    }
+
+    public function submittedRatings(): HasMany
+    {
+        return $this->hasMany(AgentRating::class, 'citizen_id');
     }
 
     public function resolvedReports(): HasMany

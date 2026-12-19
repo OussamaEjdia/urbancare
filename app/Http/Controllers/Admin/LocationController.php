@@ -124,6 +124,6 @@ class LocationController extends Controller
 
         AuditLog::record('admin.neighborhood_updated', $neighborhood, [], $request->user(), $request);
 
-        return back()->with('success', 'Quartier mis à jour.');
+        return back()->with('success', __('Quartier mis à jour.'));
     }
 }

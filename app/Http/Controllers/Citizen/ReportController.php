@@ -15,6 +15,7 @@ use App\Models\Neighborhood;
 use App\Models\Report;
 use App\Services\ReportStorageService;
 use App\Services\ReportWorkflowService;
+use App\Services\AgentRatingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -68,13 +69,13 @@ class ReportController extends Controller
 
         return redirect()
             ->route('citizen.reports.show', $report)
-            ->with('success', "Votre signalement #{$report->reference} a été enregistré avec succès.");
+            ->with('success', __('Votre signalement #:reference a été enregistré avec succès.', ['reference' => $report->reference]));
     }
 
-    public function show(Request $request, Report $report): View
+    public function show(Request $request, Report $report, AgentRatingService $ratings): View
     {
         if ($report->reporter_id !== $request->user()->id && ! $request->user()->isAdmin()) {
-            abort(403, 'Vous ne pouvez consulter le suivi privé que de vos propres signalements.');
+            abort(403, __('Vous ne pouvez consulter le suivi privé que de vos propres signalements.'));
         }
 
         $report->load([
@@ -89,7 +90,10 @@ class ReportController extends Controller
             'statusHistories',
         ]);
 
-        return view('citizen.reports.show', compact('report'));
+        $ratingAgent = $report->reporter_id === $request->user()->id ? $ratings->eligibleAgent($report) : null;
+        $rating = $ratingAgent ? $report->agentRating()->where('citizen_id', $request->user()->id)->first() : null;
+
+        return view('citizen.reports.show', compact('report', 'ratingAgent', 'rating'));
     }
 
     public function edit(Report $report): View
@@ -129,7 +133,7 @@ class ReportController extends Controller
 
         return redirect()
             ->route('citizen.reports.show', $report)
-            ->with('success', 'Votre signalement a été mis à jour.');
+            ->with('success', __('Votre signalement a été mis à jour.'));
     }
 
     public function storeComment(StoreCommentRequest $request, Report $report): RedirectResponse
@@ -141,6 +145,6 @@ class ReportController extends Controller
             false
         );
 
-        return back()->with('success', 'Votre commentaire a été ajouté.');
+        return back()->with('success', __('Votre commentaire a été ajouté.'));
     }
 }

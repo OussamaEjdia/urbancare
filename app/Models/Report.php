@@ -82,6 +82,11 @@ class Report extends Model
         return $this->belongsTo(User::class, 'assigned_agent_id');
     }
 
+    public function agentRating(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(AgentRating::class);
+    }
+
     public function resolvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by_id');

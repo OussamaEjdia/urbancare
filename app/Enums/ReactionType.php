@@ -13,11 +13,11 @@ enum ReactionType: string
     public function label(): string
     {
         return match ($this) {
-            self::LIKE => 'J’aime',
-            self::LOVE => 'J’adore',
-            self::SAD => 'Triste',
-            self::ANGRY => 'En colère',
-            self::SUPPORT => 'Soutien',
+            self::LIKE => __('J’aime'),
+            self::LOVE => __('J’adore'),
+            self::SAD => __('Triste'),
+            self::ANGRY => __('En colère'),
+            self::SUPPORT => __('Soutien'),
         };
     }
 }

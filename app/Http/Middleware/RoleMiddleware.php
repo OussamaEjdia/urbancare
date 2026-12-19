@@ -22,12 +22,12 @@ class RoleMiddleware
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Votre compte est désactivé. Veuillez contacter l’administration.',
+                'email' => __('Votre compte est désactivé. Veuillez contacter l’administration.'),
             ]);
         }
 
         if (! $user->hasRole(...$roles)) {
-            abort(403, 'Accès non autorisé pour votre profil.');
+            abort(403, __('Accès non autorisé pour votre profil.'));
         }
 
         return $next($request);

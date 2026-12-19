@@ -11,7 +11,7 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = ['fr', 'ar'];
+        $supported = \App\Support\Locales::codes();
         $locale = $request->session()->get('locale')
             ?? $request->user()?->locale
             ?? config('app.locale', 'fr');

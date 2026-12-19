@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'current_password' => 'Le mot de passe actuel est incorrect.',
+    'different' => 'Les champs :attribute et :other doivent être différents.',
+    'enum' => 'La valeur sélectionnée pour :attribute est invalide.',
+    'uuid' => 'Le champ :attribute doit être un identifiant UUID valide.',
+    'url' => 'Le champ :attribute doit être une URL valide.',
+    'mimetypes' => 'Le fichier :attribute doit être de type :values.',
+    'date_format' => 'Le champ :attribute doit respecter le format :format.',
+    'after' => 'Le champ :attribute doit être une date postérieure au :date.',
+    'after_or_equal' => 'Le champ :attribute doit être une date égale ou postérieure au :date.',
+    'before' => 'Le champ :attribute doit être une date antérieure au :date.',
+    'before_or_equal' => 'Le champ :attribute doit être une date égale ou antérieure au :date.',
+    'uploaded' => 'Le fichier :attribute n’a pas pu être téléversé.',
+    'regex' => 'Le format du champ :attribute est invalide.',
+    'same' => 'Les champs :attribute et :other doivent correspondre.',
+    'distinct' => 'Le champ :attribute contient une valeur en double.',
+    'password' => [
+        'letters' => 'Le champ :attribute doit contenir au moins une lettre.',
+        'mixed' => 'Le champ :attribute doit contenir une majuscule et une minuscule.',
+        'numbers' => 'Le champ :attribute doit contenir au moins un chiffre.',
+        'symbols' => 'Le champ :attribute doit contenir au moins un symbole.',
+        'uncompromised' => 'Le champ :attribute a été exposé dans une fuite de données. Choisissez une autre valeur.',
+    ],
     'accepted' => 'Le champ :attribute doit être accepté.',
     'boolean' => 'Le champ :attribute doit être vrai ou faux.',
     'confirmed' => 'La confirmation du champ :attribute ne correspond pas.',
@@ -30,6 +52,9 @@ return [
     'string' => 'Le champ :attribute doit être une chaîne de caractères.',
     'unique' => 'Cette valeur pour :attribute est déjà utilisée.',
     'between' => [
+        'array' => 'Le champ :attribute doit contenir entre :min et :max éléments.',
+        'file' => 'Le fichier :attribute doit peser entre :min et :max kilo-octets.',
+        'string' => 'Le champ :attribute doit contenir entre :min et :max caractères.',
         'numeric' => 'La valeur de :attribute doit être comprise entre :min et :max.',
     ],
     'attributes' => [
@@ -55,5 +80,6 @@ return [
         'rejection_reason' => 'motif de rejet',
         'resolution_confirmed' => 'confirmation de résolution',
         'content' => 'commentaire',
+        'locale' => 'langue', 'photo' => 'photo', 'overall_rating' => 'note globale',
     ],
 ];

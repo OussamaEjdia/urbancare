@@ -37,6 +37,8 @@ services:
   authentication:
     <<: *laravel
     image: urbancare-local/authentication
+    volumes:
+      - photos:/var/www/html/storage/app/private
     environment:
       <<: *laravel-environment
       URBANCARE_SERVICE: authentication
