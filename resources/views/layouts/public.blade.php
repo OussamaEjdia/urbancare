@@ -22,7 +22,7 @@
         <div class="container public-nav-inner">
             <a href="{{ route('home') }}" class="brand-lockup">
                 <img class="uc-brand-symbol" src="{{ asset('images/urbancare.svg') }}" alt="" width="40" height="40">
-                <span>UrbanCare</span>
+                <span class="brand-wordmark">UrbanCare <span class="brand-region">{{ __('Maroc') }}</span></span>
             </a>
 
             <button type="button" class="btn btn-outline public-menu-toggle" data-nav-toggle aria-label="{{ __('Ouvrir le menu de navigation') }}" aria-controls="public-navigation" aria-expanded="false">
@@ -35,16 +35,20 @@
             <div id="public-navigation" class="public-nav-panel" data-public-nav-links>
                 <nav class="public-nav-links" aria-label="{{ __('Navigation principale') }}">
                     <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
-                        {{ __('urbancare.nav.home') }}
+                        <span class="public-nav-icon"><x-icon name="city" size="17" /></span>
+                        <span>{{ __('urbancare.nav.home') }}</span>
                     </a>
                     <a href="{{ route('public.map') }}" class="public-nav-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.map') ? 'page' : 'false' }}">
-                        {{ __('urbancare.nav.map') }}
+                        <span class="public-nav-icon"><x-icon name="map" size="17" /></span>
+                        <span>{{ __('urbancare.nav.map') }}</span>
                     </a>
                     <a href="{{ route('public.reports.index') }}" class="public-nav-link {{ request()->routeIs('public.reports.*') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.reports.*') ? 'page' : 'false' }}">
-                        {{ __('urbancare.nav.reports') }}
+                        <span class="public-nav-icon"><x-icon name="reports" size="17" /></span>
+                        <span>{{ __('urbancare.nav.reports') }}</span>
                     </a>
                     <a href="{{ route('public.about') }}" class="public-nav-link {{ request()->routeIs('public.about') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.about') ? 'page' : 'false' }}">
-                        {{ __('urbancare.nav.about') }}
+                        <span class="public-nav-icon"><x-icon name="info" size="17" /></span>
+                        <span>{{ __('urbancare.nav.about') }}</span>
                     </a>
                 </nav>
 
@@ -54,23 +58,28 @@
 
                     @auth
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm public-notifications-link">
-                            Notifications
+                            <x-icon name="notifications" size="16" />
+                            {{ __('Notifications') }}
                             @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
                             @if ($unread > 0)
                                 <span class="badge badge-in-progress">{{ $unread }}</span>
                             @endif
                         </a>
-                        <a href="{{ route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-sm">
+                        <a href="{{ route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-sm public-dashboard-link">
+                            <x-icon name="dashboard" size="16" />
                             {{ __('urbancare.nav.dashboard') }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="public-logout-form">
                             @csrf
-                            <button type="submit" class="btn btn-outline btn-sm">{{ __('urbancare.nav.logout') }}</button>
+                            <button type="submit" class="btn btn-outline btn-sm public-logout-link">
+                                {{ __('urbancare.nav.logout') }}
+                                <x-icon name="logout" size="15" />
+                            </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm">{{ __('urbancare.nav.login') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm public-login-link">{{ __('urbancare.nav.login') }}</a>
                         @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
-                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ __('urbancare.nav.register') }}</a>
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm public-register-link">{{ __('urbancare.nav.register') }}</a>
                         @endif
                     @endauth
                 </div>

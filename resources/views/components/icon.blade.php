@@ -67,6 +67,10 @@
         @case('moon')
             <path d="M20.5 14.4A8.4 8.4 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z" />
             @break
+        @case('info')
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 11v5m0-8h.01" stroke-width="2.2" />
+            @break
         @case('close')
             <circle cx="12" cy="12" r="9" />
             <path d="m9 9 6 6m0-6-6 6" />
