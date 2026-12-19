@@ -3,54 +3,44 @@
 @section('title', 'À propos d’UrbanCare | Plateforme Smart City Maroc')
 
 @section('content')
-<div class="container" style="padding-block:2rem;">
-    <div class="card" style="margin-bottom:1.5rem;">
-        <div class="card-body">
-            <span class="badge badge-validated" style="margin-bottom:0.75rem;">Initiative Smart City Maroc</span>
-            <h1 style="margin-bottom:0.75rem;">À propos de la plateforme UrbanCare</h1>
-            <p style="color:var(--uc-text-muted);max-width:75ch;">
-                UrbanCare est une solution numérique dédiée aux collectivités territoriales et aux citoyens du Maroc. Elle modernise la gestion de l’espace public grâce à la géolocalisation OpenStreetMap, à la traçabilité complète des interventions municipales et à la notification automatique des déclarants.
-            </p>
+<div class="container about-atlas">
+    <section class="about-atlas-hero" aria-labelledby="about-title">
+        <div class="about-atlas-copy">
+            <span class="about-atlas-kicker">Une infrastructure de proximité</span>
+            <h1 id="about-title">La ville se construit à hauteur de rue.</h1>
+            <p>UrbanCare est une plateforme numérique dédiée aux collectivités territoriales et aux habitants du Maroc. Elle relie les signalements géolocalisés, le travail des équipes municipales et l’information des citoyens dans un même fil de suivi.</p>
         </div>
-    </div>
+        <figure class="about-atlas-image">
+            <img src="{{ asset('images/marrakech-dashboard-panorama.jpg') }}" alt="Vue de Marrakech et de son minaret avec les montagnes de l’Atlas en arrière-plan" loading="lazy">
+            <figcaption>Des quartiers reliés, des actions visibles.</figcaption>
+        </figure>
+    </section>
 
-    <div class="workflow-steps-grid" style="margin-bottom:1.5rem;">
-        <div class="card">
-            <div class="card-body">
-                <h3>Déclarant (Citoyen)</h3>
-                <p style="color:var(--uc-text-muted);font-size:0.9rem;margin:0;">
-                    Signale les anomalies urbaines avec photographies et localisation GPS précise, suit l’historique de traitement et reçoit automatiquement une confirmation lors de la résolution.
-                </p>
-            </div>
-        </div>
-        <div class="card">
-            <div class="card-body">
-                <h3>Agent municipal</h3>
-                <p style="color:var(--uc-text-muted);font-size:0.9rem;margin:0;">
-                    Consulte ses interventions affectées, démarre les réparations sur le terrain, publie des notes internes ou publiques et téléverse les photos justificatives avant clôture.
-                </p>
-            </div>
-        </div>
-        <div class="card">
-            <div class="card-body">
-                <h3>Administrateur</h3>
-                <p style="color:var(--uc-text-muted);font-size:0.9rem;margin:0;">
-                    Valide ou rejette (avec motif obligatoire) les signalements, affecte les services et agents, pilote les statistiques temps réel et exporte les rapports en CSV ou PDF.
-                </p>
-            </div>
-        </div>
-    </div>
+    <section class="about-atlas-roles" aria-label="Les personnes qui font vivre UrbanCare">
+        <article class="about-atlas-role">
+            <span class="about-atlas-role-index">01 / Habitants</span>
+            <h2>La voix du quartier</h2>
+            <p>Signalez une anomalie avec une photo et un point GPS, suivez son traitement et recevez une mise à jour lorsque les équipes avancent.</p>
+        </article>
+        <article class="about-atlas-role">
+            <span class="about-atlas-role-index">02 / Terrain</span>
+            <h2>Le travail des agents</h2>
+            <p>Retrouvez les interventions affectées, documentez les étapes sur le terrain et partagez les informations utiles avec le déclarant.</p>
+        </article>
+        <article class="about-atlas-role">
+            <span class="about-atlas-role-index">03 / Collectivité</span>
+            <h2>Le pilotage municipal</h2>
+            <p>Validez les dossiers, coordonnez les services et consultez les tendances pour orienter les ressources vers les besoins réels.</p>
+        </article>
+    </section>
 
-    <div class="card">
-        <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-            <div>
-                <h3 style="margin-bottom:0.25rem;">Couverture territoriale et thématique</h3>
-                <p style="margin:0;color:var(--uc-text-muted);">
-                    Actuellement configurée pour <strong>{{ $citiesCount }} villes marocaines</strong> et <strong>{{ $categoriesCount }} catégories d’incidents</strong>, avec interface française et prise en charge de l’affichage RTL.
-                </p>
-            </div>
-            <a href="{{ route('public.map') }}" class="btn btn-primary">Voir la carte du Maroc</a>
+    <section class="about-atlas-coverage" aria-labelledby="coverage-title">
+        <div>
+            <span class="about-atlas-kicker">Le territoire, en mouvement</span>
+            <h2 id="coverage-title">Un atlas qui grandit avec les villes.</h2>
+            <p>{{ $citiesCount }} villes configurées · {{ $categoriesCount }} catégories actives · Interface française et prise en charge RTL</p>
         </div>
-    </div>
+        <a href="{{ route('public.map') }}" class="btn btn-primary">Ouvrir la carte du Maroc</a>
+    </section>
 </div>
 @endsection

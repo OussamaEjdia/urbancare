@@ -17,17 +17,16 @@
         @endauth
     </div>
 
-    <div class="card">
-        <div class="card-body">
-            <x-map-explorer
-                scope="public"
-                :categories="$categories"
-                :cities="$cities"
-                :neighborhoods="$neighborhoods"
-                :statuses="$statuses"
-                heightClass="uc-map-box-lg"
-            />
-        </div>
-    </div>
+    <x-map-explorer
+        scope="public"
+        :categories="$categories"
+        :cities="$cities"
+        :neighborhoods="$neighborhoods"
+        :statuses="$statuses"
+        :canViewOwn="$canViewOwn"
+        heightClass="uc-map-box-lg"
+        title="Le Maroc, quartier par quartier"
+        subtitle="Explorez les signalements visibles et comprenez les enjeux qui traversent votre ville."
+    />
 </div>
 @endsection

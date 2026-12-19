@@ -31,8 +31,9 @@ class PublicController extends Controller
 
         $categories = Category::query()->active()->get();
         $cities = City::query()->active()->orderBy('name')->get();
+        $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
 
-        return view('public.home', compact('stats', 'recentReports', 'categories', 'cities'));
+        return view('public.home', compact('stats', 'recentReports', 'categories', 'cities', 'neighborhoods'));
     }
 
     public function about(): View
@@ -48,9 +49,10 @@ class PublicController extends Controller
         $categories = Category::query()->active()->get();
         $cities = City::query()->active()->orderBy('name')->get();
         $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
-        $statuses = ReportStatus::publicVisible();
+        $statuses = ReportStatus::cases();
+        $canViewOwn = $request->user()?->isDeclarant() ?? false;
 
-        return view('public.map', compact('categories', 'cities', 'neighborhoods', 'statuses'));
+        return view('public.map', compact('categories', 'cities', 'neighborhoods', 'statuses', 'canViewOwn'));
     }
 
     public function reports(Request $request): View

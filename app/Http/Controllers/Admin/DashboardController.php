@@ -9,6 +9,8 @@ use App\Models\City;
 use App\Models\Department;
 use App\Models\Neighborhood;
 use App\Models\Report;
+use App\Models\User;
+use App\Services\AdminAnalyticsService;
 use App\Services\AdminStatisticsService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,6 +19,7 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly AdminStatisticsService $statisticsService,
+        private readonly AdminAnalyticsService $analyticsService,
     ) {
     }
 
@@ -25,6 +28,7 @@ class DashboardController extends Controller
         $filters = $request->only(['date_from', 'date_to', 'city_id', 'neighborhood_id', 'category_id']);
 
         $analytics = $this->statisticsService->getDashboardData($filters);
+        $analyticsData = $this->analyticsService->dashboardData($filters);
         $cities = City::query()->active()->orderBy('name')->get();
         $neighborhoods = Neighborhood::query()
             ->active()
@@ -34,6 +38,7 @@ class DashboardController extends Controller
             ->get();
         $categories = Category::query()->active()->get();
         $departments = Department::query()->active()->orderBy('name')->get();
+        $agents = User::query()->agents()->active()->with('department')->orderBy('name')->get();
 
         $recentReports = Report::query()
             ->with(['category', 'neighborhood.city', 'department', 'assignedAgent', 'reporter'])
@@ -50,11 +55,13 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'analytics',
+            'analyticsData',
             'filters',
             'cities',
             'neighborhoods',
             'categories',
             'departments',
+            'agents',
             'recentReports',
             'recentLogs'
         ));

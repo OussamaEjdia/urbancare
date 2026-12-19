@@ -1,6 +1,83 @@
 import './bootstrap';
 
 document.addEventListener('DOMContentLoaded', () => {
+    // One theme preference is shared across the public site and all three workspaces.
+    const themeButtons = document.querySelectorAll('[data-theme-choice]');
+    if (themeButtons.length) {
+        const root = document.documentElement;
+        const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+        let preference = ['light', 'dark', 'system'].includes(root.dataset.themePreference)
+            ? root.dataset.themePreference
+            : 'system';
+        if (preference === 'system') {
+            try {
+                const previousAdminTheme = localStorage.getItem('urbancare-admin-theme');
+                if (['light', 'dark'].includes(previousAdminTheme)) preference = previousAdminTheme;
+            } catch {}
+        }
+
+        const applyTheme = (nextPreference, persist = false) => {
+            preference = nextPreference;
+            const resolved = preference === 'system'
+                ? (systemTheme?.matches ? 'dark' : 'light')
+                : preference;
+
+            root.dataset.themePreference = preference;
+            root.dataset.theme = resolved;
+            root.style.colorScheme = resolved;
+            themeButtons.forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference));
+            });
+
+            if (persist) {
+                try { localStorage.setItem('urbancare-theme', preference); } catch {}
+            }
+            document.dispatchEvent(new CustomEvent('urbancare:theme-change', {
+                detail: { preference, theme: resolved },
+            }));
+        };
+
+        applyTheme(preference);
+        themeButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const nextPreference = button.dataset.themeChoice;
+                if (['light', 'dark', 'system'].includes(nextPreference)) applyTheme(nextPreference, true);
+            });
+        });
+
+        const followSystem = () => {
+            if (preference === 'system') applyTheme('system');
+        };
+        if (systemTheme?.addEventListener) systemTheme.addEventListener('change', followSystem);
+        else systemTheme?.addListener?.(followSystem);
+    }
+
+    // Accessible password visibility control shared by sign-in and account forms.
+    document.querySelectorAll('input[type="password"]').forEach((input) => {
+        if (input.closest('.password-field')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'password-field';
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'password-visibility-toggle';
+        toggle.textContent = 'Afficher';
+        toggle.setAttribute('aria-label', 'Afficher le mot de passe');
+        toggle.setAttribute('aria-controls', input.id);
+        toggle.setAttribute('aria-pressed', 'false');
+        toggle.addEventListener('click', () => {
+            const isVisible = input.type === 'text';
+            input.type = isVisible ? 'password' : 'text';
+            toggle.textContent = isVisible ? 'Afficher' : 'Masquer';
+            toggle.setAttribute('aria-label', `${isVisible ? 'Afficher' : 'Masquer'} le mot de passe`);
+            toggle.setAttribute('aria-pressed', String(!isVisible));
+            input.focus();
+        });
+        wrapper.appendChild(toggle);
+    });
+
     // 1. Mobile workspace sidebar drawer
     const sidebar = document.querySelector('[data-workspace-sidebar]');
     const backdrop = document.querySelector('[data-sidebar-backdrop]');

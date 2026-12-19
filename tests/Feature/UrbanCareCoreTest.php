@@ -204,6 +204,11 @@ class UrbanCareCoreTest extends TestCase
         $this->assertLessThanOrEqual(128, mb_strlen($preview['description']));
         $this->assertNull($reports[$withoutPhoto->id]['photo_url']);
         $this->assertFalse($reports->has($rejected->id));
+        $this->getJson(route('api.map.reports.show', [$visible, 'scope' => 'public']))
+            ->assertOk()
+            ->assertJsonPath('report.description', $visible->description)
+            ->assertJsonPath('report.photo_url', route('reports.images.show', $initial, absolute: false));
+        $this->getJson(route('api.map.reports.show', [$rejected, 'scope' => 'public']))->assertNotFound();
         $response->assertDontSee(route('reports.images.show', $private, absolute: false), false)
             ->assertDontSee(route('reports.images.show', $resolution, absolute: false), false);
         $this->get(route('reports.images.show', $private))->assertForbidden();
@@ -214,6 +219,216 @@ class UrbanCareCoreTest extends TestCase
             route('reports.images.show', $private, absolute: false),
             collect($asAdmin->json('reports'))->firstWhere('id', $rejected->id)['photo_url'],
         );
+        $this->getJson(route('api.map.reports.show', [$rejected, 'scope' => 'admin']))
+            ->assertOk()->assertJsonPath('report.photo_url', route('reports.images.show', $private, absolute: false));
+    }
+
+    public function test_map_priority_and_assigned_agent_filters_and_private_report_details_are_role_scoped(): void
+    {
+        [$owner, $private] = $this->makeReport(status: ReportStatus::REJECTED);
+        [, $highPriority] = $this->makeReport(status: ReportStatus::VALIDATED);
+        [, $other] = $this->makeReport(status: ReportStatus::VALIDATED);
+        [, $outsideDate] = $this->makeReport(status: ReportStatus::VALIDATED, createdAt: '2026-03-01 12:00:00');
+        [, $insideDate] = $this->makeReport(status: ReportStatus::VALIDATED, createdAt: '2026-08-01 12:00:00');
+        $agent = $this->makeAgentForReport($highPriority);
+        $highPriority->update(['assigned_agent_id' => $agent->id, 'priority' => ReportPriority::HIGH]);
+        $other->update(['assigned_agent_id' => $agent->id, 'priority' => ReportPriority::LOW]);
+
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        $this->actingAs($admin)->getJson(route('api.map.reports', [
+            'scope' => 'admin',
+            'priority' => ReportPriority::HIGH->value,
+            'assigned_agent_id' => $agent->id,
+        ]))->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('reports.0.id', $highPriority->id)
+            ->assertJsonPath('reports.0.priority', ReportPriority::HIGH->value)
+            ->assertJsonPath('reports.0.priority_label', ReportPriority::HIGH->label())
+            ->assertJsonPath('reports.0.category_icon', $highPriority->category->icon)
+            ->assertJsonPath('reports.0.assigned_agent_name', $agent->name)
+            ->assertJsonPath('reports.0.updated_at_iso', $highPriority->fresh()->updated_at->toIso8601String());
+
+        $this->getJson(route('api.map.reports', [
+            'scope' => 'admin',
+            'status' => ReportStatus::VALIDATED->value,
+            'date_from' => '2026-06-01',
+            'date_to' => '2026-12-01',
+        ]))->assertOk()
+            ->assertJsonMissing(['id' => $outsideDate->id])
+            ->assertJsonFragment(['id' => $insideDate->id]);
+
+        $this->actingAs($owner)->getJson(route('api.map.reports', ['scope' => 'citizen']))
+            ->assertOk()->assertJsonPath('count', 1)->assertJsonPath('reports.0.id', $private->id);
+        $this->getJson(route('api.map.reports.show', [$private, 'scope' => 'citizen']))
+            ->assertOk()->assertJsonPath('report.status', ReportStatus::REJECTED->value);
+        $this->getJson(route('api.map.reports.show', [$highPriority, 'scope' => 'citizen']))->assertForbidden();
+        auth()->forgetGuards();
+        $this->getJson(route('api.map.reports', ['scope' => 'citizen']))->assertForbidden();
+        $this->getJson(route('api.map.reports.show', [$private, 'scope' => 'public']))->assertNotFound();
+    }
+
+    public function test_neighborhood_map_analytics_uses_real_visible_counts_and_resolution_duration(): void
+    {
+        [$reporter, $resolved] = $this->makeReport(
+            status: ReportStatus::RESOLVED,
+            createdAt: '2026-01-01 00:00:00',
+            resolvedAt: '2026-01-01 10:30:00',
+        );
+        [, $active] = $this->makeReport(status: ReportStatus::IN_PROGRESS);
+        [, $received] = $this->makeReport(status: ReportStatus::RECEIVED);
+        [, $rejected] = $this->makeReport(status: ReportStatus::REJECTED);
+        $active->update(['neighborhood_id' => $resolved->neighborhood_id, 'category_id' => $resolved->category_id]);
+        $received->update(['neighborhood_id' => $resolved->neighborhood_id]);
+        $rejected->update(['neighborhood_id' => $resolved->neighborhood_id]);
+        $neighborhood = $resolved->neighborhood;
+
+        $this->getJson(route('api.map.neighborhoods.analytics', [$neighborhood, 'scope' => 'public']))
+            ->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('resolved', 1)
+            ->assertJsonPath('pending', 1)
+            ->assertJsonPath('resolution_rate', 50)
+            ->assertJsonPath('average_resolution_hours', 10.5)
+            ->assertJsonPath('by_category.0.count', 2);
+
+        $this->getJson(route('api.map.neighborhoods.analytics', [
+            $neighborhood,
+            'scope' => 'public',
+            'status' => ReportStatus::RESOLVED->value,
+            'category_id' => $resolved->category_id,
+            'date_from' => '2026-01-01',
+            'date_to' => '2026-01-31',
+        ]))->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('resolved', 1)
+            ->assertJsonPath('pending', 0);
+
+        $this->actingAs($reporter)->getJson(route('api.map.neighborhoods.analytics', [$neighborhood, 'scope' => 'citizen']))
+            ->assertOk()->assertJsonPath('total', 1)->assertJsonPath('resolved', 1);
+
+        $otherCitizen = User::factory()->create(['role' => UserRole::DECLARANT->value, 'is_active' => true]);
+        $this->actingAs($otherCitizen)->getJson(route('api.map.reports.show', [$resolved, 'scope' => 'citizen']))->assertForbidden();
+    }
+
+    public function test_admin_recurrence_layer_uses_only_anonymous_real_history_and_withholds_weak_signals(): void
+    {
+        auth()->forgetGuards();
+        $this->getJson(route('api.map.predictions'))->assertForbidden();
+
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        $reports = [];
+        foreach ([4, 3, 2, 1] as $monthsAgo) {
+            [, $report] = $this->makeReport(
+                latitude: 34.0001,
+                longitude: -6.8001,
+                status: ReportStatus::VALIDATED,
+                createdAt: now()->subMonths($monthsAgo),
+            );
+            $reports[] = $report;
+        }
+        $categoryId = $reports[0]->category_id;
+        foreach ($reports as $report) $report->update(['category_id' => $categoryId]);
+
+        [, $demo] = $this->makeReport(
+            latitude: 34.0001,
+            longitude: -6.8001,
+            status: ReportStatus::VALIDATED,
+            createdAt: now()->subMonth(),
+        );
+        $demo->update(['category_id' => $categoryId, 'is_demo' => true]);
+
+        $this->actingAs($admin)->getJson(route('api.map.predictions'))
+            ->assertOk()
+            ->assertJsonPath('status', 'ready')
+            ->assertJsonPath('is_ai_model', false)
+            ->assertJsonPath('projection_days', 90)
+            ->assertJsonPath('predictions.0.historical_reports', 4)
+            ->assertJsonPath('predictions.0.active_months', 4)
+            ->assertJsonPath('predictions.0.latitude', 34)
+            ->assertJsonPath('predictions.0.longitude', -6.8)
+            ->assertJsonMissingPath('predictions.0.reporter_id')
+            ->assertJsonMissingPath('predictions.0.reference')
+            ->assertJsonMissingPath('predictions.0.address')
+            ->assertJsonMissingPath('predictions.0.title');
+
+        [, $recentA] = $this->makeReport(status: ReportStatus::VALIDATED, createdAt: now()->subMonths(2));
+        [, $recentB] = $this->makeReport(status: ReportStatus::VALIDATED, createdAt: now()->subMonth());
+        [, $recentC] = $this->makeReport(status: ReportStatus::VALIDATED, createdAt: now());
+        foreach ([$recentA, $recentB, $recentC] as $report) {
+            $report->update(['category_id' => $categoryId, 'latitude' => 35.1234, 'longitude' => -5.4321]);
+        }
+        $this->getJson(route('api.map.predictions', [
+            'south' => 35, 'west' => -6, 'north' => 36, 'east' => -5,
+        ]))
+            ->assertOk()
+            ->assertJsonPath('status', 'insufficient_history')
+            ->assertJsonCount(0, 'predictions');
+
+        auth()->forgetGuards();
+        $agent = User::factory()->create(['role' => UserRole::AGENT->value, 'is_active' => true]);
+        $this->actingAs($agent)->getJson(route('api.map.predictions'))->assertForbidden();
+    }
+
+    public function test_agent_route_stops_only_include_the_active_agent_assigned_work_queue(): void
+    {
+        [, $first] = $this->makeReport(status: ReportStatus::VALIDATED, latitude: 34.01, longitude: -6.81);
+        $agent = $this->makeAgentForReport($first);
+        $first->update(['assigned_agent_id' => $agent->id, 'priority' => ReportPriority::NORMAL]);
+
+        [, $urgent] = $this->makeReport(status: ReportStatus::IN_PROGRESS, latitude: 34.03, longitude: -6.84);
+        $urgent->update(['assigned_agent_id' => $agent->id, 'priority' => ReportPriority::URGENT]);
+
+        [, $otherAgentTask] = $this->makeReport(status: ReportStatus::VALIDATED);
+        $otherAgent = $this->makeAgentForReport($otherAgentTask);
+        $otherAgentTask->update(['assigned_agent_id' => $otherAgent->id]);
+
+        [, $closed] = $this->makeReport(status: ReportStatus::RESOLVED);
+        $closed->update(['assigned_agent_id' => $agent->id]);
+
+        $response = $this->actingAs($agent)->getJson(route('api.map.agent.route-stops'))
+            ->assertOk()
+            ->assertJsonPath('count', 2)
+            ->assertJsonPath('stops.0.id', $urgent->id)
+            ->assertJsonPath('stops.0.priority', ReportPriority::URGENT->value)
+            ->assertJsonFragment(['id' => $first->id])
+            ->assertJsonMissing(['id' => $otherAgentTask->id])
+            ->assertJsonMissing(['id' => $closed->id])
+            ->assertJsonMissingPath('stops.0.reporter_id');
+        $this->assertSame(2, $response->json('count'));
+
+        auth()->forgetGuards();
+        $citizen = User::factory()->create(['role' => UserRole::DECLARANT->value, 'is_active' => true]);
+        $this->actingAs($citizen)->getJson(route('api.map.agent.route-stops'))->assertForbidden();
+    }
+
+    public function test_role_map_pages_expose_only_their_matching_advanced_map_tools(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        $this->actingAs($admin)->get(route('admin.reports.map'))
+            ->assertOk()
+            ->assertSee('data-map-prediction-toggle', false)
+            ->assertSee('data-map-predictions-endpoint', false)
+            ->assertSee('data-map-3d-toggle', false)
+            ->assertSee('data-map-3d-box', false);
+
+        $agent = User::factory()->create(['role' => UserRole::AGENT->value, 'is_active' => true]);
+        $this->actingAs($agent)->get(route('agent.dashboard'))
+            ->assertOk()
+            ->assertSee('data-map-route-toggle', false)
+            ->assertSee('data-map-agent-route-endpoint', false)
+            ->assertDontSee('data-map-prediction-toggle', false);
+    }
+
+    public function test_public_map_exposes_adaptive_layers_and_timeline_comparison_controls(): void
+    {
+        $this->get(route('public.map'))
+            ->assertOk()
+            ->assertSee('data-map-theme-choice="system"', false)
+            ->assertSee('data-map-theme-choice="light"', false)
+            ->assertSee('data-map-theme-choice="dark"', false)
+            ->assertSee('data-map-reports-toggle', false)
+            ->assertSee('data-map-heat-legend', false)
+            ->assertSee('data-map-compare-toggle', false);
     }
 
     public function test_map_shows_every_matching_report_in_its_viewport(): void
@@ -326,6 +541,60 @@ class UrbanCareCoreTest extends TestCase
         }
     }
 
+    public function test_admin_can_create_edit_and_delete_an_unused_category(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('admin.categories.store'), [
+            'name' => 'Temporary street furniture',
+            'description' => 'Temporary category used to verify the management workflow.',
+            'color' => '#087F8C',
+            'sort_order' => 21,
+        ])->assertRedirect()->assertSessionHas('success', 'Category added successfully.');
+
+        $category = Category::query()->where('name', 'Temporary street furniture')->firstOrFail();
+
+        $this->put(route('admin.categories.update', $category), [
+            'name' => 'Temporary street furniture updated',
+            'description' => 'Updated description for the management workflow.',
+            'color' => '#397D5C',
+            'sort_order' => 22,
+            'is_active' => '0',
+        ])->assertRedirect()->assertSessionHas('success', 'Category updated successfully.');
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'name' => 'Temporary street furniture updated',
+            'description' => 'Updated description for the management workflow.',
+            'is_active' => false,
+        ]);
+
+        $this->delete(route('admin.categories.destroy', $category))
+            ->assertRedirect()->assertSessionHas('success', 'Category deleted successfully.');
+
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'admin.category_deleted',
+            'auditable_id' => $category->id,
+        ]);
+    }
+
+    public function test_admin_cannot_delete_a_category_used_by_reports(): void
+    {
+        [, $report] = $this->makeReport();
+        $category = $report->category;
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.categories.destroy', $category))
+            ->assertRedirect()
+            ->assertSessionHas('warning', 'This category is used by existing reports and cannot be deleted. Reassign those reports first.');
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+        $this->assertDatabaseHas('reports', ['id' => $report->id, 'category_id' => $category->id]);
+    }
+
     public function test_monthly_resolution_chart_uses_resolved_at_instead_of_report_creation_month(): void
     {
         [, $report] = $this->makeReport(
@@ -339,6 +608,97 @@ class UrbanCareCoreTest extends TestCase
         $this->assertSame(1, $monthly['created'][4]);
         $this->assertSame(1, $monthly['resolved'][5]);
         $this->assertSame(0, $monthly['resolved'][4]);
+    }
+
+    public function test_admin_dashboard_renders_the_interactive_analytics_workspace(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Comprendre les besoins, agir plus vite.')
+            ->assertSee('Évolution des signalements')
+            ->assertSee('Répartition par statut')
+            ->assertSee('Rythme de résolution')
+            ->assertSee('Signalements par ville')
+            ->assertSee('Problèmes les plus signalés')
+            ->assertSee('Résolution globale')
+            ->assertSee('data-analytics-chart="evolution"', false)
+            ->assertSee('data-analytics-chart="rate"', false);
+    }
+
+    public function test_admin_analytics_endpoint_uses_real_data_and_all_selected_filters(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        [, $resolved] = $this->makeReport(
+            status: ReportStatus::RESOLVED,
+            createdAt: now()->subDays(10),
+            resolvedAt: now()->subDays(3),
+        );
+        [, $received] = $this->makeReport(createdAt: now()->subDays(5));
+        [, $previous] = $this->makeReport(createdAt: now()->subDays(20));
+        $previous->update([
+            'category_id' => $resolved->category_id,
+            'neighborhood_id' => $resolved->neighborhood_id,
+        ]);
+        $received->update([
+            'category_id' => $resolved->category_id,
+            'neighborhood_id' => $resolved->neighborhood_id,
+        ]);
+
+        $response = $this->actingAs($admin)->getJson(route('admin.analytics.data', [
+            'date_from' => now()->subDays(13)->toDateString(),
+            'date_to' => now()->toDateString(),
+            'city_id' => $resolved->neighborhood->city_id,
+            'neighborhood_id' => $resolved->neighborhood_id,
+            'category_id' => $resolved->category_id,
+            'granularity' => 'daily',
+            'compare' => 1,
+        ]))->assertOk()
+            ->assertJsonPath('summary.total', 2)
+            ->assertJsonPath('summary.resolved', 1)
+            ->assertJsonPath('summary.resolution_rate', 50)
+            ->assertJsonPath('charts.by_status.data.0', 1)
+            ->assertJsonPath('charts.by_status.data.3', 1)
+            ->assertJsonPath('charts.by_city.data.0', 2)
+            ->assertJsonPath('charts.by_category.data.0', 2)
+            ->assertJsonPath('charts.resolution_performance.resolved.10', 1)
+            ->assertJsonPath('charts.evolution.datasets.0.label', 'Période sélectionnée')
+            ->assertJsonPath('charts.evolution.datasets.1.label', 'Période précédente')
+            ->assertJsonPath('filters.compare', true)
+            ->assertJsonPath('options.neighborhoods.0.id', $resolved->neighborhood_id);
+
+        $this->assertSame(1, array_sum($response->json('charts.evolution.datasets.1.data')));
+    }
+
+    public function test_admin_analytics_endpoint_is_private_and_validates_filters(): void
+    {
+        $this->getJson(route('admin.analytics.data'))->assertUnauthorized();
+
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        $this->actingAs($admin)->getJson(route('admin.analytics.data', [
+            'date_from' => '2026-12-20',
+            'date_to' => '2026-12-01',
+            'granularity' => 'decade',
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['date_to', 'granularity']);
+    }
+
+    public function test_admin_analytics_endpoint_groups_reports_daily_weekly_monthly_and_yearly(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN->value, 'is_active' => true]);
+        $this->makeReport(createdAt: now()->subDay());
+        $this->actingAs($admin);
+
+        foreach (['daily', 'weekly', 'monthly', 'yearly'] as $granularity) {
+            $response = $this->getJson(route('admin.analytics.data', [
+                'date_from' => now()->subDays(30)->toDateString(),
+                'date_to' => now()->toDateString(),
+                'granularity' => $granularity,
+            ]))->assertOk();
+
+            $this->assertSame(1, array_sum($response->json('charts.evolution.datasets.0.data')));
+            $this->assertCount(count($response->json('charts.evolution.labels')), $response->json('charts.resolution_performance.resolved'));
+        }
     }
 
     public function test_report_location_must_match_the_selected_neighborhood(): void

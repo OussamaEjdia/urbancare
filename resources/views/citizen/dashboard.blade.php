@@ -13,10 +13,15 @@
 <section class="dashboard-welcome">
     <div>
         <span class="dashboard-eyebrow">Espace citoyen</span>
-        <h2>Votre ville avance avec vous.</h2>
+        <h1>Votre ville avance avec vous.</h1>
         <p>Retrouvez vos signalements, leur progression et les dernières réponses des services municipaux.</p>
     </div>
     <div class="dashboard-welcome-mark" aria-hidden="true"><x-icon name="globe" size="26" /></div>
+    <aside class="atlas-welcome-side" aria-label="Résumé de votre carnet citoyen">
+        <span class="atlas-welcome-coordinate">MON CARNET · MAROC</span>
+        <strong>{{ $stats['total'] }} <small>signalements suivis</small></strong>
+        <a href="{{ route('citizen.reports.create') }}"><x-icon name="plus" size="15" />Décrire un problème</a>
+    </aside>
 </section>
 
 <div class="dashboard-section-heading">

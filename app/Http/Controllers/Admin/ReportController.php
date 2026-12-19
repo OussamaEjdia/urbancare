@@ -76,9 +76,10 @@ class ReportController extends Controller
         $cities = City::query()->active()->orderBy('name')->get();
         $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
         $departments = Department::query()->active()->orderBy('name')->get();
+        $agents = User::query()->agents()->active()->with('department')->orderBy('name')->get();
         $statuses = ReportStatus::cases();
 
-        return view('admin.reports.map', compact('categories', 'cities', 'neighborhoods', 'departments', 'statuses'));
+        return view('admin.reports.map', compact('categories', 'cities', 'neighborhoods', 'departments', 'agents', 'statuses'));
     }
 
     public function show(Report $report): View

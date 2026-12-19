@@ -36,7 +36,7 @@ COPY resources ./resources
 COPY routes ./routes
 COPY artisan composer.json ./
 COPY public/favicon.ico public/robots.txt ./public/
-COPY public/images/urbancare.svg ./public/images/urbancare.svg
+COPY public/images/urbancare.svg public/images/urbancare-admin-brand.svg public/images/marrakech-dashboard-panorama.jpg public/images/marrakech-dashboard-hero.jpg public/images/marrakech-dashboard-hero-banner.jpg ./public/images/
 COPY deploy/local/index.php ./public/index.php
 COPY deploy/local/WebRuntime.php ./deploy/local/WebRuntime.php
 COPY deploy/local/apache.conf /etc/apache2/sites-available/000-default.conf

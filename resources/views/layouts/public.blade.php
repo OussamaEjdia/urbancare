@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="UrbanCare relie les citoyens marocains aux services municipaux pour signaler et suivre les problèmes urbains.">
-    <meta name="theme-color" content="#FBFBF8">
+    <meta name="theme-color" content="#f3f0e6">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/urbancare.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <x-theme-bootstrap />
     <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
     @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
+    @vite(['resources/css/field-atlas.css'])
 </head>
     <body class="public-site">
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>
@@ -47,6 +49,7 @@
                 </nav>
 
                 <div class="public-nav-actions">
+                    <x-theme-switcher />
                     <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}"
                        class="btn btn-outline btn-sm language-toggle"
                        aria-label="Changer la langue">

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 110" fill="none" role="img" aria-label="UrbanCare">
+  <path fill="#6FD3B0" d="M17 70c24 1 39 8 49 22-17-7-33-9-50-5 15-10 27-13 43-13-14-5-27-6-42-4Z"/>
+  <path fill="#7AD5B8" d="M117 20c-5 29-21 48-48 58 6-25 22-45 48-58Z"/>
+  <path fill="#34AA87" d="M119 24c4 23-4 42-24 57 0-20 8-39 24-57Z"/>
+  <path fill="#9DE1CC" d="M70 18h12v59H70zM58 39h10v38H58zM84 32h9v45h-9zM47 57h8v20h-8z"/>
+  <path fill="#52B9A0" d="M42 76h61v8H42z"/>
+  <path stroke="#E8F7F4" stroke-linecap="round" stroke-width="2" d="M75 27v7m0 8v7m0 8v7m-12-19v7m31-12v7" opacity=".9"/>
+</svg>

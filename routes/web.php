@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\AnalyticsController as AdminAnalyticsController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController;
 use App\Http\Controllers\Admin\ExportController as AdminExportController;
@@ -38,6 +39,10 @@ Route::get('/medias/signalements/{reportImage}', [ReportImageController::class, 
 // Dynamic JSON endpoints for Leaflet map & geocoding
 Route::prefix('api')->group(function () {
     Route::get('/map/reports', [MapController::class, 'reports'])->name('api.map.reports');
+    Route::get('/map/reports/{report}', [MapController::class, 'report'])->name('api.map.reports.show');
+    Route::get('/map/neighborhoods/{neighborhood}/analytics', [MapController::class, 'neighborhoodAnalytics'])->name('api.map.neighborhoods.analytics');
+    Route::get('/map/predictions', [MapController::class, 'predictions'])->name('api.map.predictions');
+    Route::get('/map/agent/route-stops', [MapController::class, 'agentRouteStops'])->name('api.map.agent.route-stops');
     Route::get('/locations/neighborhoods', [MapController::class, 'neighborhoods'])->name('api.locations.neighborhoods');
     Route::middleware('throttle:geocoding')->group(function () {
         Route::get('/geocode/search', [GeocodingController::class, 'search'])->name('api.geocode.search');
@@ -107,6 +112,7 @@ Route::middleware(['auth', 'active.user', 'role:agent'])->prefix('agent')->name(
 // Administrator space
 Route::middleware(['auth', 'active.user', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/tableau-de-bord', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/tableau-de-bord/analytiques', AdminAnalyticsController::class)->name('analytics.data');
 
     Route::get('/carte', [AdminReportController::class, 'map'])->name('reports.map');
     Route::get('/signalements', [AdminReportController::class, 'index'])->name('reports.index');
@@ -133,6 +139,7 @@ Route::middleware(['auth', 'active.user', 'role:admin'])->prefix('admin')->name(
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
     Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
 
     Route::get('/territoires', [AdminLocationController::class, 'index'])->name('locations.index');
     Route::post('/territoires/villes', [AdminLocationController::class, 'storeCity'])->name('locations.cities.store');

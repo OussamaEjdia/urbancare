@@ -16,11 +16,13 @@
     @endphp
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <x-theme-bootstrap />
     @vite(['resources/css/base.css', $roleCss, 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
+    @vite(['resources/css/field-atlas.css'])
 </head>
-<body class="workspace-body workspace-body-{{ auth()->user()->role->value }}">
+<body class="workspace-body workspace-body-{{ auth()->user()->role->value }} {{ auth()->user()->isAdmin() && request()->routeIs('admin.dashboard') ? 'workspace-body-admin-dashboard' : '' }}">
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>
     <div class="sidebar-backdrop" data-sidebar-backdrop></div>
 
@@ -37,13 +39,13 @@
             <nav class="sidebar-nav">
                 @if (auth()->user()->isAdmin())
                     <div class="sidebar-section-label">Pilotage & Statistiques</div>
-                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                         <span class="sidebar-link-content"><x-icon name="dashboard" />Tableau de bord</span>
                     </a>
-                    <a href="{{ route('admin.reports.map') }}" class="sidebar-link {{ request()->routeIs('admin.reports.map') ? 'is-active' : '' }}">
+                    <a href="{{ route('admin.reports.map') }}" class="sidebar-link {{ request()->routeIs('admin.reports.map') ? 'is-active' : '' }}" @if (request()->routeIs('admin.reports.map')) aria-current="page" @endif>
                         <span class="sidebar-link-content"><x-icon name="map" />Carte du Maroc</span>
                     </a>
-                    <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.*') && !request()->routeIs('admin.reports.map') ? 'is-active' : '' }}">
+                    <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.index', 'admin.reports.show', 'admin.reports.update', 'admin.reports.assign', 'admin.reports.validate', 'admin.reports.reject') ? 'is-active' : '' }}" @if (request()->routeIs('admin.reports.index', 'admin.reports.show', 'admin.reports.update', 'admin.reports.assign', 'admin.reports.validate', 'admin.reports.reject')) aria-current="page" @endif>
                         <span class="sidebar-link-content"><x-icon name="reports" />Tous les signalements</span>
                     </a>
                     <a href="{{ route('admin.exports.index') }}" class="sidebar-link {{ request()->routeIs('admin.exports.*') ? 'is-active' : '' }}">
@@ -100,7 +102,7 @@
                 <a href="{{ route('profile.edit') }}" class="sidebar-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
                     <span class="sidebar-link-content"><x-icon name="profile" />Mon profil</span>
                 </a>
-                <a href="{{ route('public.map') }}" class="sidebar-link">
+                <a href="{{ route('public.map') }}" class="sidebar-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}" @if (request()->routeIs('public.map')) aria-current="page" @endif>
                     <span class="sidebar-link-content"><x-icon name="globe" />Carte publique</span>
                 </a>
             </nav>
@@ -121,32 +123,79 @@
         </aside>
 
         <div class="workspace-main">
-            <header class="workspace-topbar">
-                <div class="workspace-topbar-heading">
-                    <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
-                        Menu
-                    </button>
-                    <div>
-                        <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
-                        @hasSection('page_subtitle')
-                            <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
+            @if (auth()->user()->isAdmin())
+                <header class="workspace-topbar admin-workspace-topbar">
+                    <div class="admin-topbar-leading">
+                        <button type="button" class="btn btn-outline btn-sm mobile-menu-btn admin-menu-toggle" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
+                            <x-icon name="dashboard" size="18" />
+                            <span class="sr-only">Menu</span>
+                        </button>
+                        <div class="workspace-topbar-heading admin-page-heading sr-only">
+                            <div>
+                                <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
+                                @hasSection('page_subtitle')
+                                    <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
+                                @endif
+                            </div>
+                        </div>
+                        <form method="GET" action="{{ route('admin.reports.index') }}" class="admin-global-search" role="search">
+                            <label class="sr-only" for="admin-report-search">Rechercher un signalement</label>
+                            <x-icon name="search" size="19" />
+                            <input id="admin-report-search" type="search" name="search" value="{{ request('search') }}" placeholder="Rechercher un signalement…" autocomplete="off">
+                            <button type="submit" aria-label="Lancer la recherche"><x-icon name="arrow" size="17" /></button>
+                        </form>
+                    </div>
+
+                    <div class="admin-workspace-topbar-actions">
+                        @yield('topbar_actions')
+                        <a href="{{ route('notifications.index') }}" class="admin-icon-action" aria-label="Notifications{{ $unreadNotifications > 0 ? ', ' . $unreadNotifications . ' non lues' : '' }}" title="Notifications">
+                            <x-icon name="notifications" size="19" />
+                            @if ($unreadNotifications > 0)
+                                <span class="admin-notification-count">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="admin-language-switch" aria-label="Changer de langue">
+                            {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
+                        </a>
+                        <x-theme-switcher />
+                    </div>
+                </header>
+            @else
+                <header class="workspace-topbar {{ request()->routeIs('citizen.dashboard') ? 'citizen-dashboard-topbar' : '' }}">
+                    <div class="workspace-topbar-heading">
+                        <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
+                            Menu
+                        </button>
+                        @if (request()->routeIs('citizen.dashboard'))
+                            <a href="{{ route('home') }}" class="workspace-mobile-brand" aria-label="UrbanCare, accueil">
+                                <img src="{{ asset('images/urbancare.svg') }}" alt="" width="36" height="36">
+                                <span>UrbanCare</span>
+                            </a>
+                        @else
+                            <div>
+                                <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
+                                @hasSection('page_subtitle')
+                                    <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
+                                @endif
+                            </div>
                         @endif
                     </div>
-                </div>
 
-                <div class="workspace-topbar-actions">
-                    <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="btn btn-outline btn-sm">
-                        {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
-                    </a>
-                    <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm">
-                        Notifications
-                        @if ($unreadNotifications > 0)
-                            <span class="badge badge-in-progress">{{ $unreadNotifications }}</span>
-                        @endif
-                    </a>
-                    @yield('topbar_actions')
-                </div>
-            </header>
+                    <div class="workspace-topbar-actions">
+                        <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="btn btn-outline btn-sm">
+                            {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
+                        </a>
+                        <x-theme-switcher />
+                        <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm">
+                            Notifications
+                            @if ($unreadNotifications > 0)
+                                <span class="badge badge-in-progress">{{ $unreadNotifications }}</span>
+                            @endif
+                        </a>
+                        @yield('topbar_actions')
+                    </div>
+                </header>
+            @endif
 
             <main id="main-content" class="workspace-content" tabindex="-1">
                 <x-alert-flash />

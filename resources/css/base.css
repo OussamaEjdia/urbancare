@@ -1,36 +1,37 @@
 :root {
-    --uc-navy: #102A43;
-    --uc-navy-900: #0B1F33;
-    --uc-navy-700: #243B53;
-    --uc-teal: #087F8C;
-    --uc-teal-dark: #06636E;
-    --uc-teal-soft: #E6F4F5;
-    --uc-surface: #FFFFFF;
-    --uc-bg: #F3F6F9;
-    --uc-bg-alt: #F7F9FC;
-    --uc-border: #E1E8EF;
-    --uc-border-strong: #C7D3DF;
-    --uc-text: #102A43;
-    --uc-text-muted: #486581;
-    --uc-text-subtle: #627D98;
+    --uc-navy: #183b32;
+    --uc-navy-900: #102b25;
+    --uc-navy-700: #38564b;
+    --uc-teal: #28725e;
+    --uc-teal-dark: #1d5c4a;
+    --uc-teal-soft: #e3eee5;
+    --uc-surface: #fffdf8;
+    --uc-bg: #f3f0e6;
+    --uc-bg-alt: #faf8f1;
+    --uc-border: #ded8c9;
+    --uc-border-strong: #c5bead;
+    --uc-text: #25322c;
+    --uc-text-muted: #58675e;
+    --uc-text-subtle: #77837a;
 
-    --uc-green: #15803D;
-    --uc-green-soft: #DCFCE7;
-    --uc-orange: #D97706;
-    --uc-orange-soft: #FEF3C7;
-    --uc-red: #DC2626;
-    --uc-red-soft: #FEE2E2;
-    --uc-blue: #0284C7;
-    --uc-blue-soft: #E0F2FE;
+    --uc-green: #347553;
+    --uc-green-soft: #e2efe4;
+    --uc-orange: #ad691e;
+    --uc-orange-soft: #f7ecd4;
+    --uc-red: #b94c3d;
+    --uc-red-soft: #f6e5de;
+    --uc-blue: #496e83;
+    --uc-blue-soft: #e5edf0;
 
     --uc-radius-sm: 8px;
     --uc-radius: 12px;
     --uc-radius-lg: 18px;
-    --uc-shadow-sm: 0 2px 8px rgba(16, 42, 67, 0.045);
-    --uc-shadow: 0 8px 24px rgba(16, 42, 67, 0.075);
-    --uc-shadow-lg: 0 18px 44px rgba(16, 42, 67, 0.13);
+    --uc-shadow-sm: 0 3px 10px rgb(37 50 44 / 5%);
+    --uc-shadow: 0 12px 30px rgb(37 50 44 / 9%);
+    --uc-shadow-lg: 0 22px 52px rgb(37 50 44 / 15%);
 
-    --uc-font: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --uc-font: 'DM Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --uc-display-font: 'Instrument Serif', Georgia, serif;
     --uc-transition: 160ms ease;
 }
 
@@ -67,6 +68,19 @@ textarea { font: inherit; }
 
 [dir="rtl"] body {
     text-align: right;
+}
+
+/* Keep accessible labels available to assistive technology without taking up layout space. */
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
 }
 
 a {
