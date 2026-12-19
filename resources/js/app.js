@@ -1,4 +1,5 @@
 import './bootstrap';
+import './reactions';
 
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.documentElement;
@@ -171,11 +172,23 @@ document.addEventListener('DOMContentLoaded', () => {
         form.addEventListener('submit', (event) => {
             if (event.defaultPrevented) return;
             const submitBtn = form.querySelector('button[type="submit"]');
+            if (form.hasAttribute('data-comment-form') && submitBtn?.disabled) {
+                event.preventDefault();
+                return;
+            }
             if (submitBtn && !submitBtn.disabled) {
                 submitBtn.dataset.originalText = submitBtn.innerHTML;
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'Traitement en cours...';
+                submitBtn.textContent = form.hasAttribute('data-comment-form') ? 'Publication en cours...' : 'Traitement en cours...';
             }
+        });
+    });
+
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('form[data-comment-form] button[type="submit"][data-original-text]').forEach((button) => {
+            button.innerHTML = button.dataset.originalText;
+            button.disabled = false;
+            delete button.dataset.originalText;
         });
     });
 

@@ -115,14 +115,16 @@ class Report extends Model
     {
         return $this->hasMany(Comment::class)
             ->where('is_internal', false)
-            ->orderBy('created_at');
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
     }
 
     public function internalComments(): HasMany
     {
         return $this->hasMany(Comment::class)
             ->where('is_internal', true)
-            ->orderBy('created_at');
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
     }
 
     public function statusHistories(): HasMany

@@ -16,6 +16,7 @@ class Comment extends Model
         'user_id',
         'content',
         'is_internal',
+        'submission_token',
     ];
 
     protected function casts(): array

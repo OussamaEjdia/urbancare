@@ -21,6 +21,7 @@ use App\Http\Controllers\Citizen\ReportController as CitizenReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\ReportImageController;
 use Illuminate\Support\Facades\Route;
 
@@ -66,6 +67,9 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated shared routes
 Route::middleware(['auth', 'active.user'])->group(function () {
+    Route::post('/reactions', [ReactionController::class, 'store'])->name('reactions.store');
+    Route::post('/signalements/{report}/commentaires', [PublicController::class, 'storeComment'])
+        ->name('public.reports.comments.store');
     Route::post('/deconnexion', [LoginController::class, 'logout'])->name('logout');
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');

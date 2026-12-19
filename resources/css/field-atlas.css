@@ -1,3 +1,5 @@
+@import './public-footer.css';
+
 /* Field Atlas public hero and navigation */
 :root { --uc-font: 'DM Sans', 'Noto Sans Arabic', system-ui, sans-serif; --uc-font-serif: 'Instrument Serif', Georgia, serif; }
 /* Public Interface Styles */

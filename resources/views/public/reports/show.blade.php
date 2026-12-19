@@ -135,25 +135,10 @@
         </div>
     </div>
 
-    <div class="card" style="margin-top:1.25rem;">
-        <div class="card-header">
-            <h2 class="card-title">Commentaires publics ({{ $report->publicComments->count() }})</h2>
-        </div>
-        <div class="card-body">
-            @forelse ($report->publicComments as $comment)
-                <div style="border:1px solid var(--uc-border);border-radius:var(--uc-radius-sm);padding:0.85rem 1rem;margin-bottom:0.75rem;">
-                    <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--uc-text-muted);margin-bottom:0.35rem;">
-                        <strong>
-                            {{ $comment->user?->isDeclarant() ? $report->publicReporterAlias() : ($comment->user?->name ?? 'Service municipal') }}
-                        </strong>
-                        <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
-                    </div>
-                    <div style="font-size:0.92rem;">{{ $comment->content }}</div>
-                </div>
-            @empty
-                <p style="color:var(--uc-text-muted);margin:0;">Aucun commentaire public pour le moment.</p>
-            @endforelse
-        </div>
+    <div style="margin-top:1.25rem;">
+        @include('reports.partials.public-comments', [
+            'commentUrl' => $report->isPubliclyVisible() ? route('public.reports.comments.store', $report) : null,
+        ])
     </div>
 </div>
 @endsection

@@ -115,7 +115,8 @@ class ReportController extends Controller
             'resolvedBy',
             'initialImages',
             'resolutionImages',
-            'comments.user',
+            'publicComments.user',
+            'internalComments.user',
             'statusHistories.changer',
             'assignments.department',
             'assignments.agent',
@@ -171,7 +172,8 @@ class ReportController extends Controller
             $report,
             $request->user(),
             $request->validated('content'),
-            $isInternal
+            $isInternal,
+            $request->validated('submission_token')
         );
 
         return back()->with('success', $isInternal ? 'Note interne enregistrée.' : 'Commentaire public ajouté.');

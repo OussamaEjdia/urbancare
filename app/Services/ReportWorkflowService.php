@@ -341,19 +341,29 @@ class ReportWorkflowService
         });
     }
 
-    public function addComment(Report $report, User $author, string $content, bool $isInternal = false): Comment
+    public function addComment(Report $report, User $author, string $content, bool $isInternal = false, ?string $submissionToken = null): Comment
     {
         $canInternal = $author->isAdmin() || ($author->isAgent() && $author->can('postInternalNote', $report));
         if ($isInternal && ! $canInternal) {
             abort(403, 'Vous n’êtes pas autorisé à publier une note interne.');
         }
 
-        return Comment::query()->create([
+        $attributes = [
             'report_id' => $report->id,
             'user_id' => $author->id,
             'content' => trim($content),
             'is_internal' => $isInternal && $canInternal,
-        ]);
+        ];
+
+        if ($submissionToken !== null) {
+            return Comment::query()->firstOrCreate([
+                'report_id' => $report->id,
+                'user_id' => $author->id,
+                'submission_token' => $submissionToken,
+            ], $attributes);
+        }
+
+        return Comment::query()->create($attributes);
     }
 
     private function performAssignment(

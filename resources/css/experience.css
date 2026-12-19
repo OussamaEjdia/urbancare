@@ -1,3 +1,5 @@
+@import './report-discussion.css';
+
 /* Shared UrbanCare experience layer: civic, clear, and human. */
 :root {
     --uc-bg: #F6F7F5;

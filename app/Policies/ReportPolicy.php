@@ -127,6 +127,10 @@ class ReportPolicy
 
     public function comment(User $user, Report $report): bool
     {
+        if ($report->isPubliclyVisible()) {
+            return true;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }

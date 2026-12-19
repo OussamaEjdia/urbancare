@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,6 +36,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ReportImage::class, ReportPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Event::subscribe(SendReportNotificationListener::class);
+
+        View::composer(['public.reports.show', 'citizen.reports.show', 'agent.reports.show', 'admin.reports.show'], function ($view) {
+            $report = $view->getData()['report'] ?? null;
+            if ($report instanceof Report) {
+                $view->with('reactionSummaries', app(\App\Services\ReactionService::class)->summaries($report, auth()->id()));
+            }
+        });
 
         RateLimiter::for('login', function (Request $request) {
             $email = mb_strtolower((string) $request->input('email'));

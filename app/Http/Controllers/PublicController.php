@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ReportStatus;
+use App\Http\Requests\Report\StoreCommentRequest;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Neighborhood;
 use App\Models\Report;
+use App\Services\ReportWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -105,6 +107,15 @@ class PublicController extends Controller
         ]);
 
         return view('public.reports.show', compact('report'));
+    }
+
+    public function storeComment(StoreCommentRequest $request, Report $report, ReportWorkflowService $workflow): RedirectResponse
+    {
+        abort_unless($report->isPubliclyVisible(), 403);
+
+        $workflow->addComment($report, $request->user(), $request->validated('content'), false, $request->validated('submission_token'));
+
+        return back()->with('success', 'Votre commentaire a été ajouté.');
     }
 
     public function switchLocale(Request $request, string $locale): RedirectResponse

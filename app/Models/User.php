@@ -59,6 +59,18 @@ class User extends Authenticatable
         return $this->role === UserRole::DECLARANT;
     }
 
+    public function publicCommentName(): string
+    {
+        if (! $this->isDeclarant()) {
+            return $this->name;
+        }
+
+        $parts = preg_split('/\s+/', trim($this->name)) ?: [];
+        $initial = isset($parts[1]) ? ' '.mb_strtoupper(mb_substr($parts[1], 0, 1)).'.' : '';
+
+        return ($parts[0] ?? 'Citoyen').$initial;
+    }
+
     public function hasRole(UserRole|string ...$roles): bool
     {
         $roleValue = $this->role?->value ?? (string) $this->role;

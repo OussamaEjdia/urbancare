@@ -1,0 +1,190 @@
+.report-discussion .card-header {
+    display: flex;
+    align-items: center;
+}
+
+.report-discussion .card-title,
+.report-discussion .discussion-author,
+.report-discussion .discussion-comment-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.report-discussion .discussion-count {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 1.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--uc-teal-soft);
+    color: var(--uc-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.discussion-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.report-discussion .discussion-comment {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--uc-border);
+    border-radius: var(--uc-radius-lg);
+    background: var(--uc-bg-alt);
+}
+
+.report-discussion .discussion-comment-header {
+    justify-content: space-between;
+    color: var(--uc-text);
+}
+
+.report-discussion .discussion-comment-header time,
+.report-discussion .discussion-empty {
+    color: var(--uc-text-muted);
+    font-size: 0.875rem;
+}
+
+.report-discussion .discussion-role {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--uc-border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--uc-text);
+}
+
+.report-discussion .discussion-role-declarant { background: var(--uc-teal-soft); }
+.report-discussion .discussion-role-admin { background: var(--uc-blue-soft); }
+.report-discussion .discussion-role-agent { background: var(--uc-green-soft); }
+.report-discussion .discussion-role-reporter,
+.report-discussion .discussion-comment-internal { background: var(--uc-orange-soft); }
+
+html[data-theme="dark"] .report-discussion .discussion-role-admin { background: #243a46; }
+html[data-theme="dark"] .report-discussion .discussion-role-agent { background: #203a2b; }
+html[data-theme="dark"] .report-discussion .discussion-role-reporter,
+html[data-theme="dark"] .report-discussion .discussion-comment-internal { background: #493327; }
+
+.report-discussion .discussion-content {
+    margin: 0.65rem 0 0;
+    color: var(--uc-text);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.report-discussion .discussion-form {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--uc-border);
+}
+
+.report-discussion .discussion-form textarea {
+    min-height: 6.5rem;
+    resize: vertical;
+}
+
+.report-discussion .discussion-internal-option { margin-bottom: 0.9rem; }
+
+.report-discussion .discussion-form button:disabled::before {
+    content: '';
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-inline-end: 0.5em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: discussion-loading 0.7s linear infinite;
+}
+
+@keyframes discussion-loading { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+    .report-discussion .discussion-comment { padding: 0.8rem; }
+    .report-discussion .discussion-comment-header { align-items: flex-start; flex-direction: column; }
+    .report-discussion .discussion-form button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .report-discussion .discussion-form button:disabled::before { animation: none; }
+}
+
+.report-reaction-section {
+    margin-block: 0 1rem;
+    padding: 1rem;
+    border: 1px solid var(--uc-border);
+    border-radius: var(--uc-radius-lg);
+    background: var(--uc-surface);
+}
+
+.report-reaction-section h2 {
+    margin: 0 0 0.6rem;
+    color: var(--uc-text);
+    font-size: 1rem;
+}
+
+.reaction-picker { margin-block-start: 0.75rem; }
+.reaction-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.reaction-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.2rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--uc-border);
+    border-radius: 999px;
+    background: var(--uc-surface);
+    color: var(--uc-text);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease;
+}
+
+.reaction-option:focus-visible { outline: 2px solid var(--uc-teal); outline-offset: 2px; }
+.reaction-option:disabled { cursor: default; }
+.reaction-emoji { width: 26px; height: 26px; flex: 0 0 26px; }
+.reaction-option { gap: 0.3rem; padding: 0.25rem 0.6rem; }
+.reaction-option[data-reaction-type="sad"],
+.reaction-option[data-reaction-type="angry"] { --reaction-accent: #bd4b4f; --reaction-tint: #fbe5e2; }
+.reaction-option[data-reaction-type="love"] { --reaction-accent: #b34e61; --reaction-tint: #fae5e9; }
+.reaction-option[data-reaction-type="support"] { --reaction-accent: #a36b25; --reaction-tint: #f9edda; }
+.reaction-option[data-reaction-type="like"] { --reaction-accent: #28725e; --reaction-tint: #e1efe7; }
+.reaction-option:hover:not(:disabled),
+.reaction-option.is-selected {
+    border-color: var(--reaction-accent, var(--uc-teal));
+    background: var(--reaction-tint, var(--uc-teal-soft));
+}
+html[data-theme="dark"] .reaction-option {
+    --reaction-tint: #284538;
+}
+html[data-theme="dark"] .reaction-option[data-reaction-type="sad"],
+html[data-theme="dark"] .reaction-option[data-reaction-type="angry"] {
+    --reaction-accent: #f28a83;
+    --reaction-tint: #49302f;
+}
+html[data-theme="dark"] .reaction-option[data-reaction-type="love"] {
+    --reaction-accent: #ef8c9c;
+    --reaction-tint: #482e39;
+}
+html[data-theme="dark"] .reaction-option[data-reaction-type="support"] {
+    --reaction-accent: #e7b46d;
+    --reaction-tint: #493927;
+}
+html[data-theme="dark"] .reaction-option[data-reaction-type="like"] { --reaction-accent: #76cbb5; }
+.reaction-message, .reaction-sign-in { font-size: 0.78rem; color: var(--uc-text-muted); }
+.reaction-message:empty { display: none; }
+.reaction-option.just-selected .reaction-emoji { animation: reaction-selected 220ms ease; }
+@keyframes reaction-selected { 50% { transform: scale(1.2); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .reaction-option.just-selected .reaction-emoji { animation: none; }
+}

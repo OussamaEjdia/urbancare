@@ -25,6 +25,7 @@ class StoreCommentRequest extends FormRequest
         return [
             'content' => ['required', 'string', 'min:2', 'max:2000'],
             'is_internal' => ['nullable', 'boolean'],
+            'submission_token' => ['nullable', 'uuid'],
         ];
     }
 }

@@ -135,7 +135,8 @@ class ReportController extends Controller
             $report,
             $request->user(),
             $request->validated('content'),
-            false
+            false,
+            $request->validated('submission_token')
         );
 
         return back()->with('success', 'Votre commentaire a été ajouté.');

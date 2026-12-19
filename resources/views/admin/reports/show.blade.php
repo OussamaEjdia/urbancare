@@ -123,44 +123,11 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Commentaires & Notes internes</h2>
-            </div>
-            <div class="card-body">
-                @forelse ($report->comments as $comment)
-                    <div style="border:1px solid var(--uc-border);border-radius:var(--uc-radius-sm);padding:0.8rem 1rem;margin-bottom:0.75rem;{{ $comment->is_internal ? 'background:#FFFBEB;border-color:#FDE68A;' : '' }}">
-                        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--uc-text-muted);margin-bottom:0.3rem;">
-                            <div>
-                                <strong>{{ $comment->user?->name }}</strong>
-                                <span class="badge {{ $comment->is_internal ? 'badge-in-progress' : 'badge-neutral' }}">
-                                    {{ $comment->is_internal ? 'Note interne' : 'Public' }}
-                                </span>
-                            </div>
-                            <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
-                        </div>
-                        <div>{{ $comment->content }}</div>
-                    </div>
-                @empty
-                    <p style="color:var(--uc-text-muted);">Aucun commentaire.</p>
-                @endforelse
-
-                <form method="POST" action="{{ route('admin.reports.comments.store', $report) }}" style="margin-top:1rem;" data-loading-submit>
-                    @csrf
-                    <div class="form-group">
-                        <label class="form-label" for="content">Ajouter un commentaire ou note interne</label>
-                        <textarea id="content" name="content" class="form-control" required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="checkbox-row">
-                            <input type="checkbox" name="is_internal" value="1">
-                            <span>Note interne administrative (invisible pour le citoyen)</span>
-                        </label>
-                    </div>
-                    <button type="submit" class="btn btn-navy btn-sm">Publier</button>
-                </form>
-            </div>
-        </div>
+        @include('reports.partials.public-comments', [
+            'commentUrl' => route('admin.reports.comments.store', $report),
+            'allowInternal' => true,
+        ])
+        @include('reports.partials.internal-notes')
     </div>
 
     <div class="admin-action-stack">

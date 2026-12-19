@@ -67,44 +67,11 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Commentaires & Notes internes</h2>
-            </div>
-            <div class="card-body">
-                @forelse ($report->comments as $comment)
-                    <div class="comment-bubble {{ $comment->is_internal ? 'is-internal' : '' }}">
-                        <div class="comment-header">
-                            <div>
-                                <strong>{{ $comment->user?->name }}</strong>
-                                <span style="margin-inline-start:0.35rem;" class="badge {{ $comment->is_internal ? 'badge-in-progress' : 'badge-neutral' }}">
-                                    {{ $comment->is_internal ? 'Note interne administrative' : 'Commentaire public' }}
-                                </span>
-                            </div>
-                            <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
-                        </div>
-                        <div style="font-size:0.9rem;">{{ $comment->content }}</div>
-                    </div>
-                @empty
-                    <p style="color:var(--uc-text-muted);">Aucun commentaire ou note pour ce dossier.</p>
-                @endforelse
-
-                <form method="POST" action="{{ route('agent.reports.comments.store', $report) }}" style="margin-top:1rem;" data-loading-submit>
-                    @csrf
-                    <div class="form-group">
-                        <label class="form-label" for="content">Ajouter une communication</label>
-                        <textarea id="content" name="content" class="form-control" required placeholder="Précision pour le déclarant ou note technique interne..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="checkbox-row">
-                            <input type="checkbox" name="is_internal" value="1">
-                            <span>Note interne uniquement (invisible pour le citoyen)</span>
-                        </label>
-                    </div>
-                    <button type="submit" class="btn btn-navy btn-sm">Enregistrer le message</button>
-                </form>
-            </div>
-        </div>
+        @include('reports.partials.public-comments', [
+            'commentUrl' => route('agent.reports.comments.store', $report),
+            'allowInternal' => true,
+        ])
+        @include('reports.partials.internal-notes')
     </div>
 
     <div>

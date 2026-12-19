@@ -93,34 +93,9 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Échanges publics ({{ $report->publicComments->count() }})</h2>
-            </div>
-            <div class="card-body">
-                @forelse ($report->publicComments as $comment)
-                    <div style="border:1px solid var(--uc-border);border-radius:var(--uc-radius-sm);padding:0.85rem 1rem;margin-bottom:0.75rem;">
-                        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--uc-text-muted);margin-bottom:0.35rem;">
-                            <strong>{{ $comment->user?->name }} ({{ $comment->user?->role->label() }})</strong>
-                            <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
-                        </div>
-                        <div>{{ $comment->content }}</div>
-                    </div>
-                @empty
-                    <p style="color:var(--uc-text-muted);">Aucun message pour le moment.</p>
-                @endforelse
-
-                <form method="POST" action="{{ route('citizen.reports.comments.store', $report) }}" style="margin-top:1rem;" data-loading-submit>
-                    @csrf
-                    <div class="form-group">
-                        <label class="form-label" for="content">Ajouter une précision ou un commentaire</label>
-                        <textarea id="content" name="content" class="form-control" required placeholder="Votre message sera visible par les services chargés du dossier..."></textarea>
-                        @error('content') <span class="field-error">{{ $message }}</span> @enderror
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm">Publier le commentaire</button>
-                </form>
-            </div>
-        </div>
+        @include('reports.partials.public-comments', [
+            'commentUrl' => route('citizen.reports.comments.store', $report),
+        ])
     </div>
 
     <div>
