@@ -1,5 +1,13 @@
 @props(['report', 'routeName' => 'public.reports.show'])
 
+@once
+    @push('styles')
+        <style>
+            @include('components.report-card-styles')
+        </style>
+    @endpush
+@endonce
+
 @php
     $cover = $report->initialImages->first();
     $status = $report->status;
@@ -12,6 +20,10 @@
 @endphp
 
 <article class="report-card report-card--modern">
+    <svg class="report-card-wave" viewBox="0 0 320 88" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 53C42 46 64 52 91 64s48 12 79-12 55-31 84-16 44 15 66 8v44H0Z" fill="#EAF5EF" />
+        <path d="M0 67c39-19 66-20 100-5s56 25 89 13 54-20 82-9 36 10 49 7v15H0Z" fill="#DCEFE5" />
+    </svg>
     <div class="report-card-heading">
         <span class="report-card-status {{ $status->cssClass() }}">
             <x-icon :name="$statusIcon" size="15" />
@@ -46,10 +58,6 @@
     </div>
 
     <div class="report-card-body">
-        @if ($report->is_demo)
-            <span class="badge badge-demo report-card-demo">Démo</span>
-        @endif
-
         <h3 class="report-card-title" dir="auto">
             <a href="{{ route($routeName, $report) }}">{{ $report->title }}</a>
         </h3>
@@ -69,14 +77,16 @@
 
         <div class="report-card-footer">
             <div class="report-card-details">
-                <span class="report-card-author" title="Signalé par {{ $report->publicReporterAlias() }}">
-                    <x-icon name="users" size="17" />
-                    <bdi>{{ $report->publicReporterAlias() }}</bdi>
-                </span>
+                @if (method_exists($report, 'publicReporterAlias'))
+                    <span class="report-card-author" title="Signalé par {{ $report->publicReporterAlias() }}">
+                        <x-icon name="users" size="17" />
+                        <bdi>{{ $report->publicReporterAlias() }}</bdi>
+                    </span>
+                @endif
                 @if ($updated)
                     <time class="report-card-updated" datetime="{{ $updated->toIso8601String() }}" title="Dernière mise à jour : {{ $updated->format('d/m/Y H:i') }}" aria-label="Dernière mise à jour : {{ $updated->format('d/m/Y H:i') }}">
                         <x-icon name="history" size="17" />
-                        {{ $updated->copy()->locale('fr')->diffForHumans(now(), true, true, 1) }}
+                        {{ preg_replace('/\s+/u', '', $updated->copy()->locale('fr')->diffForHumans(now(), true, true, 1)) }}
                     </time>
                 @endif
             </div>
@@ -84,6 +94,11 @@
                 Consulter <x-icon name="arrow" size="17" />
             </a>
         </div>
-        <div class="report-card-reference">#{{ $report->reference }}</div>
+        <div class="report-card-reference">
+            #{{ $report->reference }}
+            @if ($report->is_demo)
+                <span class="badge badge-demo report-card-demo">Démo</span>
+            @endif
+        </div>
     </div>
 </article>
