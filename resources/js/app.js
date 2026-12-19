@@ -1,54 +1,143 @@
 import './bootstrap';
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Mobile workspace sidebar drawer
+    const root = document.documentElement;
+    const themeSelects = document.querySelectorAll('[data-theme-select]');
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = (preference) => {
+        root.dataset.themePreference = preference;
+        root.dataset.theme = preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference;
+        themeSelects.forEach((select) => { select.value = preference; });
+        document.dispatchEvent(new CustomEvent('urbancare:themechange', { detail: root.dataset.theme }));
+    };
+    applyTheme(root.dataset.themePreference || 'system');
+    themeSelects.forEach((select) => select.addEventListener('change', () => {
+        try { localStorage.setItem('urbancare-theme', select.value); } catch {}
+        applyTheme(select.value);
+    }));
+    systemTheme.addEventListener('change', () => {
+        if (root.dataset.themePreference === 'system') applyTheme('system');
+    });
+
     const sidebar = document.querySelector('[data-workspace-sidebar]');
     const backdrop = document.querySelector('[data-sidebar-backdrop]');
     const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+    const drawerWidth = matchMedia('(max-width: 60rem)');
+    let sidebarOpen = false;
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('urbancare-sidebar-collapsed') === 'true'; } catch {}
 
-    const setSidebarOpen = (isOpen) => {
-        sidebar?.classList.toggle('is-open', isOpen);
-        backdrop?.classList.toggle('is-open', isOpen);
-        sidebarToggle?.setAttribute('aria-expanded', String(isOpen));
-        sidebarToggle?.setAttribute('aria-label', isOpen ? 'Fermer le menu de l’espace' : 'Ouvrir le menu de l’espace');
-        document.body.classList.toggle('workspace-menu-open', isOpen);
-    };
-
-    const closeSidebar = (restoreFocus = false) => {
-        const wasOpen = sidebar?.classList.contains('is-open') || false;
-        setSidebarOpen(false);
-        if (restoreFocus && wasOpen) sidebarToggle?.focus();
-    };
-
-    sidebarToggle?.addEventListener('click', () => {
-        setSidebarOpen(!sidebar?.classList.contains('is-open'));
+    sidebar?.querySelectorAll('.sidebar-link').forEach((link) => {
+        link.title = link.textContent.trim();
     });
 
+    const syncSidebar = () => {
+        if (!sidebar) return;
+        const drawer = drawerWidth.matches;
+        document.body.classList.toggle('workspace-sidebar-collapsed', !drawer && collapsed);
+        document.body.classList.toggle('workspace-menu-open', drawer && sidebarOpen);
+        sidebar?.classList.toggle('is-open', drawer && sidebarOpen);
+        backdrop?.classList.toggle('is-open', drawer && sidebarOpen);
+        if (sidebar) sidebar.inert = drawer && !sidebarOpen;
+        const expanded = drawer ? sidebarOpen : !collapsed;
+        sidebarToggle?.setAttribute('aria-expanded', String(expanded));
+        sidebarToggle?.setAttribute('aria-label', drawer
+            ? (expanded ? 'Fermer le menu de l’espace' : 'Ouvrir le menu de l’espace')
+            : (expanded ? 'Réduire la navigation' : 'Développer la navigation'));
+        const label = sidebarToggle?.querySelector('.workspace-menu-label');
+        if (label) label.textContent = drawer ? 'Menu' : (expanded ? 'Réduire' : 'Développer');
+    };
+    const closeSidebar = (restoreFocus = false) => {
+        const wasOpen = sidebarOpen;
+        sidebarOpen = false;
+        syncSidebar();
+        if (restoreFocus && wasOpen) sidebarToggle?.focus();
+    };
+    sidebarToggle?.addEventListener('click', () => {
+        if (drawerWidth.matches) {
+            sidebarOpen = !sidebarOpen;
+            syncSidebar();
+            if (sidebarOpen) sidebar?.querySelector('[data-sidebar-close]')?.focus();
+        } else {
+            collapsed = !collapsed;
+            try { localStorage.setItem('urbancare-sidebar-collapsed', String(collapsed)); } catch {}
+            syncSidebar();
+        }
+    });
     backdrop?.addEventListener('click', () => closeSidebar(true));
+    document.querySelector('[data-sidebar-close]')?.addEventListener('click', () => closeSidebar(true));
+    drawerWidth.addEventListener('change', () => closeSidebar());
+    syncSidebar();
 
-    // 2. Mobile public navigation drawer
     const navToggle = document.querySelector('[data-nav-toggle]');
-    const navLinks = document.querySelector('[data-public-nav-links]');
+    const navPanel = document.querySelector('[data-public-nav-panel]');
+    const publicWidth = matchMedia('(max-width: 75rem)');
     const setPublicNavOpen = (isOpen) => {
-        navLinks?.classList.toggle('is-open', isOpen);
+        navPanel?.classList.toggle('is-open', isOpen);
         navToggle?.setAttribute('aria-expanded', String(isOpen));
         navToggle?.setAttribute('aria-label', isOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
     };
-
-    navToggle?.addEventListener('click', () => {
-        setPublicNavOpen(!navLinks?.classList.contains('is-open'));
+    navToggle?.addEventListener('click', () => setPublicNavOpen(!navPanel?.classList.contains('is-open')));
+    navPanel?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setPublicNavOpen(false)));
+    publicWidth.addEventListener('change', () => setPublicNavOpen(false));
+    document.addEventListener('click', (event) => {
+        if (navPanel?.classList.contains('is-open') && !navPanel.contains(event.target) && !navToggle?.contains(event.target)) {
+            setPublicNavOpen(false);
+        }
     });
-
-    navLinks?.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => setPublicNavOpen(false));
-    });
-
     document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
-        closeSidebar(true);
-        const publicMenuWasOpen = navLinks?.classList.contains('is-open') || false;
-        setPublicNavOpen(false);
-        if (publicMenuWasOpen) navToggle?.focus();
+        if (event.key === 'Escape') {
+            if (sidebarOpen) closeSidebar(true);
+            if (navPanel?.classList.contains('is-open')) {
+                setPublicNavOpen(false);
+                navToggle?.focus();
+            }
+        }
+        if (event.key === 'Tab' && sidebarOpen && sidebar) {
+            const items = [...sidebar.querySelectorAll('a[href], button:not([disabled])')].filter((item) => item.getClientRects().length);
+            if (!items.length) return;
+            if (event.shiftKey && document.activeElement === items[0]) {
+                event.preventDefault();
+                items.at(-1).focus();
+            } else if (!event.shiftKey && document.activeElement === items.at(-1)) {
+                event.preventDefault();
+                items[0].focus();
+            }
+        }
+    });
+
+    const compactActions = matchMedia('(max-width: 36rem)');
+    const actionsPanel = document.querySelector('[data-workspace-actions]');
+    if (actionsPanel) {
+        const syncActions = () => { actionsPanel.open = !compactActions.matches; };
+        syncActions();
+        compactActions.addEventListener('change', syncActions);
+    }
+
+    const compactFilters = matchMedia('(max-width: 36rem)');
+    document.querySelectorAll('[data-map-filter-panel]').forEach((panel) => {
+        const sync = () => { panel.open = !compactFilters.matches; };
+        sync();
+        compactFilters.addEventListener('change', sync);
+    });
+
+    // Make horizontally scrollable tables reachable by keyboard when needed.
+    document.querySelectorAll('.table-responsive').forEach((table) => {
+        const update = () => {
+            const scrollable = table.scrollWidth > table.clientWidth + 1;
+            if (scrollable) {
+                table.tabIndex = 0;
+                table.setAttribute('role', 'region');
+                table.setAttribute('aria-label', 'Tableau défilant horizontalement');
+            } else {
+                table.removeAttribute('tabindex');
+                table.removeAttribute('role');
+                table.removeAttribute('aria-label');
+            }
+        };
+        if ('ResizeObserver' in window) new ResizeObserver(update).observe(table);
+        else window.addEventListener('resize', update);
+        update();
     });
 
     // 3. Dismissible alerts

@@ -16,7 +16,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/base.css', $roleCss, 'resources/css/experience.css', 'resources/js/app.js'])
+    @include('components.theme-init')
+    @vite(['resources/css/base.css', $roleCss, 'resources/css/experience.css', 'resources/css/responsive.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body class="workspace-body workspace-body-{{ auth()->user()->role->value }}">
@@ -25,7 +26,8 @@
 
     <div class="workspace-shell">
         <aside id="workspace-sidebar" class="workspace-sidebar" data-workspace-sidebar aria-label="Navigation principale">
-            <a href="{{ route('home') }}" class="sidebar-brand">
+            <button type="button" class="btn btn-outline drawer-close" data-sidebar-close aria-label="Fermer le menu">Fermer</button>
+            <a href="{{ route('home') }}" class="sidebar-brand" aria-label="UrbanCare">
                 <span class="sidebar-brand-mark">UC</span>
                 <div>
                     <div class="sidebar-brand-name">UrbanCare</div>
@@ -112,8 +114,9 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}" class="sidebar-logout-form">
                     @csrf
-                    <button type="submit" class="btn sidebar-logout-button">
-                        Se déconnecter
+                    <button type="submit" class="btn sidebar-logout-button" aria-label="Se déconnecter">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4H5v16h5M9 12h12m-5-5 5 5-5 5"/></svg>
+                        <span class="sidebar-logout-label">Se déconnecter</span>
                     </button>
                 </form>
             </div>
@@ -122,8 +125,9 @@
         <div class="workspace-main">
             <header class="workspace-topbar">
                 <div class="workspace-topbar-heading">
-                    <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
-                        Menu
+                    <button type="button" class="btn btn-outline btn-sm workspace-menu-toggle" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <span class="workspace-menu-label">Menu</span>
                     </button>
                     <div>
                         <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
@@ -133,18 +137,22 @@
                     </div>
                 </div>
 
-                <div class="workspace-topbar-actions">
-                    <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="btn btn-outline btn-sm">
-                        {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
-                    </a>
-                    <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm">
-                        Notifications
-                        @if ($unreadNotifications > 0)
-                            <span class="badge badge-in-progress">{{ $unreadNotifications }}</span>
-                        @endif
-                    </a>
-                    @yield('topbar_actions')
-                </div>
+                <details class="workspace-actions-panel" data-workspace-actions open>
+                    <summary>Actions</summary>
+                    <div class="workspace-topbar-actions">
+                        @include('components.theme-select')
+                        <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="btn btn-outline btn-sm">
+                            {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
+                        </a>
+                        <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm">
+                            Notifications
+                            @if ($unreadNotifications > 0)
+                                <span class="badge badge-in-progress">{{ $unreadNotifications }}</span>
+                            @endif
+                        </a>
+                        @yield('topbar_actions')
+                    </div>
+                </details>
             </header>
 
             <main id="main-content" class="workspace-content" tabindex="-1">

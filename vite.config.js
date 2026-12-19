@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/css/agent.css',
                 'resources/css/admin.css',
                 'resources/css/experience.css',
+                'resources/css/responsive.css',
                 'resources/js/app.js',
                 'resources/js/maps.js',
                 'resources/js/charts.js',

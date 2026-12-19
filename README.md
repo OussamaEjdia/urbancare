@@ -96,3 +96,11 @@ Or directly with Artisan:
 ```bash
 php artisan test
 ```
+
+## Responsive browser checks
+
+See [the browser test guide](tests/browser/README.md) for the viewport and theme matrix.
+
+## Map backgrounds
+
+Maps offer OpenStreetMap and satellite imagery through Leaflet. The default satellite layer uses the [Esri World Imagery service](https://developers.arcgis.com/javascript/latest/api-reference/esri-layers-TileLayer.html). Review the provider's terms for your deployment. To use another XYZ tile service, set `VITE_SATELLITE_TILE_URL` and `VITE_SATELLITE_ATTRIBUTION` before building the frontend assets.

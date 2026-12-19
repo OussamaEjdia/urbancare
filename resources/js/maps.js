@@ -30,11 +30,46 @@ function createPinIcon(color = '#087F8C', size = 28) {
     });
 }
 
-function addOsmTiles(map) {
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+function addBaseLayers(map) {
+    const standard = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributeurs',
     }).addTo(map);
+    const satellite = L.tileLayer(
+        import.meta.env.VITE_SATELLITE_TILE_URL || 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 19,
+            attribution: import.meta.env.VITE_SATELLITE_ATTRIBUTION || 'Imagery &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community',
+        },
+    );
+    const layerControl = L.control.layers({ 'Carte': standard, 'Satellite': satellite }, null, {
+        position: 'topright',
+        collapsed: true,
+    }).addTo(map);
+    const toggle = layerControl.getContainer().querySelector('.leaflet-control-layers-toggle');
+    toggle?.setAttribute('title', 'Choisir le fond de carte');
+    toggle?.setAttribute('aria-label', 'Choisir le fond de carte');
+}
+
+// Leaflet needs an explicit size update when a grid, drawer or orientation changes.
+function observeMapSize(map, container) {
+    let frame = 0;
+    const update = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+            if (container.clientWidth && container.clientHeight) {
+                map.invalidateSize({ pan: false, debounceMoveend: true });
+            }
+        });
+    };
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(update);
+        observer.observe(container);
+        map.on('unload', () => observer.disconnect());
+    } else {
+        window.addEventListener('resize', update);
+        map.on('unload', () => window.removeEventListener('resize', update));
+    }
 }
 
 function initExplorerMap(container) {
@@ -45,7 +80,8 @@ function initExplorerMap(container) {
     const initialZoom = parseInt(container.dataset.defaultZoom || MOROCCO_DEFAULT_ZOOM, 10);
 
     const map = L.map(container).setView([initialLat, initialLng], initialZoom);
-    addOsmTiles(map);
+    addBaseLayers(map);
+    observeMapSize(map, container);
 
     const markersLayer = L.layerGroup().addTo(map);
     const mapSurface = container.closest('[data-map-surface]') || container.closest('.card') || document;
@@ -128,7 +164,7 @@ function initExplorerMap(container) {
                     </div>
                 `;
 
-                marker.bindPopup(popupHtml);
+                marker.bindPopup(popupHtml, { maxWidth: 280, minWidth: 140, autoPanPadding: [12, 12] });
                 marker.addTo(markersLayer);
                 coords.push([report.latitude, report.longitude]);
             });
@@ -170,6 +206,11 @@ function initExplorerMap(container) {
         filterForm.addEventListener('submit', (e) => {
             e.preventDefault();
             loadReports(true);
+            const panel = filterForm.closest('[data-map-filter-panel]');
+            if (panel && matchMedia('(max-width: 36rem)').matches) {
+                panel.open = false;
+                container.scrollIntoView({ block: 'nearest' });
+            }
         });
 
         filterForm.querySelectorAll('select, input[type="date"]').forEach((el) => {
@@ -223,7 +264,8 @@ function initPickerMap(container) {
     const startZoom = hasSaved ? 15 : MOROCCO_DEFAULT_ZOOM;
 
     const map = L.map(container).setView([startLat, startLng], startZoom);
-    addOsmTiles(map);
+    addBaseLayers(map);
+    observeMapSize(map, container);
 
     let marker = null;
 
@@ -414,7 +456,8 @@ function initSingleMap(container) {
     const address = container.dataset.address || '';
 
     const map = L.map(container).setView([lat, lng], 15);
-    addOsmTiles(map);
+    addBaseLayers(map);
+    observeMapSize(map, container);
 
     const marker = L.marker([lat, lng], { icon: createPinIcon(color, 32) }).addTo(map);
     marker.bindPopup(`
@@ -423,7 +466,7 @@ function initSingleMap(container) {
             <p>${escapeHtml(address)}</p>
             <p style="font-size:11px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</p>
         </div>
-    `).openPopup();
+    `, { maxWidth: 280, minWidth: 140, autoPanPadding: [12, 12] }).openPopup();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

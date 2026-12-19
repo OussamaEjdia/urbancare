@@ -10,7 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
-    @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/js/app.js'])
+    @include('components.theme-init')
+    @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/css/responsive.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
     <body class="public-site">
@@ -23,53 +24,57 @@
                 <span class="brand-region">Maroc</span>
             </a>
 
-            <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation" aria-expanded="false">
+            <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation-panel" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 Menu
             </button>
 
-            <nav id="public-navigation" class="public-nav-links" data-public-nav-links aria-label="Navigation principale">
-                <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
-                    {{ __('urbancare.nav.home') }}
-                </a>
-                <a href="{{ route('public.map') }}" class="public-nav-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.map') ? 'page' : 'false' }}">
-                    {{ __('urbancare.nav.map') }}
-                </a>
-                <a href="{{ route('public.reports.index') }}" class="public-nav-link {{ request()->routeIs('public.reports.*') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.reports.*') ? 'page' : 'false' }}">
-                    {{ __('urbancare.nav.reports') }}
-                </a>
-                <a href="{{ route('public.about') }}" class="public-nav-link {{ request()->routeIs('public.about') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.about') ? 'page' : 'false' }}">
-                    {{ __('urbancare.nav.about') }}
-                </a>
-            </nav>
+            <div id="public-navigation-panel" class="public-navigation-panel" data-public-nav-panel>
+                <nav id="public-navigation" class="public-nav-links" data-public-nav-links aria-label="Navigation principale">
+                    <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
+                        {{ __('urbancare.nav.home') }}
+                    </a>
+                    <a href="{{ route('public.map') }}" class="public-nav-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.map') ? 'page' : 'false' }}">
+                        {{ __('urbancare.nav.map') }}
+                    </a>
+                    <a href="{{ route('public.reports.index') }}" class="public-nav-link {{ request()->routeIs('public.reports.*') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.reports.*') ? 'page' : 'false' }}">
+                        {{ __('urbancare.nav.reports') }}
+                    </a>
+                    <a href="{{ route('public.about') }}" class="public-nav-link {{ request()->routeIs('public.about') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('public.about') ? 'page' : 'false' }}">
+                        {{ __('urbancare.nav.about') }}
+                    </a>
+                </nav>
 
-            <div class="public-nav-actions">
-                <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}"
-                   class="btn btn-outline btn-sm language-toggle"
-                   aria-label="Changer la langue">
-                    {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
-                </a>
+                <div class="public-nav-actions">
+                    @include('components.theme-select')
+                    <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}"
+                       class="btn btn-outline btn-sm language-toggle"
+                       aria-label="Changer la langue">
+                        {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
+                    </a>
 
-                @auth
-                    <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm public-notifications-link">
-                        Notifications
-                        @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
-                        @if ($unread > 0)
-                            <span class="badge badge-in-progress">{{ $unread }}</span>
+                    @auth
+                        <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm public-notifications-link">
+                            Notifications
+                            @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
+                            @if ($unread > 0)
+                                <span class="badge badge-in-progress">{{ $unread }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-sm">
+                            {{ __('urbancare.nav.dashboard') }}
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="public-logout-form">
+                            @csrf
+                            <button type="submit" class="btn btn-outline btn-sm">{{ __('urbancare.nav.logout') }}</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm">{{ __('urbancare.nav.login') }}</a>
+                        @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ __('urbancare.nav.register') }}</a>
                         @endif
-                    </a>
-                    <a href="{{ route(auth()->user()->role->dashboardRoute()) }}" class="btn btn-primary btn-sm">
-                        {{ __('urbancare.nav.dashboard') }}
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}" class="public-logout-form">
-                        @csrf
-                        <button type="submit" class="btn btn-outline btn-sm">{{ __('urbancare.nav.logout') }}</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm">{{ __('urbancare.nav.login') }}</a>
-                    @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ __('urbancare.nav.register') }}</a>
-                    @endif
-                @endauth
+                    @endauth
+                </div>
             </div>
         </div>
     </header>

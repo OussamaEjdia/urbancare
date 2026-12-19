@@ -1,6 +1,15 @@
 import Chart from 'chart.js/auto';
 
 document.addEventListener('DOMContentLoaded', () => {
+    const themeColor = () => document.documentElement.dataset.theme === 'dark' ? '#d5e8e3' : '#344e60';
+    Chart.defaults.color = themeColor();
+    document.addEventListener('urbancare:themechange', () => {
+        Chart.defaults.color = themeColor();
+        Object.values(Chart.instances).forEach((chart) => {
+            if (chart.options.plugins?.legend?.labels) chart.options.plugins.legend.labels.color = themeColor();
+            chart.update('none');
+        });
+    });
     document.querySelectorAll('canvas[data-uc-chart]').forEach((canvas) => {
         const type = canvas.dataset.ucChart;
         const rawPayload = canvas.dataset.payload;
@@ -16,10 +25,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const commonOptions = {
             responsive: true,
             maintainAspectRatio: false,
+            onResize: (chart, size) => {
+                if (chart.options.plugins?.legend) {
+                    chart.options.plugins.legend.position = size.width < 420 ? 'bottom' : 'top';
+                }
+            },
             plugins: {
                 legend: {
                     labels: {
-                        color: '#102A43',
+                        color: themeColor(),
                         font: { size: 12, weight: '600' },
                     },
                 },
