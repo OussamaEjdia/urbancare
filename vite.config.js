@@ -8,6 +8,7 @@ export default defineConfig({
                 'resources/css/base.css',
                 'resources/css/public.css',
                 'resources/css/citizen.css',
+                'resources/css/citizen-report-design.css',
                 'resources/css/agent.css',
                 'resources/css/admin.css',
                 'resources/css/admin-dashboard.css',

@@ -1,3 +1,4 @@
+import './citizen-report-form';
 import { tr } from './i18n';
 import './bootstrap';
 import './reactions';
