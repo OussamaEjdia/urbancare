@@ -5,32 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="UrbanCare relie les citoyens marocains aux services municipaux pour signaler et suivre les problèmes urbains.">
-    <meta name="theme-color" content="#102A43">
+    <meta name="theme-color" content="#f3f0e6">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/urbancare.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @include('components.theme-init')
+    <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
     @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/css/responsive.css', 'resources/js/app.js'])
     @stack('styles')
+    @vite(['resources/css/field-atlas.css'])
 </head>
     <body class="public-site">
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>
     <header class="public-header">
         <div class="container public-nav-inner">
             <a href="{{ route('home') }}" class="brand-lockup">
-                <span class="brand-mark"><x-icon name="city" size="20" /></span>
-                <span class="brand-wordmark">Urban<span>Care</span></span>
-                <span class="brand-region">Maroc</span>
+                <img class="uc-brand-symbol" src="{{ asset('images/urbancare.svg') }}" alt="" width="40" height="40">
+                <span>UrbanCare</span>
             </a>
 
-            <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation-panel" aria-expanded="false">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <button type="button" class="btn btn-outline public-menu-toggle" data-nav-toggle aria-label="Ouvrir le menu de navigation" aria-controls="public-navigation" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
                 Menu
             </button>
 
-            <div id="public-navigation-panel" class="public-navigation-panel" data-public-nav-panel>
-                <nav id="public-navigation" class="public-nav-links" data-public-nav-links aria-label="Navigation principale">
+            <div id="public-navigation" class="public-nav-panel" data-public-nav-links data-public-nav-panel>
+                <nav class="public-nav-links" aria-label="Navigation principale">
                     <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
                         {{ __('urbancare.nav.home') }}
                     </a>
@@ -46,7 +49,7 @@
                 </nav>
 
                 <div class="public-nav-actions">
-                    @include('components.theme-select')
+                    <x-theme-switcher />
                     <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}"
                        class="btn btn-outline btn-sm language-toggle"
                        aria-label="Changer la langue">
@@ -97,7 +100,7 @@
             <div class="public-footer-grid">
                 <div class="public-footer-brand">
                     <a href="{{ route('home') }}" class="footer-brand-lockup">
-                        <span class="footer-brand-mark"><x-icon name="city" size="19" /></span>
+                        <img class="uc-brand-symbol" src="{{ asset('images/urbancare.svg') }}" alt="" width="38" height="38">
                         <span>UrbanCare <small>Maroc</small></span>
                     </a>
                     <p>La plateforme citoyenne pour signaler, localiser et suivre les problèmes urbains.</p>

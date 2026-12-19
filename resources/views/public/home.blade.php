@@ -4,17 +4,16 @@
 
 @section('content')
 @php
-    $featuredReport = $recentReports->first();
     $registerEnabled = \App\Models\SystemSetting::isEnabled('allow_public_registration');
 @endphp
 
-<section class="home-hero" aria-labelledby="home-title">
+<section class="home-hero" style="--uc-home-city-image: url('{{ asset('images/marrakech-dashboard-panorama.jpg') }}')" aria-labelledby="home-title">
     <div class="container home-hero-grid">
         <div class="home-hero-copy">
-            <span class="home-hero-kicker"><span class="home-hero-kicker-dot" aria-hidden="true"></span> Service public numérique <span class="home-hero-kicker-divider">/</span> Maroc</span>
-            <h1 id="home-title">Signaler un problème dans <span>votre ville.</span></h1>
-            <p class="home-hero-lede">Déclarez un incident, suivez sa prise en charge et voyez ce qui est résolu près de chez vous.</p>
-            <p class="home-hero-description">UrbanCare permet aux habitants et aux services municipaux de suivre les signalements au même endroit, avec une localisation claire et des mises à jour de statut.</p>
+            <span class="home-hero-kicker"><span class="home-hero-kicker-dot" aria-hidden="true"></span> Smart City Maroc <span class="home-hero-kicker-divider">/</span> Signalement géolocalisé</span>
+            <h1 id="home-title">Ensemble, améliorons <span>nos villes.</span></h1>
+            <p class="home-hero-lede">Signalez les problèmes urbains, suivez leur traitement et participez à la transformation de votre ville.</p>
+            <p class="home-hero-description">UrbanCare relie les citoyens aux services municipaux pour localiser les incidents, organiser les interventions et partager leur évolution.</p>
 
             <div class="home-hero-actions">
                 @auth
@@ -28,7 +27,7 @@
                         <x-icon name="arrow" size="17" />
                     </a>
                 @endauth
-                <a href="#home-map-discovery" class="btn btn-hero-secondary btn-lg">
+                <a href="{{ route('public.map') }}" class="btn btn-hero-secondary btn-lg">
                     <x-icon name="map" size="17" /> Explorer la carte
                 </a>
             </div>
@@ -39,49 +38,6 @@
             </div>
         </div>
 
-        <div class="home-hero-visual">
-            <div class="home-map-window">
-                <div class="home-map-window-heading">
-                    <div class="home-map-window-title">
-                        <span class="home-map-live-dot" aria-hidden="true"></span>
-                        <span>Carte des signalements</span>
-                    </div>
-                    <span class="home-map-window-region"><x-icon name="pin" size="14" /> Maroc</span>
-                </div>
-
-                <x-map-explorer
-                    compact
-                    scope="public"
-                    :categories="$categories"
-                    :statuses="\App\Enums\ReportStatus::publicVisible()"
-                    heightClass="uc-map-box-home"
-                />
-
-                @if ($featuredReport)
-                    <a href="{{ route('public.reports.show', $featuredReport) }}" class="home-map-report-card" aria-label="Consulter le signalement {{ $featuredReport->reference }} : {{ $featuredReport->title }}">
-                        <span class="home-map-report-icon"><x-icon name="reports" size="18" /></span>
-                        <span class="home-map-report-copy">
-                            <span class="home-map-report-label">Signalement récent <span>#{{ $featuredReport->reference }}</span></span>
-                            <strong>{{ \Illuminate\Support\Str::limit($featuredReport->title, 42) }}</strong>
-                            <span class="home-map-report-place">{{ $featuredReport->neighborhood?->full_label ?? $featuredReport->address }}</span>
-                        </span>
-                        <x-status-badge :status="$featuredReport->status" />
-                        @if ($featuredReport->is_demo)
-                            <span class="badge badge-demo home-map-demo-badge">Démo</span>
-                        @endif
-                    </a>
-                @else
-                    <div class="home-map-report-card home-map-report-empty" role="status">
-                        <span class="home-map-report-icon"><x-icon name="map" size="18" /></span>
-                        <span class="home-map-report-copy">
-                            <strong>Aucun signalement public pour le moment</strong>
-                            <span class="home-map-report-place">La carte affichera les signalements publiés.</span>
-                        </span>
-                    </div>
-                @endif
-            </div>
-            <div class="home-map-caption"><x-icon name="globe" size="15" /> Carte interactive alimentée par OpenStreetMap</div>
-        </div>
     </div>
 </section>
 

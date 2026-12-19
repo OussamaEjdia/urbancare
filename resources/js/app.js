@@ -3,17 +3,26 @@ import './bootstrap';
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.documentElement;
     const themeSelects = document.querySelectorAll('[data-theme-select]');
+    const themeButtons = document.querySelectorAll('[data-theme-choice]');
     const systemTheme = matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = (preference) => {
         root.dataset.themePreference = preference;
         root.dataset.theme = preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference;
         themeSelects.forEach((select) => { select.value = preference; });
+        themeButtons.forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference));
+        });
         document.dispatchEvent(new CustomEvent('urbancare:themechange', { detail: root.dataset.theme }));
     };
     applyTheme(root.dataset.themePreference || 'system');
     themeSelects.forEach((select) => select.addEventListener('change', () => {
         try { localStorage.setItem('urbancare-theme', select.value); } catch {}
         applyTheme(select.value);
+    }));
+    themeButtons.forEach((button) => button.addEventListener('click', () => {
+        const preference = button.dataset.themeChoice;
+        try { localStorage.setItem('urbancare-theme', preference); } catch {}
+        applyTheme(preference);
     }));
     systemTheme.addEventListener('change', () => {
         if (root.dataset.themePreference === 'system') applyTheme('system');

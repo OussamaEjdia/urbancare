@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/admin.css',
                 'resources/css/experience.css',
                 'resources/css/responsive.css',
+                'resources/css/field-atlas.css',
                 'resources/js/app.js',
                 'resources/js/maps.js',
                 'resources/js/charts.js',
