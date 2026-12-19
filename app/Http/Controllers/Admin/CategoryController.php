@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Department;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -42,7 +44,7 @@ class CategoryController extends Controller
             'name' => $validated['name'],
             'slug' => Str::slug($validated['name']).'-'.Str::lower(Str::random(4)),
             'description' => $validated['description'] ?? null,
-            'icon' => $validated['icon'] ?: 'alert',
+            'icon' => $validated['icon'] ?? 'alert',
             'color' => $validated['color'],
             'default_department_id' => $validated['default_department_id'] ?? null,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
@@ -51,7 +53,7 @@ class CategoryController extends Controller
 
         AuditLog::record('admin.category_created', $category, [], $request->user(), $request);
 
-        return back()->with('success', 'Catégorie ajoutée avec succès.');
+        return back()->with('success', 'Category added successfully.');
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -69,15 +71,46 @@ class CategoryController extends Controller
         $category->update([
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
-            'icon' => $validated['icon'] ?: 'alert',
+            'icon' => $validated['icon'] ?? 'alert',
             'color' => $validated['color'],
             'default_department_id' => $validated['default_department_id'] ?? null,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         AuditLog::record('admin.category_updated', $category, [], $request->user(), $request);
 
-        return back()->with('success', 'Catégorie mise à jour.');
+        return back()->with('success', 'Category updated successfully.');
+    }
+
+    public function destroy(Request $request, Category $category): RedirectResponse
+    {
+        try {
+            $deleted = DB::transaction(function () use ($category, $request): bool {
+                $lockedCategory = Category::query()->lockForUpdate()->findOrFail($category->id);
+
+                if ($lockedCategory->reports()->exists()) {
+                    return false;
+                }
+
+                AuditLog::record(
+                    'admin.category_deleted',
+                    $lockedCategory,
+                    ['name' => $lockedCategory->name],
+                    $request->user(),
+                    $request,
+                );
+
+                return (bool) $lockedCategory->delete();
+            });
+        } catch (QueryException) {
+            return back()->with('warning', 'This category could not be deleted because it is still in use. Reassign its reports first.');
+        }
+
+        if (! $deleted) {
+            return back()->with('warning', 'This category is used by existing reports and cannot be deleted. Reassign those reports first.');
+        }
+
+        return back()->with('success', 'Category deleted successfully.');
     }
 }

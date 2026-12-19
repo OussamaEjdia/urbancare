@@ -8,11 +8,13 @@ use App\Http\Requests\Report\AssignReportRequest;
 use App\Http\Requests\Report\RejectReportRequest;
 use App\Http\Requests\Report\ResolveReportRequest;
 use App\Http\Requests\Report\StoreCommentRequest;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Department;
 use App\Models\Neighborhood;
 use App\Models\Report;
+use App\Models\ReportImage;
 use App\Models\User;
 use App\Services\ReportWorkflowService;
 use Illuminate\Http\RedirectResponse;
@@ -74,9 +76,10 @@ class ReportController extends Controller
         $cities = City::query()->active()->orderBy('name')->get();
         $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
         $departments = Department::query()->active()->orderBy('name')->get();
+        $agents = User::query()->agents()->active()->with('department')->orderBy('name')->get();
         $statuses = ReportStatus::cases();
 
-        return view('admin.reports.map', compact('categories', 'cities', 'neighborhoods', 'departments', 'statuses'));
+        return view('admin.reports.map', compact('categories', 'cities', 'neighborhoods', 'departments', 'agents', 'statuses'));
     }
 
     public function show(Report $report): View
@@ -90,8 +93,7 @@ class ReportController extends Controller
             'resolvedBy',
             'initialImages',
             'resolutionImages',
-            'publicComments.user',
-            'internalComments.user',
+            'comments.user',
             'statusHistories.changer',
             'assignments.department',
             'assignments.agent',
@@ -177,16 +179,32 @@ class ReportController extends Controller
         return back()->with('success', 'Signalement résolu avec succès. Le déclarant a été notifié automatiquement.');
     }
 
+    public function photoVisibility(Request $request, Report $report, ReportImage $reportImage): RedirectResponse
+    {
+        abort_unless($reportImage->report_id === $report->id, 404);
+        $request->validate(['is_public' => ['required', 'boolean']]);
+        $isPublic = $request->boolean('is_public');
+        abort_if($isPublic && $report->status === ReportStatus::REJECTED, 403);
+
+        $reportImage->update(['is_public' => $isPublic]);
+        AuditLog::record('report.photo_visibility_changed', $report, [
+            'image_id' => $reportImage->id,
+            'is_public' => $isPublic,
+        ], $request->user());
+
+        return back()->with('success', $isPublic ? 'Photo autorisée sur la fiche publique.' : 'Photo rendue privée.');
+    }
+
     public function storeComment(StoreCommentRequest $request, Report $report): RedirectResponse
     {
-        $isInternal = $request->boolean('is_internal');
+        $isInternal = $request->isInternal();
 
         $this->workflowService->addComment(
             $report,
             $request->user(),
             $request->validated('content'),
             $isInternal,
-            $request->validated('submission_token')
+            isPublic: ! $isInternal,
         );
 
         return back()->with('success', $isInternal ? 'Note interne ajoutée.' : 'Commentaire public ajouté.');

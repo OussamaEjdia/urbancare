@@ -22,9 +22,6 @@
 @if ($report->status === \App\Enums\ReportStatus::RESOLVED)
     <div class="resolution-callout">
         <strong>Problème résolu le {{ $report->resolved_at?->format('d/m/Y à H:i') }} !</strong>
-        @if ($report->resolution_note)
-            <p style="margin:0.4rem 0 0;">{{ $report->resolution_note }}</p>
-        @endif
     </div>
 @endif
 
@@ -93,9 +90,38 @@
             </div>
         </div>
 
-        @include('reports.partials.public-comments', [
-            'commentUrl' => route('citizen.reports.comments.store', $report),
-        ])
+        @include('reports.partials.report-reactions')
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Échanges avec le service municipal ({{ $report->reporterVisibleComments->count() }})</h2>
+            </div>
+            <div class="card-body">
+                @forelse ($report->reporterVisibleComments as $comment)
+                    <div style="border:1px solid var(--uc-border);border-radius:var(--uc-radius-sm);padding:0.85rem 1rem;margin-bottom:0.75rem;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--uc-text-muted);margin-bottom:0.35rem;">
+                            <strong>{{ $comment->user_id === $report->reporter_id ? 'Déclarant' : 'Service municipal' }}</strong>
+                            <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
+                        </div>
+                        <div>{{ $comment->content }}</div>
+                    @if ($comment->is_public && ! $comment->is_internal)
+                        @include('reports.partials.reaction-picker', ['targetType' => 'comment', 'targetId' => $comment->id])
+                    @endif
+                    </div>
+                @empty
+                    <p style="color:var(--uc-text-muted);">Aucun message pour le moment.</p>
+                @endforelse
+
+                <form method="POST" action="{{ route('citizen.reports.comments.store', $report) }}" style="margin-top:1rem;" data-loading-submit>
+                    @csrf
+                    <div class="form-group">
+                        <label class="form-label" for="content">Ajouter une précision ou un commentaire</label>
+                        <textarea id="content" name="content" class="form-control" required placeholder="Votre message sera visible par les services chargés du dossier..."></textarea>
+                        @error('content') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Envoyer le message</button>
+                </form>
+            </div>
+        </div>
     </div>
 
     <div>
@@ -105,15 +131,7 @@
                 <span style="font-size:0.78rem;color:var(--uc-text-muted);">{{ number_format($report->latitude, 5) }}, {{ number_format($report->longitude, 5) }}</span>
             </div>
             <div class="card-body">
-                <div
-                    class="uc-map-box uc-map-box-sm"
-                    data-urbancare-map="single"
-                    data-lat="{{ $report->latitude }}"
-                    data-lng="{{ $report->longitude }}"
-                    data-status-color="{{ $report->status->color() }}"
-                    data-title="#{{ $report->reference }} — {{ $report->title }}"
-                    data-address="{{ $report->address }}"
-                ></div>
+                <x-report-map :report="$report" />
             </div>
         </div>
 
@@ -130,9 +148,6 @@
                                 <x-status-badge :status="$history->to_status" />
                                 <span style="font-size:0.76rem;color:var(--uc-text-subtle);">{{ $history->created_at?->format('d/m/Y H:i') }}</span>
                             </div>
-                            @if ($history->comment)
-                                <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--uc-text-muted);">{{ $history->comment }}</p>
-                            @endif
                         </li>
                     @endforeach
                 </ul>

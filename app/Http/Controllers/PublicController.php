@@ -11,7 +11,6 @@ use App\Models\Report;
 use App\Services\ReportWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class PublicController extends Controller
@@ -27,15 +26,16 @@ class PublicController extends Controller
 
         $recentReports = Report::query()
             ->publicVisible()
-            ->with(['category', 'neighborhood.city', 'initialImages'])
+            ->with(['category', 'neighborhood.city', 'initialImages' => fn ($images) => $images->where('is_public', true)])
             ->latest()
             ->limit(6)
             ->get();
 
         $categories = Category::query()->active()->get();
         $cities = City::query()->active()->orderBy('name')->get();
+        $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
 
-        return view('public.home', compact('stats', 'recentReports', 'categories', 'cities'));
+        return view('public.home', compact('stats', 'recentReports', 'categories', 'cities', 'neighborhoods'));
     }
 
     public function about(): View
@@ -51,9 +51,10 @@ class PublicController extends Controller
         $categories = Category::query()->active()->get();
         $cities = City::query()->active()->orderBy('name')->get();
         $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
-        $statuses = ReportStatus::publicVisible();
+        $statuses = ReportStatus::cases();
+        $canViewOwn = $request->user()?->isDeclarant() ?? false;
 
-        return view('public.map', compact('categories', 'cities', 'neighborhoods', 'statuses'));
+        return view('public.map', compact('categories', 'cities', 'neighborhoods', 'statuses', 'canViewOwn'));
     }
 
     public function reports(Request $request): View
@@ -66,7 +67,7 @@ class PublicController extends Controller
 
         $reports = Report::query()
             ->publicVisible()
-            ->with(['category', 'neighborhood.city', 'initialImages', 'reporter'])
+            ->with(['category', 'neighborhood.city', 'initialImages' => fn ($images) => $images->where('is_public', true)])
             ->filter($filters)
             ->latest()
             ->paginate(9)
@@ -93,17 +94,16 @@ class PublicController extends Controller
 
     public function showReport(Report $report): View
     {
-        Gate::authorize('view', $report);
+        abort_unless($report->isPubliclyVisible(), 403);
 
         $report->load([
             'category',
             'neighborhood.city',
             'department',
-            'initialImages',
-            'resolutionImages',
+            'initialImages' => fn ($images) => $images->where('is_public', true),
+            'resolutionImages' => fn ($images) => $images->where('is_public', true),
             'publicComments.user',
             'statusHistories',
-            'reporter',
         ]);
 
         return view('public.reports.show', compact('report'));
@@ -113,7 +113,7 @@ class PublicController extends Controller
     {
         abort_unless($report->isPubliclyVisible(), 403);
 
-        $workflow->addComment($report, $request->user(), $request->validated('content'), false, $request->validated('submission_token'));
+        $workflow->addComment($report, $request->user(), $request->validated('content'), false, true, $request->validated('submission_token'));
 
         return back()->with('success', 'Votre commentaire a été ajouté.');
     }

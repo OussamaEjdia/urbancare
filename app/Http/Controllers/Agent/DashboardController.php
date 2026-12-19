@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Agent;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Neighborhood;
 use App\Models\SystemSetting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -48,6 +51,11 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        return view('agent.dashboard', compact('agent', 'stats', 'priorityTasks'));
+        $categories = Category::query()->active()->get();
+        $cities = City::query()->active()->orderBy('name')->get();
+        $neighborhoods = Neighborhood::query()->active()->with('city')->orderBy('name')->get();
+        $statuses = ReportStatus::cases();
+
+        return view('agent.dashboard', compact('agent', 'stats', 'priorityTasks', 'categories', 'cities', 'neighborhoods', 'statuses'));
     }
 }

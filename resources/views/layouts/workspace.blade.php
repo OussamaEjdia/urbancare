@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/urbancare.svg') }}">
     <title>@yield('title', 'UrbanCare — Espace de gestion')</title>
     @php
         $roleCss = match (auth()->user()?->role) {
@@ -15,20 +16,20 @@
     @endphp
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @include('components.theme-init')
-    @vite(['resources/css/base.css', $roleCss, 'resources/css/experience.css', 'resources/css/responsive.css', 'resources/js/app.js'])
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <x-theme-bootstrap />
+    @vite(['resources/css/base.css', $roleCss, 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
+    @vite(['resources/css/field-atlas.css'])
 </head>
-<body class="workspace-body workspace-body-{{ auth()->user()->role->value }}">
+<body class="workspace-body workspace-body-{{ auth()->user()->role->value }} {{ auth()->user()->isAdmin() && request()->routeIs('admin.dashboard') ? 'workspace-body-admin-dashboard' : '' }}">
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>
     <div class="sidebar-backdrop" data-sidebar-backdrop></div>
 
     <div class="workspace-shell">
         <aside id="workspace-sidebar" class="workspace-sidebar" data-workspace-sidebar aria-label="Navigation principale">
-            <button type="button" class="btn btn-outline drawer-close" data-sidebar-close aria-label="Fermer le menu">Fermer</button>
-            <a href="{{ route('home') }}" class="sidebar-brand" aria-label="UrbanCare">
-                <span class="sidebar-brand-mark">UC</span>
+            <a href="{{ route('home') }}" class="sidebar-brand">
+                <img class="uc-brand-symbol" src="{{ asset('images/urbancare.svg') }}" alt="" width="40" height="40">
                 <div>
                     <div class="sidebar-brand-name">UrbanCare</div>
                     <div class="sidebar-brand-role">{{ auth()->user()->role->label() }}</div>
@@ -38,13 +39,13 @@
             <nav class="sidebar-nav">
                 @if (auth()->user()->isAdmin())
                     <div class="sidebar-section-label">Pilotage & Statistiques</div>
-                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                         <span class="sidebar-link-content"><x-icon name="dashboard" />Tableau de bord</span>
                     </a>
-                    <a href="{{ route('admin.reports.map') }}" class="sidebar-link {{ request()->routeIs('admin.reports.map') ? 'is-active' : '' }}">
+                    <a href="{{ route('admin.reports.map') }}" class="sidebar-link {{ request()->routeIs('admin.reports.map') ? 'is-active' : '' }}" @if (request()->routeIs('admin.reports.map')) aria-current="page" @endif>
                         <span class="sidebar-link-content"><x-icon name="map" />Carte du Maroc</span>
                     </a>
-                    <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.*') && !request()->routeIs('admin.reports.map') ? 'is-active' : '' }}">
+                    <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.index', 'admin.reports.show', 'admin.reports.update', 'admin.reports.assign', 'admin.reports.validate', 'admin.reports.reject') ? 'is-active' : '' }}" @if (request()->routeIs('admin.reports.index', 'admin.reports.show', 'admin.reports.update', 'admin.reports.assign', 'admin.reports.validate', 'admin.reports.reject')) aria-current="page" @endif>
                         <span class="sidebar-link-content"><x-icon name="reports" />Tous les signalements</span>
                     </a>
                     <a href="{{ route('admin.exports.index') }}" class="sidebar-link {{ request()->routeIs('admin.exports.*') ? 'is-active' : '' }}">
@@ -101,7 +102,7 @@
                 <a href="{{ route('profile.edit') }}" class="sidebar-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
                     <span class="sidebar-link-content"><x-icon name="profile" />Mon profil</span>
                 </a>
-                <a href="{{ route('public.map') }}" class="sidebar-link">
+                <a href="{{ route('public.map') }}" class="sidebar-link {{ request()->routeIs('public.map') ? 'is-active' : '' }}" @if (request()->routeIs('public.map')) aria-current="page" @endif>
                     <span class="sidebar-link-content"><x-icon name="globe" />Carte publique</span>
                 </a>
             </nav>
@@ -114,36 +115,77 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}" class="sidebar-logout-form">
                     @csrf
-                    <button type="submit" class="btn sidebar-logout-button" aria-label="Se déconnecter">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4H5v16h5M9 12h12m-5-5 5 5-5 5"/></svg>
-                        <span class="sidebar-logout-label">Se déconnecter</span>
+                    <button type="submit" class="btn sidebar-logout-button">
+                        Se déconnecter
                     </button>
                 </form>
             </div>
         </aside>
 
         <div class="workspace-main">
-            <header class="workspace-topbar">
-                <div class="workspace-topbar-heading">
-                    <button type="button" class="btn btn-outline btn-sm workspace-menu-toggle" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                        <span class="workspace-menu-label">Menu</span>
-                    </button>
-                    <div>
-                        <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
-                        @hasSection('page_subtitle')
-                            <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
+            @if (auth()->user()->isAdmin())
+                <header class="workspace-topbar admin-workspace-topbar">
+                    <div class="admin-topbar-leading">
+                        <button type="button" class="btn btn-outline btn-sm mobile-menu-btn admin-menu-toggle" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
+                            <x-icon name="dashboard" size="18" />
+                            <span class="sr-only">Menu</span>
+                        </button>
+                        <div class="workspace-topbar-heading admin-page-heading sr-only">
+                            <div>
+                                <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
+                                @hasSection('page_subtitle')
+                                    <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
+                                @endif
+                            </div>
+                        </div>
+                        <form method="GET" action="{{ route('admin.reports.index') }}" class="admin-global-search" role="search">
+                            <label class="sr-only" for="admin-report-search">Rechercher un signalement</label>
+                            <x-icon name="search" size="19" />
+                            <input id="admin-report-search" type="search" name="search" value="{{ request('search') }}" placeholder="Rechercher un signalement…" autocomplete="off">
+                            <button type="submit" aria-label="Lancer la recherche"><x-icon name="arrow" size="17" /></button>
+                        </form>
+                    </div>
+
+                    <div class="admin-workspace-topbar-actions">
+                        @yield('topbar_actions')
+                        <a href="{{ route('notifications.index') }}" class="admin-icon-action" aria-label="Notifications{{ $unreadNotifications > 0 ? ', ' . $unreadNotifications . ' non lues' : '' }}" title="Notifications">
+                            <x-icon name="notifications" size="19" />
+                            @if ($unreadNotifications > 0)
+                                <span class="admin-notification-count">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="admin-language-switch" aria-label="Changer de langue">
+                            {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
+                        </a>
+                        <x-theme-switcher />
+                    </div>
+                </header>
+            @else
+                <header class="workspace-topbar {{ request()->routeIs('citizen.dashboard') ? 'citizen-dashboard-topbar' : '' }}">
+                    <div class="workspace-topbar-heading">
+                        <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="false" aria-label="Ouvrir le menu de l’espace">
+                            Menu
+                        </button>
+                        @if (request()->routeIs('citizen.dashboard'))
+                            <a href="{{ route('home') }}" class="workspace-mobile-brand" aria-label="UrbanCare, accueil">
+                                <img src="{{ asset('images/urbancare.svg') }}" alt="" width="36" height="36">
+                                <span>UrbanCare</span>
+                            </a>
+                        @else
+                            <div>
+                                <h1 class="workspace-page-title">@yield('page_title', 'Tableau de bord')</h1>
+                                @hasSection('page_subtitle')
+                                    <div class="workspace-page-subtitle">@yield('page_subtitle')</div>
+                                @endif
+                            </div>
                         @endif
                     </div>
-                </div>
 
-                <details class="workspace-actions-panel" data-workspace-actions open>
-                    <summary>Actions</summary>
                     <div class="workspace-topbar-actions">
-                        @include('components.theme-select')
                         <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'fr' : 'ar') }}" class="btn btn-outline btn-sm">
                             {{ app()->getLocale() === 'ar' ? 'FR' : 'AR' }}
                         </a>
+                        <x-theme-switcher />
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline btn-sm">
                             Notifications
                             @if ($unreadNotifications > 0)
@@ -152,8 +194,8 @@
                         </a>
                         @yield('topbar_actions')
                     </div>
-                </details>
-            </header>
+                </header>
+            @endif
 
             <main id="main-content" class="workspace-content" tabindex="-1">
                 <x-alert-flash />

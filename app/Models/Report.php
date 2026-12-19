@@ -113,18 +113,21 @@ class Report extends Model
 
     public function publicComments(): HasMany
     {
+        return $this->comments()->publicOnly()->reorder()->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    public function reporterVisibleComments(): HasMany
+    {
         return $this->hasMany(Comment::class)
             ->where('is_internal', false)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+            ->orderBy('created_at');
     }
 
     public function internalComments(): HasMany
     {
         return $this->hasMany(Comment::class)
             ->where('is_internal', true)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+            ->orderBy('created_at');
     }
 
     public function statusHistories(): HasMany
@@ -181,17 +184,4 @@ class Report extends Model
         return in_array($this->status, ReportStatus::publicVisible(), true);
     }
 
-    public function publicReporterAlias(): string
-    {
-        $name = trim((string) ($this->reporter?->name ?? ''));
-        if ($name === '') {
-            return 'Citoyen UrbanCare';
-        }
-
-        $parts = preg_split('/\s+/', $name) ?: [];
-        $first = $parts[0] ?? 'Citoyen';
-        $lastInitial = isset($parts[1]) ? mb_strtoupper(mb_substr($parts[1], 0, 1)).'.' : '';
-
-        return trim($first.' '.$lastInitial);
-    }
 }

@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -19,7 +20,9 @@ class LoginController extends Controller
 
     public function login(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->only('email', 'password');
+        $identifier = Str::lower($request->string('email')->toString());
+        $field = str_contains($identifier, '@') ? 'email' : 'username';
+        $credentials = [$field => $identifier, 'password' => $request->input('password')];
         $remember = $request->boolean('remember');
 
         if (! Auth::attempt($credentials, $remember)) {
@@ -43,6 +46,10 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         AuditLog::record('auth.login', $user, ['role' => $user->role?->value], $user, $request);
+
+        if ($user->password_change_required) {
+            return redirect()->route('profile.edit');
+        }
 
         return redirect()->intended(route($user->role->dashboardRoute()));
     }

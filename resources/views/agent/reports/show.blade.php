@@ -67,11 +67,45 @@
             </div>
         </div>
 
-        @include('reports.partials.public-comments', [
-            'commentUrl' => route('agent.reports.comments.store', $report),
-            'allowInternal' => true,
-        ])
-        @include('reports.partials.internal-notes')
+        @include('reports.partials.report-reactions')
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Commentaires & Notes internes</h2>
+            </div>
+            <div class="card-body">
+                @forelse ($report->comments as $comment)
+                    <div class="comment-bubble {{ $comment->is_internal ? 'is-internal' : '' }}">
+                        <div class="comment-header">
+                            <div>
+                                <strong>{{ $comment->user?->name }}</strong>
+                                <span style="margin-inline-start:0.35rem;" class="badge {{ $comment->is_internal ? 'badge-in-progress' : 'badge-neutral' }}">
+                                    {{ $comment->is_internal ? 'Note interne' : ($comment->is_public ? 'Commentaire public' : 'Échange avec le déclarant') }}
+                                </span>
+                            </div>
+                            <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
+                        </div>
+                        <div style="font-size:0.9rem;">{{ $comment->content }}</div>
+                    @if ($comment->is_public && ! $comment->is_internal)
+                        @include('reports.partials.reaction-picker', ['targetType' => 'comment', 'targetId' => $comment->id])
+                    @endif
+                    </div>
+                @empty
+                    <p style="color:var(--uc-text-muted);">Aucun commentaire ou note pour ce dossier.</p>
+                @endforelse
+
+                @can('postInternalNote', $report)
+                <form method="POST" action="{{ route('agent.reports.comments.store', $report) }}" style="margin-top:1rem;" data-loading-submit>
+                    @csrf
+                    <div class="form-group">
+                        <label class="form-label" for="content">Ajouter une communication</label>
+                        <textarea id="content" name="content" class="form-control" required placeholder="Précision pour le déclarant ou note technique interne..."></textarea>
+                    </div>
+                    <x-report-comment-visibility />
+                    <button type="submit" class="btn btn-navy btn-sm">Enregistrer le message</button>
+                </form>
+                @endcan
+            </div>
+        </div>
     </div>
 
     <div>
@@ -84,7 +118,7 @@
                 <form method="POST" action="{{ route('agent.reports.start', $report) }}" data-loading-submit>
                     @csrf
                     <div class="form-group">
-                        <label class="form-label" for="start_comment">Note de prise en charge</label>
+                        <label class="form-label" for="start_comment">Note interne de prise en charge</label>
                         <input type="text" id="start_comment" name="comment" class="form-control" placeholder="Équipe dépêchée sur place...">
                     </div>
                     <button type="submit" class="btn btn-warning" style="width:100%;">Démarrer le traitement</button>
@@ -119,7 +153,7 @@
                         <input type="file" id="resolution_images" name="resolution_images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control" @if ($report->resolutionImages->isEmpty()) required @endif>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="resolution_note">Compte rendu de réparation</label>
+                        <label class="form-label" for="resolution_note">Compte rendu interne de réparation</label>
                         <textarea id="resolution_note" name="resolution_note" class="form-control" placeholder="Travaux effectués et vérification de conformité..."></textarea>
                     </div>
                     <div class="form-group">
@@ -138,15 +172,7 @@
                 <h3 class="card-title">Localisation exacte</h3>
             </div>
             <div class="card-body">
-                <div
-                    class="uc-map-box uc-map-box-sm"
-                    data-urbancare-map="single"
-                    data-lat="{{ $report->latitude }}"
-                    data-lng="{{ $report->longitude }}"
-                    data-status-color="{{ $report->status->color() }}"
-                    data-title="#{{ $report->reference }}"
-                    data-address="{{ $report->address }}"
-                ></div>
+                <x-report-map :report="$report" />
             </div>
         </div>
 

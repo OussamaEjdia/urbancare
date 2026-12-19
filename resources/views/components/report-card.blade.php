@@ -77,12 +77,6 @@
 
         <div class="report-card-footer">
             <div class="report-card-details">
-                @if (method_exists($report, 'publicReporterAlias'))
-                    <span class="report-card-author" title="Signalé par {{ $report->publicReporterAlias() }}">
-                        <x-icon name="users" size="17" />
-                        <bdi>{{ $report->publicReporterAlias() }}</bdi>
-                    </span>
-                @endif
                 @if ($updated)
                     <time class="report-card-updated" datetime="{{ $updated->toIso8601String() }}" title="Dernière mise à jour : {{ $updated->format('d/m/Y H:i') }}" aria-label="Dernière mise à jour : {{ $updated->format('d/m/Y H:i') }}">
                         <x-icon name="history" size="17" />

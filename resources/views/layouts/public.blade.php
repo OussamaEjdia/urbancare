@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @include('components.theme-init')
+    <x-theme-bootstrap />
     <title>@yield('title', 'UrbanCare — Plateforme Smart City du Maroc')</title>
-    @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/css/responsive.css', 'resources/js/app.js'])
+    @vite(['resources/css/base.css', 'resources/css/public.css', 'resources/css/experience.css', 'resources/js/app.js'])
     @stack('styles')
     @vite(['resources/css/field-atlas.css'])
 </head>
@@ -32,7 +32,7 @@
                 Menu
             </button>
 
-            <div id="public-navigation" class="public-nav-panel" data-public-nav-links data-public-nav-panel>
+            <div id="public-navigation" class="public-nav-panel" data-public-nav-links>
                 <nav class="public-nav-links" aria-label="Navigation principale">
                     <a href="{{ route('home') }}" class="public-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
                         {{ __('urbancare.nav.home') }}

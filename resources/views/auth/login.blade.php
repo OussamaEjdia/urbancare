@@ -14,11 +14,13 @@
             @csrf
 
             <div class="form-group">
-                <label class="form-label" for="email">Adresse e-mail <span class="required-mark">*</span></label>
+                <label class="form-label" for="email">Adresse e-mail ou nom d’utilisateur <span class="required-mark">*</span></label>
                 <input
-                    type="email"
+                    type="text"
                     id="email"
                     name="email"
+                    autocomplete="username"
+                    autocapitalize="none"
                     value="{{ old('email') }}"
                     class="form-control @error('email') is-invalid @enderror"
                     required
@@ -38,6 +40,7 @@
                     type="password"
                     id="password"
                     name="password"
+                    autocomplete="current-password"
                     class="form-control @error('password') is-invalid @enderror"
                     required
                 >

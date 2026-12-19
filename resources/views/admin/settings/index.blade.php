@@ -9,13 +9,13 @@
     $mapSettings = $settings->pluck('value', 'key');
 @endphp
 
-<div class="admin-split-2">
-    <div class="card">
+<div class="admin-split-2 admin-settings-layout">
+    <div class="card admin-settings-card">
         <div class="card-header">
             <h2 class="card-title">Paramètres de la plateforme</h2>
         </div>
         <div class="card-body">
-            <form method="POST" action="{{ route('admin.settings.update') }}" data-loading-submit>
+            <form method="POST" action="{{ route('admin.settings.update') }}" data-loading-submit class="admin-settings-form">
                 @csrf
                 @method('PUT')
 
@@ -77,7 +77,7 @@
     </div>
 
     <div>
-        <div class="card" style="margin-bottom:1.25rem;">
+        <div class="card admin-settings-status-card">
             <div class="card-header">
                 <h2 class="card-title">État des notifications e-mail & files d’attente</h2>
             </div>
@@ -93,13 +93,13 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card admin-audit-card">
             <div class="card-header">
                 <h2 class="card-title">Journal d’audit administratif (25 derniers événements)</h2>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="uc-table">
+                    <table class="uc-table admin-audit-table">
                         <thead>
                             <tr>
                                 <th>Date</th>

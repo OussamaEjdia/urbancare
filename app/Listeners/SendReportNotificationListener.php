@@ -25,17 +25,13 @@ class SendReportNotificationListener
         $this->notificationService->notifyStatusTransition(
             $event->report,
             $event->fromStatus,
-            $event->toStatus,
-            $event->note
+            $event->toStatus
         );
     }
 
     public function onReportAssigned(ReportAssigned $event): void
     {
-        $this->notificationService->notifyAssigned(
-            $event->report,
-            $event->assignment->note
-        );
+        $this->notificationService->notifyAssigned($event->report);
     }
 
     public function subscribe(Dispatcher $events): array

@@ -163,8 +163,12 @@
                 scope="public"
                 :categories="$categories"
                 :cities="$cities"
+                :neighborhoods="$neighborhoods"
                 :statuses="\App\Enums\ReportStatus::publicVisible()"
                 heightClass="uc-map-box-home-discovery"
+                    compact
+                    title="Le territoire vivant"
+                    subtitle="Repères publics et tendances à l’échelle du Maroc."
             />
         </div>
     </div>

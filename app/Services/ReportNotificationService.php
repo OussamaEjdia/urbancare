@@ -24,7 +24,7 @@ class ReportNotificationService
         $this->dispatchEmail($report, ReportStatus::RECEIVED);
     }
 
-    public function notifyAssigned(Report $report, ?string $note = null): void
+    public function notifyAssigned(Report $report): void
     {
         $reporter = $report->reporter;
         if (! $reporter) {
@@ -34,18 +34,16 @@ class ReportNotificationService
         $reporter->notify(new ReportStatusNotification(
             $report,
             $report->status,
-            $note,
-            'ASSIGNED'
+            eventKind: 'ASSIGNED'
         ));
 
-        $this->dispatchEmail($report, $report->status, $note, 'ASSIGNED');
+        $this->dispatchEmail($report, $report->status, eventKind: 'ASSIGNED');
     }
 
     public function notifyStatusTransition(
         Report $report,
         ?ReportStatus $fromStatus,
-        ReportStatus $toStatus,
-        ?string $note = null
+        ReportStatus $toStatus
     ): void {
         $reporter = $report->reporter;
         if (! $reporter) {
@@ -68,13 +66,13 @@ class ReportNotificationService
             }
 
             $reporter->notify(new ReportResolvedNotification($report));
-            $this->dispatchEmail($report, ReportStatus::RESOLVED, $note);
+            $this->dispatchEmail($report, ReportStatus::RESOLVED);
 
             return;
         }
 
-        $reporter->notify(new ReportStatusNotification($report, $toStatus, $note));
-        $this->dispatchEmail($report, $toStatus, $note);
+        $reporter->notify(new ReportStatusNotification($report, $toStatus));
+        $this->dispatchEmail($report, $toStatus);
     }
 
     /**

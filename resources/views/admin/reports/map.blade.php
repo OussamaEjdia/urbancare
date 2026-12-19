@@ -12,8 +12,11 @@
             :categories="$categories"
             :cities="$cities"
             :neighborhoods="$neighborhoods"
+            :agents="$agents"
             :statuses="$statuses"
             heightClass="uc-map-box-lg"
+            title="Le territoire, en données"
+            subtitle="Signalez les concentrations, les priorités et le rythme de résolution à l’échelle nationale."
         />
     </div>
 </div>

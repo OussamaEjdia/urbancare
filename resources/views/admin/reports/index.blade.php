@@ -81,7 +81,7 @@
             <x-empty-state title="Aucun signalement trouvé" message="Aucun signalement ne correspond aux filtres appliqués." />
         @else
             <div class="table-responsive">
-                <table class="uc-table">
+                <table class="uc-table report-table">
                     <thead>
                         <tr>
                             <th>Réf.</th>
@@ -97,25 +97,25 @@
                     <tbody>
                         @foreach ($reports as $report)
                             <tr>
-                                <td>
+                                <td data-label="Référence">
                                     <strong>#{{ $report->reference }}</strong>
                                     @if ($report->is_demo)
                                         <div><span class="badge badge-demo">Démo</span></div>
                                     @endif
                                 </td>
-                                <td>
+                                <td data-label="Signalement">
                                     <div style="font-weight:600;">{{ $report->title }}</div>
                                     <div style="font-size:0.78rem;color:var(--uc-text-subtle);">{{ $report->category?->name }}</div>
                                 </td>
-                                <td>{{ $report->reporter?->name }}</td>
-                                <td>{{ $report->neighborhood?->full_label }}</td>
-                                <td>
+                                <td data-label="Déclarant">{{ $report->reporter?->name }}</td>
+                                <td data-label="Lieu">{{ $report->neighborhood?->full_label }}</td>
+                                <td data-label="Service et agent">
                                     <div>{{ $report->department?->name ?? 'Non affecté' }}</div>
                                     <div style="font-size:0.78rem;color:var(--uc-text-subtle);">{{ $report->assignedAgent?->name ?? 'Aucun agent' }}</div>
                                 </td>
-                                <td><x-status-badge :status="$report->status" /></td>
-                                <td>{{ $report->created_at?->format('d/m/Y') }}</td>
-                                <td>
+                                <td data-label="Statut"><x-status-badge :status="$report->status" /></td>
+                                <td data-label="Date">{{ $report->created_at?->format('d/m/Y') }}</td>
+                                <td class="report-table-actions">
                                     <a href="{{ route('admin.reports.show', $report) }}" class="btn btn-primary btn-sm">Administrer</a>
                                 </td>
                             </tr>
