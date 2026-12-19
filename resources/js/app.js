@@ -1,4 +1,5 @@
 import './citizen-report-form';
+import { tr } from './i18n';
 import './bootstrap';
 import './reactions';
 
@@ -65,15 +66,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'password-visibility-toggle';
-        toggle.textContent = 'Afficher';
-        toggle.setAttribute('aria-label', 'Afficher le mot de passe');
+        toggle.textContent = tr("Afficher");
+        toggle.setAttribute('aria-label', tr("Afficher le mot de passe"));
         toggle.setAttribute('aria-controls', input.id);
         toggle.setAttribute('aria-pressed', 'false');
         toggle.addEventListener('click', () => {
             const isVisible = input.type === 'text';
             input.type = isVisible ? 'password' : 'text';
-            toggle.textContent = isVisible ? 'Afficher' : 'Masquer';
-            toggle.setAttribute('aria-label', `${isVisible ? 'Afficher' : 'Masquer'} le mot de passe`);
+            toggle.textContent = isVisible ? tr("Afficher") : tr("Masquer");
+            toggle.setAttribute('aria-label', `${isVisible ? tr("Afficher") : tr("Masquer")} le mot de passe`);
             toggle.setAttribute('aria-pressed', String(!isVisible));
             input.focus();
         });
@@ -89,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebar?.classList.toggle('is-open', isOpen);
         backdrop?.classList.toggle('is-open', isOpen);
         sidebarToggle?.setAttribute('aria-expanded', String(isOpen));
-        sidebarToggle?.setAttribute('aria-label', isOpen ? 'Fermer le menu de l’espace' : 'Ouvrir le menu de l’espace');
+        sidebarToggle?.setAttribute('aria-label', isOpen ? tr('Fermer le menu de l’espace') : tr('Ouvrir le menu de l’espace'));
         document.body.classList.toggle('workspace-menu-open', isOpen);
     };
 
@@ -111,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const setPublicNavOpen = (isOpen) => {
         navLinks?.classList.toggle('is-open', isOpen);
         navToggle?.setAttribute('aria-expanded', String(isOpen));
-        navToggle?.setAttribute('aria-label', isOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+        navToggle?.setAttribute('aria-label', isOpen ? tr('Fermer le menu de navigation') : tr('Ouvrir le menu de navigation'));
     };
 
     navToggle?.addEventListener('click', () => {
@@ -155,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn && !submitBtn.disabled) {
                 submitBtn.dataset.originalText = submitBtn.innerHTML;
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'Traitement en cours...';
+                submitBtn.textContent = tr('Traitement en cours...');
             }
         });
     });
@@ -168,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const neighborhoodSelect = document.querySelector(targetSelector);
         if (!neighborhoodSelect) return;
 
-        const emptyLabel = neighborhoodSelect.getAttribute('data-empty-label') || 'Tous les quartiers';
+        const emptyLabel = neighborhoodSelect.getAttribute('data-empty-label') || tr('Tous les quartiers');
 
         citySelect.addEventListener('change', async () => {
             const cityId = citySelect.value;
@@ -230,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const previewUrl = URL.createObjectURL(file);
                 container.__previewUrls.push(previewUrl);
                 img.src = previewUrl;
-                img.alt = `Aperçu : ${file.name}`;
+                img.alt = tr("Aperçu : :v0", {v0: (file.name)});
                 const caption = document.createElement('figcaption');
                 caption.className = 'upload-preview-caption';
                 caption.textContent = file.name;
@@ -238,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.appendChild(box);
             });
             const count = files.filter((file) => file.type.startsWith('image/')).length;
-            container.setAttribute('aria-label', count === 1 ? '1 image sélectionnée' : `${count} images sélectionnées`);
+            container.setAttribute('aria-label', count === 1 ? tr("1 image sélectionnée") : tr(":v0 images sélectionnées", {v0: (count)}));
         });
     });
 });

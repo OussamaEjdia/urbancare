@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'labels' => [
+        'Voirie et nids-de-poule' => 'Roads and potholes',
+        'Éclairage public défectueux' => 'Faulty street lighting',
+        'Propreté et déchets urbains' => 'Cleanliness and urban waste',
+        'Assainissement et fuites d’eau' => 'Sanitation and water leaks',
+        'Espaces verts et arbres' => 'Green spaces and trees',
+        'Trottoirs et mobilier urbain' => 'Sidewalks and street furniture',
+        'Signalisation routière' => 'Road signage',
+        'Service de la voirie' => 'Roads department',
+        'Service de l\'éclairage public' => 'Street lighting department',
+        'Service de propreté' => 'Cleaning department',
+        'Service des espaces verts' => 'Green spaces department',
+        'Service d\'assainissement' => 'Sanitation department',
+        'Service des travaux publics' => 'Public works department',
+        'Dégradations de la chaussée, affaissements, nids-de-poule et fissures dangereuses.' => 'Road damage, subsidence, potholes and dangerous cracks.',
+        'Lampadaires éteints, câbles apparents, pannes de secteur dans les rues et places publiques.' => 'Unlit streetlights, exposed cables and power failures in streets and public squares.',
+        'Dépôts sauvages, bacs débordants, accumulation de gravats ou encombrants.' => 'Illegal dumping, overflowing bins and accumulated rubble or bulky waste.',
+        'Regards obstrués, eaux stagnantes, tampons manquants ou fuites sur la voie publique.' => 'Blocked drains, standing water, missing manhole covers or leaks in public areas.',
+        'Branches menaçantes, dégradation de jardins publics, bancs ou systèmes d’arrosage.' => 'Hazardous branches and damage to public gardens, benches or irrigation systems.',
+        'Trottoirs endommagés, potelets arrachés, barrières ou abribus détériorés.' => 'Damaged sidewalks, uprooted bollards and damaged barriers or bus shelters.',
+        'Panneaux manquants ou illisibles, feux tricolores en panne, passages piétons effacés.' => 'Missing or illegible signs, broken traffic lights and faded pedestrian crossings.',
+        'Entretien des chaussées, réparation des nids-de-poule, pavage et signalisation horizontale et verticale.' => 'Road maintenance, pothole repairs, paving and road markings and signs.',
+        'Maintenance des candélabres, armoires électriques, remplacement des lampes LED et sécurisation nocturne.' => 'Maintenance of lighting columns and electrical cabinets, LED replacement and nighttime safety.',
+        'Collecte des déchets ménagers, élimination des dépôts sauvages, balayage et nettoiement urbain.' => 'Household waste collection, removal of illegal dumps, sweeping and street cleaning.',
+        'Entretien des parcs, jardins publics, élagage des arbres, arrosage et préservation du patrimoine végétal.' => 'Maintenance of parks and public gardens, tree pruning, irrigation and preservation of vegetation.',
+        'Curage des regards, évacuation des eaux pluviales, réparation des fuites et réseaux d’assainissement.' => 'Drain cleaning, stormwater removal, leak repairs and sanitation networks.',
+        'Réfection des trottoirs, mobilier urbain, barrières de sécurité et ouvrages d’art municipaux.' => 'Repair of sidewalks, street furniture, safety barriers and municipal structures.',
+    ],
+];

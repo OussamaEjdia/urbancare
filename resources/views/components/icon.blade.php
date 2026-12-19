@@ -11,9 +11,12 @@
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
-    {{ $attributes->class(['uc-icon']) }}
+    {{ $attributes->class(['uc-icon', 'is-directional' => $name === 'arrow']) }}
 >
     @switch($name)
+        @case('star')
+            <path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.6-4.4 6.3-.9z" />
+            @break
         @case('dashboard')
             <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
             <rect x="13.5" y="3.5" width="7" height="5" rx="1.5" />
