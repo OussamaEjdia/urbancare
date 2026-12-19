@@ -1,0 +1,680 @@
+.atlas-auth {
+    --auth-ink: #153b32;
+    --auth-muted: #456155;
+    --auth-accent: #a64930;
+    --auth-paper: #eae2d0;
+    --auth-glass: rgb(250 244 226 / 79%);
+    --auth-input: rgb(255 250 235 / 46%);
+    --auth-border: rgb(106 119 94 / 34%);
+    --auth-edge: rgb(255 250 231 / 90%);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 7rem);
+    min-height: 740px;
+    padding: clamp(2rem, 5vw, 5rem) max(5vw, calc((100vw - 1320px) / 2));
+    overflow: hidden;
+    color: var(--auth-ink);
+    background:
+        repeating-linear-gradient(135deg, transparent 0 43px, rgb(157 136 93 / 9%) 44px, transparent 45px),
+        radial-gradient(ellipse at 5% 0%, #e4d3b3, var(--auth-paper) 55%, #d9ddc7);
+}
+.atlas-auth-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.atlas-auth-orbit {
+    position: absolute;
+    width: min(63vw, 860px);
+    aspect-ratio: 1;
+    left: 22%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background:
+        linear-gradient(90deg, var(--auth-paper), rgb(234 226 208 / 20%) 36%, transparent 75%),
+        url('/images/marrakech-dashboard-panorama.jpg') 70% center / cover;
+    opacity: .77;
+    box-shadow: 0 0 0 12px rgb(248 234 205 / 42%), 0 0 0 13px rgb(155 132 88 / 34%),
+        0 0 0 23px rgb(225 211 182 / 35%), 0 0 0 24px rgb(155 132 88 / 23%);
+}
+.atlas-auth-rosette { position: absolute; width: 350px; left: -65px; bottom: -130px; color: #a8824b; opacity: .23; transform: rotate(15deg); }
+.atlas-auth-rosette svg { display: block; width: 100%; }
+.atlas-auth-intro { position: relative; max-width: 600px; padding-block: 2rem; }
+.atlas-auth-eyebrow, .atlas-auth-step {
+    color: var(--auth-accent);
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.atlas-auth-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.atlas-auth-eyebrow span { width: 10px; height: 10px; border-radius: 50%; background: var(--auth-accent); box-shadow: 0 0 0 5px rgb(189 93 61 / 17%); }
+.atlas-auth-eyebrow i { font-style: normal; opacity: .5; }
+.atlas-auth-title {
+    font: 400 clamp(4rem, 7vw, 7.2rem)/.98 var(--uc-display-font, Georgia, serif);
+    letter-spacing: -.045em;
+    margin: 1.8rem 0 1.5rem;
+    color: var(--auth-ink);
+}
+.atlas-auth-title em { color: var(--auth-accent); font-weight: 400; }
+.atlas-auth-lead { font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1.55; font-weight: 600; color: var(--auth-muted); max-width: 440px; }
+.atlas-auth-line { display: block; width: 68px; height: 3px; margin-top: 1.8rem; background: var(--auth-accent); border-radius: 4px; }
+.atlas-auth-panel {
+    position: relative;
+    padding: clamp(1.5rem, 2.5vw, 2.3rem);
+    border: 1px solid var(--auth-edge);
+    border-radius: 28px;
+    background: linear-gradient(135deg, var(--auth-glass), var(--auth-input));
+    backdrop-filter: blur(24px) saturate(125%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    box-shadow: 0 24px 65px rgb(31 54 39 / 22%), 0 0 0 5px rgb(255 246 220 / 16%), inset 0 1px 2px var(--auth-edge);
+}
+.atlas-auth-seal { position: absolute; inset-block-start: 12px; inset-inline-end: 22px; color: var(--auth-accent); font: 42px/1 Georgia, serif; opacity: .65; }
+.atlas-auth-panel .auth-card {
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    width: 100%;
+    max-width: none;
+    color: var(--auth-ink);
+}
+.atlas-auth-panel .auth-card h1 {
+    font: 400 clamp(2.2rem, 3.2vw, 3rem)/1.08 var(--uc-display-font, Georgia, serif);
+    letter-spacing: -.035em;
+    margin: .45rem 0 .55rem;
+    color: var(--auth-ink);
+}
+.atlas-auth-panel .auth-card > p { color: var(--auth-muted); }
+.atlas-auth-panel .auth-card > p:first-of-type { font-size: .95rem; margin: 0 0 1.4rem; }
+.atlas-auth-panel .form-label, .atlas-auth-panel .checkbox-row { color: var(--auth-ink); }
+.atlas-auth-panel .form-control, .atlas-auth-panel .form-select {
+    background: var(--auth-input);
+    border: 1px solid var(--auth-border);
+    color: var(--auth-ink);
+    border-radius: 10px;
+    min-height: 44px;
+}
+.atlas-auth-panel .form-control:focus, .atlas-auth-panel .form-select:focus { border-color: var(--uc-teal); }
+.atlas-auth-panel .btn-primary {
+    background: linear-gradient(115deg, #153f35, #34785f);
+    border: 1px solid #65927a;
+    color: #fff9eb;
+    box-shadow: 0 7px 18px rgb(23 71 52 / 25%);
+    min-height: 46px;
+}
+.atlas-auth-panel .btn-primary:hover { background: #245e4b; }
+.atlas-auth-panel a { color: var(--uc-teal-dark); }
+html[data-theme="dark"] .atlas-auth {
+    --auth-ink: #e3efe5;
+    --auth-muted: #b8cabe;
+    --auth-accent: #f0a17e;
+    --auth-paper: #142820;
+    --auth-glass: rgb(29 51 41 / 88%);
+    --auth-input: rgb(25 46 37 / 62%);
+    --auth-border: rgb(167 200 174 / 30%);
+    --auth-edge: rgb(183 211 182 / 33%);
+    background:
+        repeating-linear-gradient(135deg, transparent 0 43px, rgb(177 209 181 / 5%) 44px, transparent 45px),
+        radial-gradient(ellipse at 5% 0%, #294337, #142820 58%, #102019);
+}
+html[data-theme="dark"] .atlas-auth-orbit { opacity: .48; box-shadow: 0 0 0 12px #39524155, 0 0 0 13px #91aa8055, 0 0 0 24px #91aa8033; }
+html[data-theme="dark"] .atlas-auth-rosette { color: #c9a96c; }
+html[data-theme="dark"] .atlas-auth-panel { box-shadow: 0 24px 65px #06130c80, 0 0 0 5px #96ba9220, inset 0 1px 2px #e1efcf38; }
+.atlas-auth-panel .form-grid { gap: .75rem; }
+.atlas-auth-panel .form-grid .form-group { margin-bottom: .1rem; min-width: 0; }
+.atlas-auth-panel .form-grid + .btn { margin-top: 1rem; }
+@media (max-width: 900px) {
+    .atlas-auth { grid-template-columns: minmax(0, 1fr) minmax(310px, 390px); gap: 1.5rem; padding: 2rem; min-height: 650px; }
+    .atlas-auth-title { font-size: clamp(3rem, 6.5vw, 5rem); }
+    .atlas-auth-orbit { width: 75vw; left: 10%; }
+}
+@media (max-width: 680px) {
+    .atlas-auth { display: flex; flex-direction: column; align-items: stretch; padding: 1.25rem; gap: 1.25rem; min-height: 0; }
+    .atlas-auth-intro { padding: .75rem 0 0; }
+    .atlas-auth-title { margin: .8rem 0; font-size: 3.3rem; }
+    .atlas-auth-lead { font-size: .95rem; margin-bottom: .5rem; }
+    .atlas-auth-line { margin-top: .8rem; }
+    .atlas-auth-orbit { width: 100vw; left: 35%; top: 12rem; }
+    .atlas-auth-panel { border-radius: 22px; padding: 1.4rem; }
+    .atlas-auth-panel .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .atlas-auth-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--uc-surface); }
+}
+
+/* Page entrances and shared transitions */
+.atlas-auth-orbit { view-transition-name: auth-landscape; }
+.atlas-auth-intro { view-transition-name: auth-intro; }
+.atlas-auth-panel { view-transition-name: auth-panel; }
+
+.atlas-auth-intro .atlas-auth-eyebrow {
+    animation: auth-rise 520ms cubic-bezier(.2,.75,.2,1) both;
+}
+.atlas-auth-title {
+    animation: auth-title-reveal 720ms cubic-bezier(.16,1,.3,1) 65ms both;
+}
+.atlas-auth-lead {
+    animation: auth-rise 600ms cubic-bezier(.2,.75,.2,1) 140ms both;
+}
+.atlas-auth-line {
+    transform-origin: left center;
+    animation: auth-line-reveal 680ms cubic-bezier(.16,1,.3,1) 220ms both;
+}
+[dir="rtl"] .atlas-auth-line { transform-origin: right center; }
+
+.atlas-auth-panel {
+    animation: auth-panel-enter 680ms cubic-bezier(.16,1,.3,1) both;
+}
+.atlas-auth-panel .atlas-auth-step,
+.atlas-auth-panel .auth-card > h1,
+.atlas-auth-panel .auth-card > p:first-of-type {
+    animation: auth-rise 520ms cubic-bezier(.2,.75,.2,1) 90ms both;
+}
+.atlas-auth-panel .form-group {
+    animation: auth-rise 480ms cubic-bezier(.2,.75,.2,1) 140ms both;
+}
+.atlas-auth-panel .form-grid .form-group:nth-child(2) { animation-delay: 175ms; }
+.atlas-auth-panel .form-grid .form-group:nth-child(3) { animation-delay: 205ms; }
+.atlas-auth-panel .form-grid .form-group:nth-child(4) { animation-delay: 235ms; }
+.atlas-auth-panel .form-grid .form-group:nth-child(5) { animation-delay: 265ms; }
+.atlas-auth-panel .form-grid .form-group:nth-child(6) { animation-delay: 295ms; }
+.atlas-auth-panel .form-grid .form-group:nth-child(7) { animation-delay: 325ms; }
+.atlas-auth-panel .form-grid .form-group:nth-child(8) { animation-delay: 355ms; }
+
+.atlas-auth-seal { animation: auth-seal-enter 850ms cubic-bezier(.16,1,.3,1) both; }
+.atlas-auth-rosette { animation: auth-rosette-drift 48s ease-in-out infinite alternate; }
+.atlas-auth-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 32%, rgb(255 250 223 / 23%) 48%, transparent 62%);
+    background-size: 250% 100%;
+    animation: auth-glass-light 1.35s ease-out both;
+}
+.atlas-auth-panel .form-control, .atlas-auth-panel .form-select {
+    transition: border-color 180ms ease, box-shadow 220ms ease, background-color 220ms ease;
+}
+.atlas-auth-panel .form-control:focus, .atlas-auth-panel .form-select:focus {
+    box-shadow: 0 0 0 3px rgb(91 151 119 / 22%);
+}
+.atlas-auth-panel .btn-primary {
+    transition: transform 180ms ease, box-shadow 220ms ease, background-color 180ms ease;
+}
+@media (hover: hover) {
+    .atlas-auth-panel .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 11px 25px rgb(23 71 52 / 32%);
+    }
+}
+.atlas-auth-panel .btn-primary:active { transform: translateY(1px) scale(.99); }
+
+@keyframes auth-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes auth-title-reveal {
+    from { opacity: 0; transform: translateY(22px); clip-path: inset(0 0 18% 0); }
+    to { opacity: 1; transform: translateY(0); clip-path: inset(0); }
+}
+@keyframes auth-line-reveal {
+    from { transform: scaleX(0); opacity: .3; }
+    to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes auth-panel-enter {
+    from { opacity: 0; transform: translateY(18px) scale(.975); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes auth-seal-enter {
+    from { opacity: 0; transform: rotate(-55deg) scale(.65); }
+    to { opacity: .65; transform: rotate(0) scale(1); }
+}
+@keyframes auth-rosette-drift {
+    from { transform: rotate(15deg); }
+    to { transform: rotate(32deg); }
+}
+@keyframes auth-glass-light {
+    from { background-position: 100% 0; opacity: 0; }
+    25% { opacity: 1; }
+    to { background-position: 0 0; opacity: 0; }
+}
+
+/* Same-origin navigation uses native document transitions when supported. */
+::view-transition-group(auth-landscape) {
+    animation-duration: 650ms;
+    animation-timing-function: cubic-bezier(.22,.75,.2,1);
+}
+::view-transition-group(auth-intro), ::view-transition-group(auth-panel) {
+    animation-duration: 390ms;
+    animation-timing-function: cubic-bezier(.22,.75,.2,1);
+}
+::view-transition-old(auth-intro), ::view-transition-old(auth-panel) {
+    animation: auth-page-out 180ms ease-in both;
+}
+::view-transition-new(auth-intro), ::view-transition-new(auth-panel) {
+    animation: auth-page-in 330ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes auth-page-out {
+    to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes auth-page-in {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .atlas-auth *, .atlas-auth *::before, .atlas-auth *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        animation-duration: 0s !important;
+    }
+}
+
+/* Cinematic entrances */
+.atlas-auth-scene::after {
+    content: "";
+    position: absolute;
+    width: min(63vw, 860px);
+    aspect-ratio: 1;
+    left: 22%;
+    top: 50%;
+    border-radius: 50%;
+    background: conic-gradient(from 20deg, transparent 0deg 285deg, rgb(211 161 80 / 0%) 292deg, rgb(211 161 80 / 85%) 310deg, transparent 325deg);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    transform: translateY(-50%);
+    animation: auth-orbit-sweep 8s linear infinite;
+    pointer-events: none;
+}
+.atlas-auth-orbit { animation: auth-landscape-arrive 1100ms cubic-bezier(.16,1,.3,1) both; }
+.atlas-auth-title {
+    animation: auth-headline-arrive 850ms cubic-bezier(.16,1,.3,1) 60ms both;
+}
+.atlas-auth-title em {
+    display: inline-block;
+    animation: auth-accent-arrive 850ms cubic-bezier(.16,1,.3,1) 200ms both;
+}
+.atlas-auth-panel {
+    animation: auth-glass-arrive 800ms cubic-bezier(.16,1,.3,1) both;
+}
+.atlas-auth-panel::before {
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 235 / 70%) 48%, rgb(255 235 174 / 32%) 53%, transparent 65%);
+    background-size: 260% 100%;
+    animation: auth-bright-sweep 1.7s ease-out 200ms both;
+}
+.atlas-auth-panel .form-group {
+    animation-name: auth-field-arrive;
+    animation-duration: 620ms;
+}
+.atlas-auth-panel .btn-primary {
+    animation: auth-button-arrive 700ms cubic-bezier(.16,1,.3,1) 370ms both;
+}
+.atlas-auth-rosette { animation: auth-rosette-float 7s ease-in-out infinite alternate; }
+@keyframes auth-orbit-sweep {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+}
+@keyframes auth-landscape-arrive {
+    from { opacity: 0; transform: translateY(-50%) scale(1.13); }
+    to { opacity: .77; transform: translateY(-50%) scale(1); }
+}
+@keyframes auth-headline-arrive {
+    from { opacity: 0; transform: translateY(42px); clip-path: inset(0 0 45% 0); }
+    to { opacity: 1; transform: translateY(0); clip-path: inset(0); }
+}
+@keyframes auth-accent-arrive {
+    from { opacity: 0; transform: translateX(-25px) skewX(-8deg); }
+    to { opacity: 1; transform: translateX(0) skewX(0); }
+}
+@keyframes auth-glass-arrive {
+    from { opacity: 0; transform: perspective(1000px) translateX(55px) translateY(16px) rotateY(-9deg) scale(.94); }
+    to { opacity: 1; transform: perspective(1000px) translateX(0) translateY(0) rotateY(0) scale(1); }
+}
+@keyframes auth-bright-sweep {
+    from { background-position: 100% 0; opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    to { background-position: 0 0; opacity: 0; }
+}
+@keyframes auth-field-arrive {
+    from { opacity: 0; transform: translateX(22px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes auth-button-arrive {
+    from { opacity: 0; transform: translateY(12px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes auth-rosette-float {
+    from { transform: translateY(0) rotate(15deg); }
+    to { transform: translateY(-16px) rotate(28deg); }
+}
+::view-transition-group(auth-intro), ::view-transition-group(auth-panel) {
+    animation-duration: 650ms;
+}
+::view-transition-group(auth-landscape) { animation-duration: 800ms; }
+::view-transition-old(auth-intro), ::view-transition-old(auth-panel) {
+    animation: auth-switch-out 280ms ease-in both;
+}
+::view-transition-new(auth-intro), ::view-transition-new(auth-panel) {
+    animation: auth-switch-in 480ms cubic-bezier(.16,1,.3,1) 120ms both;
+}
+@keyframes auth-switch-out {
+    to { opacity: 0; transform: translateY(-15px) scale(.97); filter: blur(4px); }
+}
+@keyframes auth-switch-in {
+    from { opacity: 0; transform: translateY(24px) scale(.97); clip-path: inset(0 0 12% 0 round 24px); }
+    to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0); }
+}
+html[data-theme="dark"] .atlas-auth-orbit { animation-name: auth-landscape-dark-arrive; }
+@keyframes auth-landscape-dark-arrive {
+    from { opacity: 0; transform: translateY(-50%) scale(1.13); }
+    to { opacity: .48; transform: translateY(-50%) scale(1); }
+}
+@media (max-width: 900px) {
+    .atlas-auth-scene::after { width: 75vw; left: 10%; }
+}
+@media (max-width: 680px) {
+    .atlas-auth-scene::after { width: 100vw; left: 35%; top: 12rem; }
+    .atlas-auth-panel { animation-name: auth-panel-enter; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .atlas-auth *, .atlas-auth *::before, .atlas-auth *::after, .atlas-auth-scene::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
+}
+
+/* The auth landscape continues into the lower edge of the navigation. */
+.public-site:has(.atlas-auth) .public-header {
+    background: linear-gradient(105deg, #e7d8bd, #eee4d1 52%, #e1dfca);
+    border-block-end-color: #bfae8c;
+    box-shadow: 0 5px 18px rgb(73 66 43 / 12%);
+}
+.public-site:has(.atlas-auth) .public-header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset-inline-start: 22%;
+    inset-block-end: 0;
+    width: min(63vw, 860px);
+    height: 28px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border-block-start: 1px solid rgb(172 143 91 / 48%);
+    background: linear-gradient(to bottom, rgb(209 188 145 / 26%), rgb(224 209 177 / 52%));
+}
+.public-site:has(.atlas-auth) .public-nav-links {
+    background: rgb(229 216 190 / 65%);
+    border-color: #caba99;
+    box-shadow: inset 0 1px 1px rgb(255 249 229 / 45%);
+}
+.public-site:has(.atlas-auth) .public-login-link,
+.public-site:has(.atlas-auth) .language-switcher > summary,
+.public-site:has(.atlas-auth) .field-theme-switch {
+    background: #e9dfca;
+    border-color: #c6b99e;
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .public-header {
+    background: linear-gradient(105deg, #223b30, #1b3026 52%, #24382c);
+    border-block-end-color: #4a6350;
+    box-shadow: 0 5px 18px rgb(0 0 0 / 23%);
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .public-header::after {
+    background: linear-gradient(to bottom, #53684a35, #405b443f);
+    border-color: #75916a65;
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .public-nav-links,
+html[data-theme="dark"] .public-site:has(.atlas-auth) .public-login-link,
+html[data-theme="dark"] .public-site:has(.atlas-auth) .language-switcher > summary,
+html[data-theme="dark"] .public-site:has(.atlas-auth) .field-theme-switch {
+    background: #263b2f;
+    border-color: #465b48;
+}
+@media (max-width: 1024px) {
+    .public-site:has(.atlas-auth) .public-header::after { width: 70vw; inset-inline-start: 10%; height: 20px; }
+}
+@media (max-width: 680px) {
+    .public-site:has(.atlas-auth) .public-header::after { height: 12px; width: 65vw; inset-inline-start: 35%; }
+}
+
+/* Continuous photograph across the navigation and the auth scene. */
+.public-site:has(.atlas-auth) {
+    --auth-orbit-size: min(63vw, 860px);
+    --auth-orbit-left: 22%;
+    --auth-orbit-rise: 36px;
+    --auth-nav-height: 78px;
+    --auth-landscape-image:
+        linear-gradient(90deg, #eae2d0, rgb(234 226 208 / 20%) 36%, transparent 75%),
+        url('/images/marrakech-dashboard-panorama.jpg');
+}
+.public-site:has(.atlas-auth) .public-flash-wrap:not(:has(.alert)) { display: none; }
+.public-site:has(.atlas-auth) .public-header {
+    background: linear-gradient(105deg, #e7d8bd, #eee4d1 52%, #e1dfca);
+    border-block-end: 0;
+    box-shadow: none;
+}
+.public-site:has(.atlas-auth) .public-header::after { content: none; }
+.public-site:has(.atlas-auth) .public-header::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: var(--auth-orbit-left);
+    width: var(--auth-orbit-size);
+    background-image: var(--auth-landscape-image);
+    background-size: var(--auth-orbit-size) var(--auth-orbit-size);
+    background-position: center calc(-1 * var(--auth-orbit-rise));
+    background-repeat: no-repeat;
+    opacity: .77;
+    mask-image: radial-gradient(circle at 50% calc(var(--auth-orbit-size) / 2 - var(--auth-orbit-rise)),
+        #000 calc(var(--auth-orbit-size) / 2 - 1px), transparent calc(var(--auth-orbit-size) / 2));
+}
+.public-site:has(.atlas-auth) .atlas-auth-scene .atlas-auth-orbit {
+    width: var(--auth-orbit-size);
+    left: var(--auth-orbit-left);
+    top: calc(-1 * (var(--auth-nav-height) + var(--auth-orbit-rise)));
+    transform: none;
+    background-image: var(--auth-landscape-image);
+    background-size: cover;
+    background-position: 70% center;
+    animation: none;
+    opacity: .77;
+}
+.public-site:has(.atlas-auth) .atlas-auth-scene::after { display: none; }
+html[data-theme="dark"] .public-site:has(.atlas-auth) .public-header::before,
+html[data-theme="dark"] .public-site:has(.atlas-auth) .atlas-auth-scene .atlas-auth-orbit { opacity: .48; }
+html[data-theme="dark"] .public-site:has(.atlas-auth) {
+    --auth-landscape-image:
+        linear-gradient(90deg, #142820, rgb(20 40 32 / 20%) 36%, transparent 75%),
+        url('/images/marrakech-dashboard-panorama.jpg');
+}
+@media (max-width: 1024px) {
+    .public-site:has(.atlas-auth) {
+        --auth-orbit-size: 75vw;
+        --auth-orbit-left: 10%;
+        --auth-nav-height: 70px;
+    }
+}
+@media (max-width: 680px) {
+    .public-site:has(.atlas-auth) {
+        --auth-orbit-size: 100vw;
+        --auth-orbit-left: 35%;
+        --auth-nav-height: 66px;
+    }
+}
+
+.public-site:has(.atlas-auth) .public-header::before {
+    inset-block-start: calc(-1 * var(--auth-orbit-rise));
+    inset-block-end: auto;
+    height: var(--auth-orbit-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: 70% center;
+    mask-image: none;
+    clip-path: inset(var(--auth-orbit-rise) 0 calc(100% - var(--auth-orbit-rise) - var(--auth-nav-height)) 0);
+    box-shadow: inset 0 0 0 3px rgb(203 181 135 / 45%);
+}
+
+/* Keep the navigation and its circular frame in the same scrolling layer. */
+.public-site:has(.atlas-auth) .public-header {
+    position: relative;
+    inset-block-start: auto;
+    overflow: visible;
+}
+.public-site:has(.atlas-auth) .public-header::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset-inline-start: calc(var(--auth-orbit-left) - 24px);
+    inset-block-start: calc(-1 * var(--auth-orbit-rise) - 24px);
+    width: calc(var(--auth-orbit-size) + 48px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: transparent;
+    border: 12px solid rgb(225 211 182 / 42%);
+    box-shadow: inset 0 0 0 1px rgb(155 132 88 / 34%), 0 0 0 1px rgb(155 132 88 / 23%);
+    clip-path: inset(calc(var(--auth-orbit-rise) + 24px) 0 calc(100% - var(--auth-orbit-rise) - 24px - var(--auth-nav-height)) 0);
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .public-header::after {
+    border-color: #39524155;
+    box-shadow: inset 0 0 0 1px #91aa8055, 0 0 0 1px #91aa8033;
+}
+
+.public-site:has(.atlas-auth) .public-header {
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
+/* Ambient motion continues after the account page has entered. */
+.public-site:has(.atlas-auth) .atlas-auth-scene::after {
+    display: block;
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--auth-orbit-left);
+    top: calc(-1 * (var(--auth-nav-height) + var(--auth-orbit-rise)));
+    width: var(--auth-orbit-size);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg 235deg,
+        rgb(211 161 80 / 8%) 260deg, rgb(255 225 157 / 95%) 286deg,
+        rgb(211 161 80 / 20%) 304deg, transparent 325deg 360deg);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px), #000 calc(100% - 1px), transparent);
+    transform: none;
+    animation: auth-ambient-orbit 12s linear infinite;
+    pointer-events: none;
+}
+.atlas-auth-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgb(255 241 201 / 19%) 48%, transparent 64%);
+    background-size: 250% 100%;
+    animation: auth-photo-glimmer 10s ease-in-out infinite;
+}
+.atlas-auth-panel::before {
+    animation: auth-ambient-glass 9s ease-in-out 1.8s infinite;
+}
+@keyframes auth-ambient-orbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes auth-photo-glimmer {
+    0%, 12% { background-position: 100% 0; opacity: 0; }
+    24% { opacity: 1; }
+    52% { background-position: 0 0; opacity: 0; }
+    100% { background-position: 0 0; opacity: 0; }
+}
+@keyframes auth-ambient-glass {
+    0%, 10% { background-position: 100% 0; opacity: 0; }
+    19% { opacity: .8; }
+    43% { background-position: 0 0; opacity: 0; }
+    100% { background-position: 0 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .public-site:has(.atlas-auth) .atlas-auth-scene::after,
+    .atlas-auth-orbit::after, .atlas-auth-panel::before {
+        animation: none !important;
+    }
+}
+
+/* Rotating outer frame behind the stationary landscape */
+.public-site:has(.atlas-auth) .atlas-auth-scene::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--auth-orbit-left) - 38px);
+    top: calc(0px - var(--auth-nav-height) - var(--auth-orbit-rise) - 38px);
+    width: calc(var(--auth-orbit-size) + 76px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(from 15deg,
+        rgb(120 92 48 / 12%), rgb(255 232 174 / 78%) 48deg,
+        rgb(151 118 66 / 26%) 95deg, rgb(105 79 39 / 40%) 145deg,
+        rgb(233 193 116 / 72%) 190deg, rgb(174 141 81 / 18%) 240deg,
+        rgb(255 237 191 / 72%) 290deg, rgb(116 88 47 / 20%) 330deg, transparent 360deg);
+    mask: radial-gradient(farthest-side,
+        transparent calc(100% - 43px),
+        #000 calc(100% - 35px),
+        #000 calc(100% - 12px),
+        transparent 100%);
+    animation: auth-frame-rotate 18s linear infinite reverse;
+    pointer-events: none;
+}
+.public-site:has(.atlas-auth) .atlas-auth-scene::after {
+    width: calc(var(--auth-orbit-size) + 24px);
+    inset-inline-start: calc(var(--auth-orbit-left) - 12px);
+    top: calc(0px - var(--auth-nav-height) - var(--auth-orbit-rise) - 12px);
+    background: conic-gradient(from 0deg, transparent 0deg 55deg,
+        rgb(255 235 179 / 90%) 82deg, transparent 110deg 220deg,
+        rgb(153 119 65 / 65%) 250deg, transparent 285deg 360deg);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px),
+        #000 calc(100% - 1px), transparent 100%);
+    animation: auth-frame-rotate 11s linear infinite;
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .atlas-auth-scene::before {
+    background: conic-gradient(from 15deg, rgb(10 22 14 / 28%),
+        rgb(151 206 162 / 78%) 48deg, rgb(59 95 68 / 30%) 95deg,
+        rgb(4 17 9 / 55%) 145deg, rgb(115 170 130 / 72%) 190deg,
+        rgb(49 85 59 / 25%) 240deg, rgb(182 222 171 / 70%) 290deg, transparent 360deg);
+}
+@keyframes auth-frame-rotate { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .public-site:has(.atlas-auth) .atlas-auth-scene::before,
+    .public-site:has(.atlas-auth) .atlas-auth-scene::after { animation: none !important; }
+}
+
+/* Soft, low-contrast movement around the photograph. */
+.public-site:has(.atlas-auth) .atlas-auth-scene::before {
+    background: conic-gradient(from 15deg,
+        rgb(105 82 47 / 10%), rgb(175 143 93 / 32%) 48deg,
+        rgb(132 106 67 / 16%) 95deg, rgb(92 73 43 / 30%) 145deg,
+        rgb(184 151 99 / 27%) 190deg, rgb(136 110 70 / 12%) 240deg,
+        rgb(188 155 103 / 30%) 290deg, rgb(105 82 47 / 10%) 360deg);
+}
+.public-site:has(.atlas-auth) .atlas-auth-scene::after {
+    background: conic-gradient(from 0deg, transparent 0deg 55deg,
+        rgb(177 143 90 / 34%) 82deg, transparent 110deg 220deg,
+        rgb(111 89 53 / 36%) 250deg, transparent 285deg 360deg);
+}
+.atlas-auth-orbit::after {
+    background: linear-gradient(115deg, transparent 30%, rgb(191 169 123 / 8%) 48%, transparent 64%);
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .atlas-auth-scene::before {
+    background: conic-gradient(from 15deg, rgb(10 22 14 / 24%),
+        rgb(100 145 109 / 36%) 48deg, rgb(59 95 68 / 16%) 95deg,
+        rgb(4 17 9 / 42%) 145deg, rgb(81 121 92 / 30%) 190deg,
+        rgb(49 85 59 / 18%) 240deg, rgb(115 153 113 / 30%) 290deg, transparent 360deg);
+}
+html[data-theme="dark"] .public-site:has(.atlas-auth) .atlas-auth-scene::after {
+    background: conic-gradient(transparent 0deg 55deg, rgb(108 155 116 / 38%) 82deg,
+        transparent 110deg 220deg, rgb(49 86 59 / 35%) 250deg, transparent 285deg 360deg);
+}

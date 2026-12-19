@@ -3,10 +3,10 @@
 @section('title', __('Nouveau mot de passe | UrbanCare'))
 
 @section('content')
-<div class="auth-wrapper">
+<x-auth-frame mode="recovery">
     <div class="auth-card">
-        <h1 style="font-size:1.45rem;margin-bottom:0.35rem;">{{ __('Choisir un nouveau mot de passe') }}</h1>
-        <p style="color:var(--uc-text-muted);font-size:0.9rem;margin-bottom:1.4rem;">
+        <h1>{{ __('Choisir un nouveau mot de passe') }}</h1>
+        <p>
             {{ __('Définissez un nouveau mot de passe robuste pour votre compte UrbanCare.') }}
         </p>
 
@@ -34,5 +34,5 @@
             <button type="submit" class="btn btn-primary" style="width:100%;">{{ __('Enregistrer le mot de passe') }}</button>
         </form>
     </div>
-</div>
+</x-auth-frame>
 @endsection

@@ -3,10 +3,10 @@
 @section('title', __('Mot de passe oublié | UrbanCare'))
 
 @section('content')
-<div class="auth-wrapper">
+<x-auth-frame mode="recovery">
     <div class="auth-card">
-        <h1 style="font-size:1.45rem;margin-bottom:0.35rem;">{{ __('Réinitialiser votre mot de passe') }}</h1>
-        <p style="color:var(--uc-text-muted);font-size:0.9rem;margin-bottom:1.4rem;">
+        <h1>{{ __('Réinitialiser votre mot de passe') }}</h1>
+        <p>
             {{ __('Saisissez votre adresse e-mail afin de recevoir un lien sécurisé de réinitialisation.') }}
         </p>
 
@@ -26,5 +26,5 @@
             <a href="{{ route('login') }}">{{ __('← Retour à la connexion') }}</a>
         </p>
     </div>
-</div>
+</x-auth-frame>
 @endsection

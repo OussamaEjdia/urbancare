@@ -16,10 +16,10 @@
     </div>
 </div>
 @else
-<div class="auth-wrapper">
+<x-auth-frame mode="register">
     <div class="auth-card auth-card-wide">
-        <h1 style="font-size:1.5rem;margin-bottom:0.35rem;">{{ __('Créer un compte déclarant') }}</h1>
-        <p style="color:var(--uc-text-muted);font-size:0.9rem;margin-bottom:1.5rem;">
+        <h1>{{ __('Créer un compte déclarant') }}</h1>
+        <p>
             {{ __('Signalez les incidents dans votre ville et recevez les notifications d’avancement et de résolution.') }}
         </p>
 
@@ -81,6 +81,6 @@
             <a href="{{ route('login') }}">{{ __('Se connecter') }}</a>
         </p>
     </div>
-</div>
+</x-auth-frame>
 @endif
 @endsection

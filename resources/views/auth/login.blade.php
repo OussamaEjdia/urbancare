@@ -3,10 +3,10 @@
 @section('title', __('Connexion | UrbanCare Maroc'))
 
 @section('content')
-<div class="auth-wrapper">
+<x-auth-frame mode="login">
     <div class="auth-card">
-        <h1 style="font-size:1.5rem;margin-bottom:0.35rem;">{{ __('Connexion à UrbanCare') }}</h1>
-        <p style="color:var(--uc-text-muted);font-size:0.9rem;margin-bottom:1.5rem;">
+        <h1>{{ __('Connexion à UrbanCare') }}</h1>
+        <p>
             {{ __('Accédez à votre espace citoyen, agent municipal ou administrateur.') }}
         </p>
 
@@ -64,5 +64,5 @@
             <a href="{{ route('register') }}">{{ __('Créer un compte') }}</a>
         </p>
     </div>
-</div>
+</x-auth-frame>
 @endsection
