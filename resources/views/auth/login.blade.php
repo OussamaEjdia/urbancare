@@ -24,7 +24,6 @@
                     value="{{ old('email') }}"
                     class="form-control @error('email') is-invalid @enderror"
                     required
-                    autofocus
                 >
                 @error('email')
                     <span class="field-error">{{ $message }}</span>
@@ -61,7 +60,7 @@
 
         <p style="text-align:center;margin-top:1.25rem;margin-bottom:0;font-size:0.88rem;color:var(--uc-text-muted);">
             {{ __('Pas encore de compte citoyen ?') }}
-            <a href="{{ route('register') }}">{{ __('Créer un compte') }}</a>
+            <a href="{{ route('register') }}" class="auth-switch-link" data-auth-switch>{{ __('Créer un compte') }}</a>
         </p>
     </div>
 </x-auth-frame>

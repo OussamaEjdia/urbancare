@@ -1,9 +1,13 @@
 import './citizen-report-form';
 import { tr } from './i18n';
+import { initializeAuthInteractions, initializeAuthTransitions } from './auth-transition';
 import './bootstrap';
 import './reactions';
 
 document.addEventListener('DOMContentLoaded', () => {
+    initializeAuthInteractions(document);
+    initializeAuthTransitions(document);
+
     // One theme preference is shared across the public site and all three workspaces.
     const themeButtons = document.querySelectorAll('[data-theme-choice]');
     if (themeButtons.length) {
@@ -54,32 +58,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (systemTheme?.addEventListener) systemTheme.addEventListener('change', followSystem);
         else systemTheme?.addListener?.(followSystem);
     }
-
-    // Accessible password visibility control shared by sign-in and account forms.
-    document.querySelectorAll('input[type="password"]').forEach((input) => {
-        if (input.closest('.password-field')) return;
-        const wrapper = document.createElement('div');
-        wrapper.className = 'password-field';
-        input.parentNode.insertBefore(wrapper, input);
-        wrapper.appendChild(input);
-
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'password-visibility-toggle';
-        toggle.textContent = tr("Afficher");
-        toggle.setAttribute('aria-label', tr("Afficher le mot de passe"));
-        toggle.setAttribute('aria-controls', input.id);
-        toggle.setAttribute('aria-pressed', 'false');
-        toggle.addEventListener('click', () => {
-            const isVisible = input.type === 'text';
-            input.type = isVisible ? 'password' : 'text';
-            toggle.textContent = isVisible ? tr("Afficher") : tr("Masquer");
-            toggle.setAttribute('aria-label', `${isVisible ? tr("Afficher") : tr("Masquer")} le mot de passe`);
-            toggle.setAttribute('aria-pressed', String(!isVisible));
-            input.focus();
-        });
-        wrapper.appendChild(toggle);
-    });
 
     // 1. Mobile workspace sidebar drawer
     const sidebar = document.querySelector('[data-workspace-sidebar]');
@@ -144,19 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const msg = form.getAttribute('data-confirm');
             if (msg && !window.confirm(msg)) {
                 event.preventDefault();
-            }
-        });
-    });
-
-    // 5. Loading indicator on submit
-    document.querySelectorAll('form[data-loading-submit]').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            if (event.defaultPrevented) return;
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn && !submitBtn.disabled) {
-                submitBtn.dataset.originalText = submitBtn.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.textContent = tr('Traitement en cours...');
             }
         });
     });

@@ -7,11 +7,15 @@
     $registerEnabled = \App\Models\SystemSetting::isEnabled('allow_public_registration');
 @endphp
 
-<section class="home-hero" style="--uc-home-city-image: url('{{ asset('images/marrakech-dashboard-panorama.jpg') }}')" aria-labelledby="home-title">
+<section class="home-hero home-hero-atlas" style="--uc-home-city-image: url('{{ asset('images/marrakech-dashboard-panorama.jpg') }}')" aria-labelledby="home-title">
+    <div class="home-hero-scene" aria-hidden="true">
+        <div class="home-hero-landscape"></div>
+        <div class="home-hero-orbit"></div>
+    </div>
     <div class="container home-hero-grid">
         <div class="home-hero-copy">
             <span class="home-hero-kicker"><span class="home-hero-kicker-dot" aria-hidden="true"></span> {{ __('Smart City Maroc') }} <span class="home-hero-kicker-divider">/</span> {{ __('Signalement géolocalisé') }}</span>
-            <h1 id="home-title">{{ __('Ensemble, améliorons') }} <span>{{ __('nos villes.') }}</span></h1>
+            <h1 id="home-title">{{ __('Ensemble,') }} <span>{{ __('pour nos villes.') }}</span></h1>
             <p class="home-hero-lede">{{ __('Signalez les problèmes urbains, suivez leur traitement et participez à la transformation de votre ville.') }}</p>
             <p class="home-hero-description">{{ __('UrbanCare relie les citoyens aux services municipaux pour localiser les incidents, organiser les interventions et partager leur évolution.') }}</p>
 

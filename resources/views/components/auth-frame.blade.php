@@ -1,13 +1,5 @@
 @props(['mode' => 'login'])
-@once
-    <style>
-        @view-transition { navigation: auto; }
-        @media (prefers-reduced-motion: reduce) {
-            @view-transition { navigation: none; }
-        }
-    </style>
-@endonce
-<div class="atlas-auth">
+<div class="atlas-auth {{ $mode === 'register' ? 'atlas-auth-register' : '' }}" data-auth-switch-root data-auth-mode="{{ $mode }}">
     <div class="atlas-auth-scene" aria-hidden="true">
         <div class="atlas-auth-orbit"></div>
         <div class="atlas-auth-rosette">

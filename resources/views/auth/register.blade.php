@@ -78,7 +78,7 @@
 
         <p style="text-align:center;margin-top:1.25rem;margin-bottom:0;font-size:0.88rem;color:var(--uc-text-muted);">
             {{ __('Vous avez déjà un compte ?') }}
-            <a href="{{ route('login') }}">{{ __('Se connecter') }}</a>
+            <a href="{{ route('login') }}" class="auth-switch-link" data-auth-switch>{{ __('Se connecter') }}</a>
         </p>
     </div>
 </x-auth-frame>

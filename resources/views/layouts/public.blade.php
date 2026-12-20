@@ -77,9 +77,9 @@
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm public-login-link">{{ __('urbancare.nav.login') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm public-login-link" {{ request()->routeIs('login', 'register') ? 'data-auth-switch' : '' }}>{{ __('urbancare.nav.login') }}</a>
                         @if (\App\Models\SystemSetting::isEnabled('allow_public_registration'))
-                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm public-register-link">{{ __('urbancare.nav.register') }}</a>
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-sm public-register-link" {{ request()->routeIs('login', 'register') ? 'data-auth-switch' : '' }}>{{ __('urbancare.nav.register') }}</a>
                         @endif
                     @endauth
                 </div>

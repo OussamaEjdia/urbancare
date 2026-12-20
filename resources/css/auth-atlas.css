@@ -678,3 +678,194 @@ html[data-theme="dark"] .public-site:has(.atlas-auth) .atlas-auth-scene::after {
     background: conic-gradient(transparent 0deg 55deg, rgb(108 155 116 / 38%) 82deg,
         transparent 110deg 220deg, rgb(49 86 59 / 35%) 250deg, transparent 285deg 360deg);
 }
+
+/* Polished glass surfaces and responsive auth layout. */
+.atlas-auth {
+    --auth-glass: rgb(250 244 226 / 67%);
+    --auth-input: rgb(255 250 235 / 34%);
+    --auth-border: rgb(106 119 94 / 40%);
+    --auth-edge: rgb(255 250 231 / 76%);
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 470px);
+    gap: clamp(2rem, 5vw, 6rem);
+    min-height: min(760px, calc(100svh - var(--auth-nav-height, 78px)));
+}
+.atlas-auth-panel {
+    border-radius: 30px;
+    background:
+        linear-gradient(145deg, rgb(255 255 245 / 18%), transparent 42%),
+        linear-gradient(135deg, var(--auth-glass), var(--auth-input));
+    backdrop-filter: blur(30px) saturate(145%);
+    -webkit-backdrop-filter: blur(30px) saturate(145%);
+    box-shadow: 0 28px 72px rgb(31 54 39 / 24%), 0 0 0 1px rgb(255 250 231 / 38%),
+        0 0 0 6px rgb(255 246 220 / 13%), inset 0 1px 2px var(--auth-edge);
+}
+.atlas-auth-panel .auth-card h1 { text-wrap: balance; }
+.atlas-auth-panel .auth-card > p:first-of-type { max-width: 46ch; line-height: 1.6; }
+.atlas-auth-panel .form-control,
+.atlas-auth-panel .form-select {
+    min-height: 48px;
+    border-radius: 13px;
+    background-color: rgb(255 251 237 / 42%);
+    box-shadow: inset 0 1px 2px rgb(48 67 48 / 5%);
+    transition: border-color 180ms ease, box-shadow 220ms ease, background-color 220ms ease,
+        transform 220ms cubic-bezier(.2,.75,.2,1);
+}
+.atlas-auth-panel .form-control:focus,
+.atlas-auth-panel .form-select:focus {
+    background-color: rgb(255 252 242 / 66%);
+    box-shadow: 0 0 0 4px rgb(91 151 119 / 18%), inset 0 1px 2px rgb(48 67 48 / 4%);
+}
+.atlas-auth-panel .form-label,
+.atlas-auth-panel .checkbox-row { font-size: .8rem; }
+.atlas-auth-panel .field-error { display: block; margin-top: .35rem; color: #a33b31; font-size: .78rem; line-height: 1.45; }
+.atlas-auth-panel .form-hint { display: block; margin-top: .35rem; color: var(--auth-muted); font-size: .76rem; line-height: 1.4; }
+.atlas-auth-panel .btn,
+.atlas-auth-panel .password-visibility-toggle {
+    transition: transform 200ms cubic-bezier(.2,.75,.2,1), box-shadow 220ms ease, color 180ms ease,
+        background-color 180ms ease, border-color 180ms ease;
+}
+.atlas-auth-panel .btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    min-height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #153f35, #34785f 55%, #3e876b);
+    background-size: 180% 100%;
+    box-shadow: 0 9px 24px rgb(23 71 52 / 27%), inset 0 1px rgb(255 255 255 / 18%);
+    transition: transform 200ms cubic-bezier(.2,.75,.2,1), box-shadow 220ms ease,
+        background-position 500ms ease, filter 180ms ease;
+}
+.atlas-auth-panel .btn-primary::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: -50%;
+    inset-inline-start: -45%;
+    width: 32%;
+    transform: skewX(-22deg) translateX(-220%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 240 / 28%), transparent);
+    transition: transform 650ms cubic-bezier(.2,.75,.2,1);
+    pointer-events: none;
+}
+@media (hover: hover) {
+    .atlas-auth-panel .btn:hover,
+    .atlas-auth-panel .password-visibility-toggle:hover { transform: translateY(-2px) scale(1.015); }
+    .atlas-auth-panel .btn-primary:hover {
+        background-position: 100% 50%;
+        box-shadow: 0 13px 29px rgb(23 71 52 / 34%), inset 0 1px rgb(255 255 255 / 22%);
+        filter: saturate(1.08);
+    }
+    .atlas-auth-panel .btn-primary:hover::before { transform: skewX(-22deg) translateX(520%); }
+}
+.atlas-auth-panel .btn:active,
+.atlas-auth-panel .password-visibility-toggle:active { transform: translateY(1px) scale(.985); }
+.atlas-auth-panel .auth-switch-link { display: inline-block; white-space: nowrap; }
+.atlas-auth-panel .btn:focus-visible,
+.atlas-auth-panel .password-visibility-toggle:focus-visible {
+    outline: 3px solid rgb(78 139 104 / 45%);
+    outline-offset: 3px;
+}
+.atlas-auth-panel .btn-primary[data-loading="true"] { cursor: progress; opacity: .94; }
+.atlas-auth-panel .btn-primary[data-loading="true"]::after {
+    content: "";
+    display: inline-block;
+    width: .92rem;
+    height: .92rem;
+    margin-inline-start: .55rem;
+    border: 2px solid rgb(255 255 255 / 40%);
+    border-top-color: #fff9eb;
+    border-radius: 50%;
+    vertical-align: -.12rem;
+    animation: auth-submit-spin 680ms linear infinite;
+}
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-orbit,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-eyebrow,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-title,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-lead,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-line,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-panel,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-panel > *,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-panel .form-group,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-panel .btn-primary,
+.atlas-auth[data-auth-switch-incoming] .atlas-auth-panel::before {
+    animation: none !important;
+}
+.atlas-auth.is-switching-out .atlas-auth-intro,
+.atlas-auth.is-switching-out .atlas-auth-panel { animation: auth-switch-fallback-out 170ms ease-in both; }
+.atlas-auth[data-auth-switch-incoming].is-switching-in .atlas-auth-intro {
+    animation: auth-switch-fallback-in 440ms cubic-bezier(.16,1,.3,1) both;
+}
+.atlas-auth[data-auth-switch-incoming].is-switching-in .atlas-auth-panel {
+    animation: auth-switch-panel-in 500ms cubic-bezier(.16,1,.3,1) 25ms both;
+}
+::view-transition-group(auth-landscape) { animation-duration: 680ms; animation-timing-function: cubic-bezier(.22,.75,.2,1); }
+::view-transition-group(auth-intro) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+::view-transition-group(auth-panel) { animation-duration: 560ms; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+::view-transition-old(auth-intro) { animation: auth-switch-fallback-out 180ms ease-in both; }
+::view-transition-new(auth-intro) { animation: auth-switch-fallback-in 420ms cubic-bezier(.16,1,.3,1) 50ms both; }
+::view-transition-old(auth-panel) { animation: auth-switch-fallback-out 200ms ease-in both; }
+::view-transition-new(auth-panel) { animation: auth-switch-panel-in 520ms cubic-bezier(.16,1,.3,1) 25ms both; }
+@keyframes auth-submit-spin { to { transform: rotate(360deg); } }
+@keyframes auth-switch-fallback-out {
+    to { opacity: 0; transform: translateY(-10px) scale(.985); filter: blur(4px); }
+}
+@keyframes auth-switch-fallback-in {
+    from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes auth-switch-panel-in {
+    from { opacity: 0; transform: translateY(22px) scale(.97); filter: blur(6px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@media (max-width: 980px) {
+    .atlas-auth {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        align-items: start;
+        gap: 1.3rem;
+        min-height: 0;
+        padding: 2.5rem clamp(1.5rem, 6vw, 4rem);
+    }
+    .atlas-auth-intro { width: min(100%, 680px); max-width: 680px; padding-block: 0; }
+    .atlas-auth-title { margin: .9rem 0 .7rem; font-size: clamp(3.2rem, 7vw, 5.2rem); }
+    .atlas-auth-lead { max-width: 60ch; }
+    .atlas-auth-line { margin-top: .8rem; }
+    .atlas-auth-panel { width: min(100%, 620px); }
+    .atlas-auth-orbit { width: min(105vw, 900px); left: 15%; top: 46%; }
+}
+@media (max-width: 680px) {
+    .atlas-auth {
+        display: flex;
+        align-items: stretch;
+        gap: 1.1rem;
+        padding: 1.6rem 1rem 2rem;
+    }
+    .atlas-auth-intro { padding: 0 .15rem; }
+    .atlas-auth-eyebrow { font-size: .65rem; }
+    .atlas-auth-title { margin: .55rem 0 .55rem; font-size: clamp(2.9rem, 12vw, 4rem); }
+    .atlas-auth-lead { margin-bottom: .2rem; font-size: .93rem; }
+    .atlas-auth-panel { width: 100%; padding: 1.25rem; border-radius: 23px; }
+    .atlas-auth-panel .form-grid { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+    .atlas-auth-panel .form-group-full { grid-column: auto; }
+    .atlas-auth-orbit { width: 120vw; left: 17%; top: 16rem; }
+    .atlas-auth-panel .btn-primary { min-height: 48px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .atlas-auth-panel {
+        background: color-mix(in srgb, var(--auth-paper) 94%, transparent);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .atlas-auth-panel .btn-primary[data-loading="true"]::after { animation-duration: 1.5s; }
+    ::view-transition-group(auth-landscape),
+    ::view-transition-group(auth-intro),
+    ::view-transition-group(auth-panel),
+    ::view-transition-old(auth-intro),
+    ::view-transition-new(auth-intro),
+    ::view-transition-old(auth-panel),
+    ::view-transition-new(auth-panel) { animation-duration: 0s !important; }
+}
