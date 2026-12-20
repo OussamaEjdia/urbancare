@@ -127,6 +127,8 @@
     display: grid;
     grid-template-columns: minmax(9rem, 1.4fr) repeat(3, minmax(7rem, 1fr)) auto;
     align-items: end;
+    width: min(100%, 80rem);
+    margin-inline: auto;
     gap: .75rem;
     padding: 1rem;
     margin-bottom: 1rem;
@@ -143,8 +145,8 @@
     background-color: var(--uc-surface);
     border-color: var(--uc-border-strong);
 }
-.ratings-filter-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-.ratings-filter-actions .btn { min-height: 2.65rem; }
+.ratings-filter-actions { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .4rem; }
+.ratings-filter-actions .btn { min-width: 5.5rem; min-height: 2.65rem; white-space: nowrap; }
 .ratings-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ratings-review {
     display: flex;
@@ -198,7 +200,8 @@
 }
 .ratings-empty strong { color: var(--uc-navy); }
 @container (max-width: 1050px) {
-    .ratings-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ratings-filters { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ratings-filter-actions { grid-column: 1 / -1; }
     .ratings-agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 760px) {
@@ -210,5 +213,7 @@
     .ratings-hero-icon { width: 2.7rem; height: 2.7rem; border-radius: .8rem; }
     .ratings-metric { padding: .8rem; }
     .ratings-agent-grid, .ratings-filters { grid-template-columns: 1fr; }
+    .ratings-filter-actions { grid-column: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ratings-filter-actions .btn { width: 100%; }
     .ratings-pending { flex-wrap: wrap; }
 }

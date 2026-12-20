@@ -79,7 +79,12 @@
     @endif
 
     <section class="card profile-panel">
-        <h2>{{ __('Photo de profil') }}</h2>
+        <div class="profile-section-heading">
+            <div>
+                <span class="profile-eyebrow">{{ __('Votre identité') }}</span>
+                <h2>{{ __('Photo de profil') }}</h2>
+            </div>
+        </div>
         <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" class="profile-photo-form">
             @csrf
             <label for="profile-photo">{{ __('Image JPEG, PNG ou WebP, jusqu’à 2 Mo') }}</label>

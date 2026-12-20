@@ -9,22 +9,24 @@
 @endsection
 
 @section('content')
-<div class="admin-detail-grid">
-    <div>
-        <div class="card" style="margin-bottom:1.25rem;">
-            <div class="card-header">
-                <div>
+<div class="admin-report-detail">
+<div class="admin-detail-grid report-detail-grid">
+    <div class="report-detail-main">
+        <section class="card report-overview-card">
+            <div class="card-header report-overview-header">
+                <div class="report-overview-heading">
+                    <span class="report-overview-reference">{{ __('Dossier') }} · #{{ $report->reference }}</span>
                     <h2 class="card-title">{{ $report->title }}</h2>
-                    <div style="font-size:0.8rem;color:var(--uc-text-subtle);">
+                    <p class="report-overview-byline">
                         {{ __('Déclaré par') }} <strong>{{ $report->reporter?->name }}</strong> ({{ $report->reporter?->email }}) le {{ $report->created_at?->format('d/m/Y H:i') }}
-                    </div>
+                    </p>
                 </div>
-                <div style="display:flex;gap:0.45rem;">
+                <div class="report-overview-badges">
                     <x-status-badge :status="$report->status" />
                     <x-priority-badge :priority="$report->priority" />
                 </div>
             </div>
-            <div class="card-body">
+            <div class="card-body report-overview-body">
                 @if ($report->status === \App\Enums\ReportStatus::REJECTED && $report->rejection_reason)
                     <div class="alert alert-error">
                         <div>
@@ -33,35 +35,37 @@
                     </div>
                 @endif
 
-                <div class="form-grid" style="margin-bottom:1rem;">
-                    <div>
-                        <div style="font-size:0.78rem;color:var(--uc-text-muted);">{{ __('Adresse') }}</div>
-                        <div style="font-weight:600;">{{ $report->address }}</div>
+                <dl class="report-summary-facts">
+                    <div class="report-summary-fact">
+                        <dt>{{ __('Adresse') }}</dt>
+                        <dd>{{ $report->address }}</dd>
                     </div>
-                    <div>
-                        <div style="font-size:0.78rem;color:var(--uc-text-muted);">{{ __('Téléphone déclarant') }}</div>
-                        <div style="font-weight:600;">{{ $report->reporter?->phone ?? __('Non renseigné') }}</div>
+                    <div class="report-summary-fact">
+                        <dt>{{ __('Téléphone déclarant') }}</dt>
+                        <dd>{{ $report->reporter?->phone ?? __('Non renseigné') }}</dd>
                     </div>
-                    <div>
-                        <div style="font-size:0.78rem;color:var(--uc-text-muted);">{{ __('Service affecté') }}</div>
-                        <div style="font-weight:600;">{{ \App\Support\CatalogText::label($report->department?->name) ?? __('Non affecté') }}</div>
+                    <div class="report-summary-fact">
+                        <dt>{{ __('Service affecté') }}</dt>
+                        <dd>{{ \App\Support\CatalogText::label($report->department?->name) ?? __('Non affecté') }}</dd>
                     </div>
-                    <div>
-                        <div style="font-size:0.78rem;color:var(--uc-text-muted);">{{ __('Agent assigné') }}</div>
-                        <div style="font-weight:600;">{{ $report->assignedAgent?->name ?? __('Non assigné') }}</div>
+                    <div class="report-summary-fact">
+                        <dt>{{ __('Agent assigné') }}</dt>
+                        <dd>{{ $report->assignedAgent?->name ?? __('Non assigné') }}</dd>
                     </div>
-                </div>
+                </dl>
 
-                <h3 style="font-size:0.95rem;margin-bottom:0.35rem;">{{ __('Description') }}</h3>
-                <p style="white-space:pre-line;margin-bottom:1.25rem;">{{ $report->description }}</p>
+                <section class="report-description-panel" aria-labelledby="report-description-title">
+                    <h3 id="report-description-title">{{ __('Description') }}</h3>
+                    <p>{{ $report->description }}</p>
+                </section>
 
                 @if ($report->initialImages->isNotEmpty() || $report->resolutionImages->isNotEmpty())
-                    <p class="form-hint">{{ __('Avant d’autoriser une photo, vérifiez qu’elle ne montre aucun visage, plaque d’immatriculation ou renseignement personnel.') }}</p>
+                    <p class="form-hint report-photo-notice">{{ __('Avant d’autoriser une photo, vérifiez qu’elle ne montre aucun visage, plaque d’immatriculation ou renseignement personnel.') }}</p>
                 @endif
 
                 @if ($report->initialImages->isNotEmpty())
-                    <h4 style="font-size:0.88rem;margin-bottom:0.5rem;">{{ __('Photographies initiales') }}</h4>
-                    <div class="photo-grid" style="margin-bottom:1.25rem;">
+                    <h4 class="report-media-title">{{ __('Photographies initiales') }}</h4>
+                    <div class="photo-grid report-media-grid">
                         @foreach ($report->initialImages as $img)
                             <x-report-photo-review :report="$report" :image="$img" alt="{{ __('Photo initiale') }}" />
                         @endforeach
@@ -69,17 +73,17 @@
                 @endif
 
                 @if ($report->resolutionImages->isNotEmpty())
-                    <h4 style="font-size:0.88rem;margin-bottom:0.5rem;color:var(--uc-green);">{{ __('Photos après réparation') }}</h4>
-                    <div class="photo-grid">
+                    <h4 class="report-media-title is-resolution">{{ __('Photos après réparation') }}</h4>
+                    <div class="photo-grid report-media-grid">
                         @foreach ($report->resolutionImages as $img)
                             <x-report-photo-review :report="$report" :image="$img" alt="{{ __('Photo de résolution') }}" />
                         @endforeach
                     </div>
                 @endif
             </div>
-        </div>
+        </section>
 
-        <div class="card" style="margin-bottom:1.25rem;">
+        <section class="card report-detail-card report-history-card">
             <div class="card-header">
                 <h2 class="card-title"> {{ __('Historique des affectations') }} ({{ $report->assignments->count() }})</h2>
             </div>
@@ -121,17 +125,17 @@
                     </div>
                 @endif
             </div>
-        </div>
+        </section>
 
         @include('reports.partials.report-reactions')
-        <div class="card">
+        <section class="card report-detail-card report-comments-card">
             <div class="card-header">
                 <h2 class="card-title">{{ __('Commentaires & Notes internes') }}</h2>
             </div>
             <div class="card-body">
                 @forelse ($report->comments as $comment)
-                    <div style="border:1px solid var(--uc-border);border-radius:var(--uc-radius-sm);padding:0.8rem 1rem;margin-bottom:0.75rem;{{ $comment->is_internal ? 'background:#FFFBEB;border-color:#FDE68A;' : '' }}">
-                        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--uc-text-muted);margin-bottom:0.3rem;">
+                    <article class="report-note {{ $comment->is_internal ? 'is-internal' : '' }}">
+                        <div class="report-note-head">
                             <div>
                                 <strong>{{ $comment->user?->name }}</strong>
                                 <span class="badge {{ $comment->is_internal ? 'badge-in-progress' : 'badge-neutral' }}">
@@ -140,11 +144,11 @@
                             </div>
                             <span>{{ $comment->created_at?->format('d/m/Y H:i') }}</span>
                         </div>
-                        <div>{{ $comment->content }}</div>
+                        <p>{{ $comment->content }}</p>
                     @if ($comment->is_public && ! $comment->is_internal)
                         @include('reports.partials.reaction-picker', ['targetType' => 'comment', 'targetId' => $comment->id])
                     @endif
-                    </div>
+                    </article>
                 @empty
                     <p style="color:var(--uc-text-muted);">{{ __('Aucun commentaire.') }}</p>
                 @endforelse
@@ -159,10 +163,10 @@
                     <button type="submit" class="btn btn-navy btn-sm">{{ __('Enregistrer le message') }}</button>
                 </form>
             </div>
-        </div>
+        </section>
     </div>
 
-    <div class="admin-action-stack">
+    <aside class="admin-action-stack report-action-stack" aria-label="{{ __('Actions du signalement') }}">
         @can('validateReport', $report)
             <div class="card">
                 <div class="card-header">
@@ -301,7 +305,7 @@
             </div>
         @endcan
 
-        <div class="card">
+        <div class="card report-location-card">
             <div class="card-header">
                 <h3 class="card-title">{{ __('Carte & Chronologie') }}</h3>
             </div>
@@ -327,7 +331,8 @@
                 </ul>
             </div>
         </div>
-    </div>
+    </aside>
+</div>
 </div>
 @endsection
 

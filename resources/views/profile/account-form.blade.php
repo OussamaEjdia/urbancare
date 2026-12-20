@@ -1,4 +1,4 @@
-<div id="account" class="form-grid" style="align-items:start;">
+<div id="account" class="form-grid profile-account-grid">
     <div class="card">
         <div class="card-header">
             <h2 class="card-title">{{ __('Informations personnelles') }}</h2>

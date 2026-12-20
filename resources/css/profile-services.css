@@ -1,0 +1,409 @@
+.workspace-body .profile-stack {
+    gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+.workspace-body .profile-hero.card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--uc-radius-lg);
+    background:
+        repeating-radial-gradient(ellipse at 100% -70%, transparent 0 26px, color-mix(in srgb, var(--uc-teal) 8%, transparent) 27px 28px, transparent 29px 45px),
+        radial-gradient(ellipse at 95% 5%, var(--uc-teal-soft), transparent 48%),
+        var(--uc-surface);
+    box-shadow: var(--uc-shadow);
+}
+
+.workspace-body .profile-hero .profile-avatar-lg {
+    border: 4px solid var(--uc-surface);
+    box-shadow: 0 0 0 4px var(--uc-teal-soft), var(--uc-shadow-sm);
+}
+
+.workspace-body .profile-hero .profile-muted {
+    margin-top: .65rem;
+}
+
+.workspace-body .profile-hero > .btn {
+    flex: 0 0 auto;
+}
+
+.workspace-body .profile-stat {
+    min-height: 7.5rem;
+    align-content: space-between;
+    border-top: 3px solid var(--uc-teal);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.workspace-body .profile-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--uc-shadow);
+}
+
+.workspace-body .profile-panel {
+    border-radius: var(--uc-radius-lg);
+    box-shadow: var(--uc-shadow-sm);
+}
+
+.workspace-body .profile-section-heading > div {
+    display: grid;
+    gap: .15rem;
+}
+
+.workspace-body .profile-section-heading .profile-eyebrow {
+    font-size: .66rem;
+}
+
+.workspace-body .profile-photo-form {
+    align-items: center;
+    padding: 1rem;
+    border: 1px dashed var(--uc-border-strong);
+    border-radius: var(--uc-radius);
+    background: var(--uc-bg-alt);
+}
+
+.workspace-body .profile-photo-form input[type="file"] {
+    flex: 1 1 16rem;
+    min-width: min(100%, 14rem);
+    padding: .55rem;
+    border: 1px solid var(--uc-border);
+    border-radius: .7rem;
+    background: var(--uc-surface);
+}
+
+.workspace-body .profile-account-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.workspace-body .profile-account-grid > .card {
+    border-radius: var(--uc-radius-lg);
+}
+
+.workspace-body .profile-account-grid .card-body form > .form-group:last-of-type {
+    margin-bottom: 1.2rem;
+}
+
+.services-management {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, .78fr);
+    align-items: start;
+    gap: 1.1rem;
+    min-width: 0;
+}
+
+.services-list-panel,
+.services-create-panel {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--uc-radius-lg);
+    box-shadow: var(--uc-shadow-sm);
+}
+
+.services-list-panel > .card-header,
+.services-create-panel > .card-header {
+    align-items: center;
+    min-height: 5rem;
+    padding: 1.1rem 1.25rem;
+}
+
+.services-panel-title {
+    display: grid;
+    gap: .2rem;
+    min-width: 0;
+}
+
+.services-eyebrow {
+    color: var(--uc-orange);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.services-panel-title .card-title {
+    overflow-wrap: anywhere;
+    font-size: 1.1rem;
+}
+
+.services-total {
+    flex: 0 0 auto;
+    padding: .42rem .72rem;
+    border-radius: 999px;
+    background: var(--uc-teal-soft);
+    color: var(--uc-navy);
+    font-size: .76rem;
+    font-weight: 750;
+}
+
+.services-list-body {
+    display: grid;
+    gap: .85rem;
+    padding: 1rem;
+}
+
+.service-record {
+    min-width: 0;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--uc-border);
+    border-radius: var(--uc-radius);
+    background: var(--uc-bg-alt);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.service-record:focus-within {
+    border-color: var(--uc-teal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--uc-teal) 12%, transparent);
+}
+
+.service-record-heading {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+    margin-bottom: .9rem;
+}
+
+.service-record-mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.6rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid var(--uc-border);
+    border-radius: .8rem;
+    background: var(--uc-teal-soft);
+    color: var(--uc-navy);
+    font-size: .76rem;
+    font-weight: 800;
+}
+
+.service-record-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.service-record-code {
+    color: var(--uc-text-muted);
+    font-size: .64rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.service-record-title h3 {
+    margin: .05rem 0 0;
+    color: var(--uc-navy);
+    font-size: .98rem;
+    overflow-wrap: anywhere;
+}
+
+.service-state {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    flex: 0 0 auto;
+    padding: .3rem .55rem;
+    border-radius: 999px;
+    font-size: .69rem;
+    font-weight: 750;
+}
+
+.service-state.is-active {
+    background: var(--uc-green-soft);
+    color: var(--uc-green);
+}
+
+.service-state.is-inactive {
+    background: var(--uc-red-soft);
+    color: var(--uc-red);
+}
+
+.service-state i {
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.service-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+}
+
+.service-fields-grid .form-group {
+    min-width: 0;
+    margin: 0;
+}
+
+.service-fields-grid .form-label {
+    color: var(--uc-text-muted);
+    font-size: .75rem;
+}
+
+.service-fields-grid .form-control {
+    min-width: 0;
+    width: 100%;
+    background: var(--uc-surface);
+}
+
+.service-description-field {
+    grid-column: 1 / -1;
+}
+
+.service-description-field textarea {
+    min-height: 4.2rem;
+    resize: vertical;
+}
+
+.service-record-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    margin-top: .9rem;
+    padding-top: .8rem;
+    border-top: 1px solid var(--uc-border);
+}
+
+.service-record-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem .7rem;
+    color: var(--uc-text-muted);
+    font-size: .75rem;
+}
+
+.service-active-toggle {
+    color: var(--uc-navy);
+    font-weight: 700;
+}
+
+.service-metric {
+    padding-inline-start: .65rem;
+    border-inline-start: 1px solid var(--uc-border-strong);
+}
+
+.service-metric strong {
+    color: var(--uc-navy);
+}
+
+.service-save-btn {
+    flex: 0 0 auto;
+}
+
+.services-create-panel {
+    position: sticky;
+    top: 1rem;
+}
+
+.service-create-form > .form-group {
+    margin-bottom: .95rem;
+}
+
+.service-create-form textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+.service-create-form > .btn {
+    width: 100%;
+    min-height: 2.8rem;
+}
+
+@container (max-width: 980px) {
+    .services-management {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services-create-panel {
+        position: static;
+    }
+}
+
+@container (max-width: 520px) {
+    .service-fields-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-description-field {
+        grid-column: auto;
+    }
+
+    .service-record-heading {
+        align-items: flex-start;
+    }
+
+    .service-state {
+        margin-inline-start: auto;
+    }
+
+    .service-record-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .service-save-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 760px) {
+    .workspace-body .profile-account-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace-body .profile-hero > .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 60rem) {
+    .services-management {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services-create-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 32.5rem) {
+    .service-fields-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-description-field {
+        grid-column: auto;
+    }
+
+    .service-record-heading {
+        align-items: flex-start;
+    }
+
+    .service-state {
+        margin-inline-start: auto;
+    }
+
+    .service-record-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .service-save-btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-body .profile-stat,
+    .service-record {
+        transition: none;
+    }
+
+    .workspace-body .profile-stat:hover {
+        transform: none;
+    }
+}
