@@ -83,7 +83,7 @@
     white-space: nowrap;
 }
 
-@media (max-width: 1359px) {
+@media (max-width: 1024px) {
     .public-nav-inner { min-height: 64px; }
     .public-menu-toggle { display: inline-flex; gap: 0.4rem; }
     .public-nav-panel {

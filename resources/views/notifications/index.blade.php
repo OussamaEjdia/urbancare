@@ -1,129 +1,81 @@
 @extends('layouts.workspace')
 
-@php
-    $notificationUnreadCount = auth()->user()->unreadNotifications()->count();
-@endphp
-
 @section('title', __('Centre de notifications | UrbanCare'))
-@section('page_title', __('Notifications'))
+@section('page_title', __('Centre de notifications'))
 @section('page_subtitle', __('Suivez en temps réel l’évolution et la résolution de vos signalements'))
 
 @section('topbar_actions')
-    @if ($notificationUnreadCount > 0)
-        <form method="POST" action="{{ route('notifications.read-all') }}" class="notifications-mark-all-form">
+    @if (auth()->user()->unreadNotifications()->count() > 0)
+        <form method="POST" action="{{ route('notifications.read-all') }}" style="margin:0;">
             @csrf
-            <button type="submit" class="btn btn-outline btn-sm notifications-mark-all">
-                <x-icon name="check" size="16" />
-                {{ __('Tout marquer comme lu') }}
-            </button>
+            <button type="submit" class="btn btn-outline btn-sm">{{ __('Tout marquer comme lu') }}</button>
         </form>
     @endif
 @endsection
 
 @section('content')
-    <section class="notification-center" aria-labelledby="notifications-heading">
-        <header class="notification-center-header">
-            <div class="notification-center-copy">
-                <span class="notification-center-kicker">{{ __('Votre espace de suivi') }}</span>
-                <h2 id="notifications-heading">{{ __('Toutes mes notifications') }}</h2>
-                <p>{{ __('Retrouvez ici les nouvelles de vos signalements et les réponses de la ville.') }}</p>
-            </div>
-            <div class="notification-center-stats" aria-label="{{ __('Résumé des notifications') }}">
-                <div class="notification-center-stat">
-                    <span>{{ __('Au total') }}</span>
-                    <strong>{{ $notifications->total() }}</strong>
-                </div>
-                <div class="notification-center-stat is-unread">
-                    <span>{{ __('À consulter') }}</span>
-                    <strong>{{ $notificationUnreadCount }}</strong>
-                </div>
-            </div>
-        </header>
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"> {{ __('Toutes mes notifications') }} ({{ $notifications->total() }})</h2>
+    </div>
 
-        @if ($notifications->isEmpty())
-            <div class="notification-empty-card">
-                <span class="notification-empty-icon"><x-icon name="notifications" size="23" /></span>
-                <x-empty-state
-                    title="{{ __('Aucune notification') }}"
-                    message="{{ __('Vous recevrez ici une alerte automatique lors de chaque changement de statut ou lorsque votre signalement sera résolu.') }}"
-                />
-                <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">
-                    {{ __('Parcourir les signalements') }}
-                    <x-icon name="arrow" size="16" />
-                </a>
-            </div>
-        @else
-            <div class="notification-list" aria-label="{{ __('Liste des notifications') }}">
-                @foreach ($notifications as $notification)
-                    @php
-                        $data = $notification->data;
-                        $text = \App\Support\NotificationText::forDisplay($data);
-                        $isUnread = $notification->read_at === null;
-                        $notificationIcon = match ($data['type'] ?? '') {
-                            'report_resolved' => 'check',
-                            'report_status', 'report_assigned' => 'reports',
-                            'new_rating' => 'star',
-                            'new_comment' => 'info',
-                            default => 'notifications',
-                        };
-                    @endphp
-
-                    <article class="notification-card {{ $isUnread ? 'is-unread' : '' }}">
-                        <span class="notification-card-icon" aria-hidden="true">
-                            <x-icon :name="$notificationIcon" size="20" />
-                        </span>
-
-                        <div class="notification-card-content">
-                            <div class="notification-card-heading">
-                                <div class="notification-card-labels">
-                                    @if ($isUnread)
-                                        <span class="notification-new-label"><span></span>{{ __('Nouveau') }}</span>
-                                    @endif
-                                    @if (! empty($data['status']))
-                                        <x-status-badge :status="$data['status']" />
-                                    @endif
-                                </div>
-                                <h3>{{ $text['subject'] }}</h3>
-                            </div>
-
-                            @if (! empty($text['message']))
-                                <p class="notification-card-message">{{ $text['message'] }}</p>
-                            @endif
-
-                            @if (! empty($data['rejection_reason']))
-                                <div class="notification-rejection-note">
-                                    <strong>{{ __('Motif du rejet') }}</strong>
-                                    <p>{{ $data['rejection_reason'] }}</p>
-                                </div>
-                            @endif
-
-                            <time class="notification-card-time" datetime="{{ $notification->created_at?->toIso8601String() }}">
-                                <x-icon name="calendar" size="15" />
-                                {{ __('Reçue le :date', ['date' => $notification->created_at?->format('d/m/Y H:i')]) }}
-                            </time>
-                        </div>
-
-                        <div class="notification-card-actions">
-                            <a href="{{ route('notifications.open', $notification->id) }}" class="btn btn-primary btn-sm">
-                                {{ __('Consulter') }}
-                                <x-icon name="arrow" size="15" />
-                            </a>
+    @if ($notifications->isEmpty())
+        <div class="card-body">
+            <x-empty-state
+                title="{{ __('Aucune notification') }}"
+                message="{{ __('Vous recevrez ici une alerte automatique lors de chaque changement de statut ou lorsque votre signalement sera résolu.') }}"
+            />
+        </div>
+    @else
+        <div>
+            @foreach ($notifications as $notification)
+                @php
+                    $data = $notification->data;
+                    $text = \App\Support\NotificationText::forDisplay($data);
+                    $isUnread = $notification->read_at === null;
+                @endphp
+                <div class="notification-item {{ $isUnread ? 'is-unread' : '' }}">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.3rem;">
                             @if ($isUnread)
-                                <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-outline btn-sm">{{ __('Marquer lu') }}</button>
-                                </form>
+                                <span class="badge badge-validated">{{ __('Nouveau') }}</span>
                             @endif
+                            @if (! empty($data['status']))
+                                <x-status-badge :status="$data['status']" />
+                            @endif
+                            <strong style="color:var(--uc-navy);">{{ $text['subject'] }}</strong>
                         </div>
-                    </article>
-                @endforeach
-            </div>
+                        <p style="margin:0 0 0.35rem;font-size:0.9rem;color:var(--uc-text);">
+                            {{ $text['message'] }}
+                        </p>
+                        @if (! empty($data['rejection_reason']))
+                            <p style="margin:0 0 0.35rem;font-size:0.86rem;color:var(--uc-red);">
+                                <strong>{{ __('Motif :') }}</strong> {{ $data['rejection_reason'] }}
+                            </p>
+                        @endif
+                        <div style="font-size:0.78rem;color:var(--uc-text-subtle);">
+                            {{ __('Reçue le :date', ['date' => $notification->created_at?->format('d/m/Y H:i')]) }}
+                        </div>
+                    </div>
 
-            @if ($notifications->hasPages())
-                <nav class="notification-pagination" aria-label="{{ __('Pagination des notifications') }}">
-                    {{ $notifications->links() }}
-                </nav>
-            @endif
-        @endif
-    </section>
+                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;flex-shrink:0;">
+                        <a href="{{ route('notifications.open', $notification->id) }}" class="btn btn-primary btn-sm">
+                            {{ __('Consulter') }}
+                        </a>
+                        @if ($isUnread)
+                            <form method="POST" action="{{ route('notifications.read', $notification->id) }}" style="margin:0;">
+                                @csrf
+                                <button type="submit" class="btn btn-outline btn-sm">{{ __('Marquer lu') }}</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="card-body">
+            {{ $notifications->links() }}
+        </div>
+    @endif
+</div>
 @endsection

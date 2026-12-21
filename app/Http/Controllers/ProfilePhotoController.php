@@ -36,8 +36,7 @@ class ProfilePhotoController extends Controller
 
     public function show(Request $request, User $user): Response
     {
-        $viewer = $request->user();
-        abort_unless(($user->isAgent() && $user->is_active) || $viewer?->id === $user->id || $viewer?->isAdmin(), 404);
+        abort_unless(($user->isAgent() && $user->is_active) || $request->user()?->id === $user->id, 404);
         abort_unless($user->profile_photo_path && Storage::disk('local')->exists($user->profile_photo_path), 404);
 
         return Storage::disk('local')->response($user->profile_photo_path, null, [

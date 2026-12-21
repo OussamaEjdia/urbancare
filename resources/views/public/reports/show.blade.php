@@ -3,168 +3,132 @@
 @section('title', __('Signalement #:reference | UrbanCare', ['reference' => $report->reference]))
 
 @section('content')
-    <div class="container public-report-detail-page">
-        <div class="report-detail-back-row">
-            <a href="{{ route('public.reports.index') }}" class="report-detail-back-link">
-                <x-icon name="arrow" size="16" />
-                {{ __('Retour aux signalements') }}
-            </a>
-            @if ($report->is_demo)
-                <span class="report-demo-label"><x-icon name="info" size="14" />{{ __('Donnée de démonstration (exemple local)') }}</span>
-            @endif
-        </div>
+<div class="container" style="padding-block:1.75rem;">
+    <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+        <a href="{{ route('public.reports.index') }}" class="btn btn-outline btn-sm">{{ __('← Retour aux signalements') }}</a>
+        @if ($report->is_demo)
+            <span class="badge badge-demo">{{ __('Donnée de démonstration (exemple local)') }}</span>
+        @endif
+    </div>
 
-        <header class="public-report-hero">
-            <div class="public-report-hero-copy">
-                <div class="public-report-eyebrow">
-                    <span>{{ __('Signalement') }} · {{ $report->reference }}</span>
-                    <span class="public-report-eyebrow-divider" aria-hidden="true"></span>
-                    <time datetime="{{ $report->created_at?->toIso8601String() }}">{{ __('Déposé le :date', ['date' => $report->created_at?->format('d/m/Y à H:i')]) }}</time>
+    <div class="card" style="margin-bottom:1.25rem;">
+        <div class="card-header">
+            <div>
+                <div style="font-size:0.84rem;color:var(--uc-text-muted);margin-bottom:0.2rem;">
+                    Référence #{{ $report->reference }} &bull; Signalé le {{ $report->created_at?->format('d/m/Y H:i') }}
                 </div>
-                <h1>{{ $report->title }}</h1>
-                <p class="public-report-category"><x-icon name="categories" size="16" />{{ \App\Support\CatalogText::label($report->category?->name) }}</p>
+                <h1 style="margin:0;font-size:1.45rem;">{{ $report->title }}</h1>
             </div>
-            <div class="public-report-badges">
+            <div style="display:flex;gap:0.5rem;align-items:center;">
                 <x-status-badge :status="$report->status" />
                 <x-priority-badge :priority="$report->priority" />
             </div>
-            <span class="public-report-hero-mark" aria-hidden="true"><x-icon name="pin" size="43" /></span>
-        </header>
-
-        <section class="report-facts-grid" aria-label="{{ __('Informations du signalement') }}">
-            <article class="report-fact-card">
-                <span class="report-fact-icon"><x-icon name="categories" size="18" /></span>
-                <div><span class="report-fact-label">{{ __('Catégorie') }}</span><strong>{{ \App\Support\CatalogText::label($report->category?->name) }}</strong></div>
-            </article>
-            <article class="report-fact-card">
-                <span class="report-fact-icon"><x-icon name="locations" size="18" /></span>
-                <div><span class="report-fact-label">{{ __('Ville & quartier') }}</span><strong>{{ $report->neighborhood?->full_label }}</strong></div>
-            </article>
-            <article class="report-fact-card">
-                <span class="report-fact-icon"><x-icon name="pin" size="18" /></span>
-                <div><span class="report-fact-label">{{ __('Adresse') }}</span><strong>{{ $report->address }}</strong></div>
-            </article>
-            <article class="report-fact-card">
-                <span class="report-fact-icon"><x-icon name="services" size="18" /></span>
-                <div><span class="report-fact-label">{{ __('Service municipal') }}</span><strong>{{ \App\Support\CatalogText::label($report->department?->name) ?? __('En attente d’affectation') }}</strong></div>
-            </article>
-            @if ($report->assignedAgent?->isAgent() && $report->assignedAgent->is_active)
-                <article class="report-fact-card">
-                    <span class="report-fact-icon"><x-icon name="profile" size="18" /></span>
-                    <div><span class="report-fact-label">{{ __('Agent affecté') }}</span><strong><a href="{{ route('public.agents.show', $report->assignedAgent) }}">{{ $report->assignedAgent->name }}</a></strong></div>
-                </article>
-            @endif
-        </section>
-
-        <div class="report-detail-main-grid">
-            <main class="report-detail-primary-column">
-                <section class="card report-detail-section report-description-card" aria-labelledby="report-description-heading">
-                    <div class="card-header report-detail-section-header">
-                        <span class="report-section-icon"><x-icon name="reports" size="19" /></span>
-                        <div>
-                            <h2 class="card-title" id="report-description-heading">{{ __('Description du problème') }}</h2>
-                            <p>{{ __('Les détails transmis par le déclarant') }}</p>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <p class="report-description-text">{{ $report->description }}</p>
-                    </div>
-                </section>
-
-                <section class="card report-detail-section report-photos-card" aria-labelledby="report-photos-heading">
-                    <div class="card-header report-detail-section-header">
-                        <span class="report-section-icon"><x-icon name="expand" size="18" /></span>
-                        <div>
-                            <h2 class="card-title" id="report-photos-heading">{{ __('Photographies') }}</h2>
-                            <p>{{ __('Éléments visuels associés au signalement') }}</p>
-                        </div>
-                    </div>
-                    <div class="card-body report-photos-body">
-                        @if ($report->initialImages->isEmpty() && $report->resolutionImages->isEmpty())
-                            <p class="report-photos-empty">{{ __('Aucune photographie disponible pour ce signalement.') }}</p>
-                        @else
-                            @if ($report->initialImages->isNotEmpty())
-                                <div class="report-photo-group">
-                                    <h3 class="report-photo-group-title"><span class="report-photo-group-dot is-initial"></span>{{ __('Photos initiales') }} <span>{{ $report->initialImages->count() }}</span></h3>
-                                    <div class="photo-grid report-photo-grid">
-                                        @foreach ($report->initialImages as $img)
-                                            <a href="{{ $img->url }}" target="_blank" rel="noopener" class="photo-card report-photo-card">
-                                                <img src="{{ $img->url }}" alt="{{ __('Photo initiale :reference', ['reference' => $report->reference]) }}" loading="lazy">
-                                                <span class="photo-card-caption">{{ $img->created_at?->format('d/m/Y') }}</span>
-                                            </a>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
-
-                            @if ($report->resolutionImages->isNotEmpty())
-                                <div class="report-photo-group is-resolution">
-                                    <h3 class="report-photo-group-title"><span class="report-photo-group-dot is-resolution"></span>{{ __('Photos après résolution') }} <span>{{ $report->resolutionImages->count() }}</span></h3>
-                                    <div class="photo-grid report-photo-grid">
-                                        @foreach ($report->resolutionImages as $img)
-                                            <a href="{{ $img->url }}" target="_blank" rel="noopener" class="photo-card report-photo-card">
-                                                <img src="{{ $img->url }}" alt="{{ __('Photo de résolution :reference', ['reference' => $report->reference]) }}" loading="lazy">
-                                                <span class="photo-card-caption">{{ __('Réparation') }} · {{ $img->created_at?->format('d/m/Y') }}</span>
-                                            </a>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
-                        @endif
-                    </div>
-                </section>
-            </main>
-
-            <aside class="report-detail-sidebar">
-                <section class="card report-detail-section report-location-card" aria-labelledby="report-location-heading">
-                    <div class="card-header report-detail-section-header">
-                        <span class="report-section-icon"><x-icon name="map" size="19" /></span>
-                        <div>
-                            <h2 class="card-title" id="report-location-heading">{{ __('Localisation exacte') }}</h2>
-                            <p>{{ $report->neighborhood?->full_label }}</p>
-                        </div>
-                    </div>
-                    <div class="card-body report-location-body">
-                        <x-report-map :report="$report" />
-                        <div class="report-coordinates"><x-icon name="pin" size="15" /><span>{{ number_format($report->latitude, 5) }}, {{ number_format($report->longitude, 5) }}</span></div>
-                    </div>
-                </section>
-
-                <section class="card report-detail-section report-history-card" aria-labelledby="report-history-heading">
-                    <div class="card-header report-detail-section-header">
-                        <span class="report-section-icon"><x-icon name="history" size="19" /></span>
-                        <div>
-                            <h2 class="card-title" id="report-history-heading">{{ __('Historique des statuts') }}</h2>
-                            <p>{{ __('Suivi des étapes de traitement') }}</p>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        @if ($report->statusHistories->isNotEmpty())
-                            <ul class="timeline report-status-timeline">
-                                @foreach ($report->statusHistories as $history)
-                                    <li class="timeline-item">
-                                        <span class="timeline-dot" style="--timeline-status: {{ $history->to_status->color() }}"></span>
-                                        <div class="report-history-entry">
-                                            <x-status-badge :status="$history->to_status" />
-                                            <time datetime="{{ $history->created_at?->toIso8601String() }}">{{ $history->created_at?->format('d/m/Y H:i') }}</time>
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @else
-                            <p class="report-history-empty">{{ __('Aucun changement de statut enregistré.') }}</p>
-                        @endif
-                    </div>
-                </section>
-            </aside>
         </div>
 
-        <div class="report-detail-discussion">
-            @include('reports.partials.public-comments', [
-                'commentUrl' => route('public.reports.comments.store', $report),
-            ])
+        <div class="card-body">
+            <div class="form-grid" style="margin-bottom:1.25rem;">
+                <div>
+                    <div style="font-size:0.82rem;color:var(--uc-text-muted);">{{ __('Catégorie') }}</div>
+                    <div style="font-weight:600;">{{ \App\Support\CatalogText::label($report->category?->name) }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.82rem;color:var(--uc-text-muted);">{{ __('Ville & Quartier') }}</div>
+                    <div style="font-weight:600;">{{ $report->neighborhood?->full_label }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.82rem;color:var(--uc-text-muted);">{{ __('Adresse') }}</div>
+                    <div style="font-weight:600;">{{ $report->address }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.82rem;color:var(--uc-text-muted);">{{ __('Service municipal concerné') }}</div>
+                    <div style="font-weight:600;">{{ \App\Support\CatalogText::label($report->department?->name) ?? __('En attente d’affectation') }}</div>
+                </div>
+                @if ($report->assignedAgent?->isAgent() && $report->assignedAgent->is_active)
+                    <div>
+                        <div style="font-size:0.82rem;color:var(--uc-text-muted);">{{ __('Agent affecté') }}</div>
+                        <a href="{{ route('public.agents.show', $report->assignedAgent) }}">{{ $report->assignedAgent->name }}</a>
+                    </div>
+                @endif
+            </div>
+
+            <h3 style="font-size:1rem;margin-bottom:0.4rem;">{{ __('Description') }}</h3>
+            <p style="white-space:pre-line;color:var(--uc-text);margin-bottom:1.25rem;">{{ $report->description }}</p>
+
         </div>
     </div>
+
+    <div class="form-grid" style="align-items:start;">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">{{ __('Localisation exacte') }}</h2>
+                <span style="font-size:0.8rem;color:var(--uc-text-muted);">{{ number_format($report->latitude, 5) }}, {{ number_format($report->longitude, 5) }}</span>
+            </div>
+            <div class="card-body">
+                <x-report-map :report="$report" />
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">{{ __('Historique des statuts') }}</h2>
+            </div>
+            <div class="card-body">
+                <ul class="timeline">
+                    @foreach ($report->statusHistories as $history)
+                        <li class="timeline-item">
+                            <span class="timeline-dot" style="background:{{ $history->to_status->color() }};box-shadow:0 0 0 2px {{ $history->to_status->color() }};"></span>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                                <x-status-badge :status="$history->to_status" />
+                                <span style="font-size:0.78rem;color:var(--uc-text-subtle);">{{ $history->created_at?->format('d/m/Y H:i') }}</span>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem;">
+        <div class="card-header">
+            <h2 class="card-title">{{ __('Photographies') }}</h2>
+        </div>
+        <div class="card-body">
+            @if ($report->initialImages->isEmpty() && $report->resolutionImages->isEmpty())
+                <p style="color:var(--uc-text-muted);margin:0;">{{ __('Aucune photographie disponible pour ce signalement.') }}</p>
+            @else
+                @if ($report->initialImages->isNotEmpty())
+                    <h4 style="font-size:0.92rem;margin-bottom:0.65rem;">{{ __('Photos initiales') }}</h4>
+                    <div class="photo-grid" style="margin-bottom:1.25rem;">
+                        @foreach ($report->initialImages as $img)
+                            <a href="{{ $img->url }}" target="_blank" class="photo-card">
+                                <img src="{{ $img->url }}" alt="{{ __('Photo initiale :reference', ['reference' => $report->reference]) }}">
+                                <div class="photo-card-caption">{{ $img->created_at?->format('d/m/Y') }}</div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if ($report->resolutionImages->isNotEmpty())
+                    <h4 style="font-size:0.92rem;margin-bottom:0.65rem;color:var(--uc-green);">{{ __('Photos après résolution') }}</h4>
+                    <div class="photo-grid">
+                        @foreach ($report->resolutionImages as $img)
+                            <a href="{{ $img->url }}" target="_blank" class="photo-card">
+                                <img src="{{ $img->url }}" alt="{{ __('Photo de résolution :reference', ['reference' => $report->reference]) }}">
+                                <div class="photo-card-caption"> {{ __('Réparation') }} ({{ $img->created_at?->format('d/m/Y') }})</div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            @endif
+        </div>
+    </div>
+
+    <div style="margin-top:1.25rem;">
+        @include('reports.partials.public-comments', [
+            'commentUrl' => route('public.reports.comments.store', $report),
+        ])
+    </div>
+</div>
 @endsection
 
 @pushOnce('scripts')

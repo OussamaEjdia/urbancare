@@ -91,11 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
         navLinks?.classList.toggle('is-open', isOpen);
         navToggle?.setAttribute('aria-expanded', String(isOpen));
         navToggle?.setAttribute('aria-label', isOpen ? tr('Fermer le menu de navigation') : tr('Ouvrir le menu de navigation'));
-        if (!isOpen) {
-            navLinks?.querySelectorAll('.language-switcher[open]').forEach((switcher) => {
-                switcher.open = false;
-            });
-        }
     };
 
     navToggle?.addEventListener('click', () => {
@@ -104,50 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     navLinks?.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => setPublicNavOpen(false));
-    });
-
-    // Keep the language popup absolutely positioned outside the mobile drawer's clip area.
-    navLinks?.querySelectorAll('.language-switcher').forEach((switcher) => {
-        const menu = switcher.querySelector('.language-options');
-        const summary = switcher.querySelector(':scope > summary');
-
-        const restoreMenu = () => {
-            menu?.classList.remove('language-options--portal');
-            if (menu && menu.parentElement !== switcher) switcher.append(menu);
-            menu?.removeAttribute('style');
-        };
-
-        const positionMenu = () => {
-            if (!menu || !summary || !switcher.open) {
-                restoreMenu();
-                return;
-            }
-
-            menu.classList.add('language-options--portal');
-            if (menu.parentElement !== document.body) document.body.append(menu);
-
-            const trigger = summary.getBoundingClientRect();
-            const margin = 12;
-            const gap = 8;
-            const width = Math.min(menu.getBoundingClientRect().width, window.innerWidth - margin * 2);
-            const rtl = getComputedStyle(switcher).direction === 'rtl';
-            const preferredLeft = rtl ? trigger.left : trigger.right - width;
-            const left = Math.min(Math.max(margin, preferredLeft), window.innerWidth - width - margin);
-            menu.style.width = `${width}px`;
-
-            const popupHeight = menu.getBoundingClientRect().height;
-            const roomBelow = window.innerHeight - trigger.bottom - gap - margin;
-            const top = popupHeight <= roomBelow
-                ? trigger.bottom + gap
-                : Math.max(margin, trigger.top - popupHeight - gap);
-
-            menu.style.left = `${window.scrollX + left}px`;
-            menu.style.top = `${window.scrollY + top}px`;
-        };
-
-        switcher.addEventListener('toggle', positionMenu);
-        window.addEventListener('resize', positionMenu, { passive: true });
-        window.addEventListener('scroll', positionMenu, { capture: true, passive: true });
     });
 
     document.addEventListener('keydown', (event) => {
