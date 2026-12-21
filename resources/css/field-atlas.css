@@ -788,8 +788,15 @@ html[data-theme="dark"] .workspace-body-admin-dashboard .admin-dashboard-page ta
     }
     .public-nav-links,
     .public-nav-actions { min-width: 0; }
-    .public-nav-links { flex-wrap: wrap; }
-    .public-nav-actions { flex-wrap: wrap; }
+    .public-nav-links {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+    .public-nav-actions {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+    }
 }
 @media (max-width: 1024px) {
     .public-nav-inner { gap: .65rem; }
