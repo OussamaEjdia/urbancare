@@ -1728,7 +1728,6 @@ html[data-theme="dark"] .locations-table tbody tr:hover { background: color-mix(
     backdrop-filter: blur(12px);
 }
 .public-site .public-nav-actions .public-login-link,
-.public-site .public-nav-actions .language-switcher > summary,
 .public-site .public-nav-actions .field-theme-switch {
     background: rgb(233 222 198 / 66%);
     border-color: rgb(176 157 117 / 55%);
@@ -1761,7 +1760,6 @@ html[data-theme="dark"] .public-site:not(:has(.atlas-auth)) .public-header::befo
 html[data-theme="dark"] .public-site:not(:has(.atlas-auth)) .public-header::after { border-color: rgb(148 184 149 / 28%); }
 html[data-theme="dark"] .public-site .public-nav-links,
 html[data-theme="dark"] .public-site .public-nav-actions .public-login-link,
-html[data-theme="dark"] .public-site .public-nav-actions .language-switcher > summary,
 html[data-theme="dark"] .public-site .public-nav-actions .field-theme-switch,
 html[data-theme="dark"] .workspace-body .workspace-topbar-actions {
     background: rgb(44 68 50 / 53%);
@@ -1816,7 +1814,6 @@ html[data-theme="dark"] .workspace-body-admin .admin-workspace-topbar {
 }
 html[data-theme="dark"] .public-site .public-nav-links,
 html[data-theme="dark"] .public-site .public-nav-actions .public-login-link,
-html[data-theme="dark"] .public-site .public-nav-actions .language-switcher > summary,
 html[data-theme="dark"] .public-site .public-nav-actions .field-theme-switch,
 html[data-theme="dark"] .workspace-body .workspace-topbar-actions {
     background: linear-gradient(145deg, rgb(133 182 146 / 23%), rgb(52 91 67 / 14%) 60%, rgb(147 186 150 / 16%));
@@ -1845,7 +1842,6 @@ html[data-theme="dark"] .atlas-auth-panel {
 
 html[data-theme="dark"] .public-site:has(.atlas-auth) .public-nav-links,
 html[data-theme="dark"] .public-site:has(.atlas-auth) .public-login-link,
-html[data-theme="dark"] .public-site:has(.atlas-auth) .language-switcher > summary,
 html[data-theme="dark"] .public-site:has(.atlas-auth) .field-theme-switch {
     background: linear-gradient(135deg, rgb(151 205 171 / 25%), rgb(52 96 70 / 16%) 55%, rgb(151 195 157 / 20%));
     border-color: rgb(193 228 194 / 43%);
@@ -1884,8 +1880,6 @@ html[data-theme="dark"] .public-site .public-nav-actions .public-register-link:h
 .public-site:has(.atlas-auth) .public-nav-links,
 .public-site .public-nav-actions .public-login-link,
 .public-site:has(.atlas-auth) .public-login-link,
-.public-site .public-nav-actions .language-switcher > summary,
-.public-site:has(.atlas-auth) .language-switcher > summary,
 .public-site .public-nav-actions .field-theme-switch,
 .public-site:has(.atlas-auth) .field-theme-switch,
 .public-site .public-nav-actions .public-register-link {
@@ -1911,8 +1905,6 @@ html[data-theme="dark"] .public-site .public-nav-links,
 html[data-theme="dark"] .public-site:has(.atlas-auth) .public-nav-links,
 html[data-theme="dark"] .public-site .public-nav-actions .public-login-link,
 html[data-theme="dark"] .public-site:has(.atlas-auth) .public-login-link,
-html[data-theme="dark"] .public-site .public-nav-actions .language-switcher > summary,
-html[data-theme="dark"] .public-site:has(.atlas-auth) .language-switcher > summary,
 html[data-theme="dark"] .public-site .public-nav-actions .field-theme-switch,
 html[data-theme="dark"] .public-site:has(.atlas-auth) .field-theme-switch,
 html[data-theme="dark"] .public-site .public-nav-actions .public-register-link {

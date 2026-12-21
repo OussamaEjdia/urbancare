@@ -673,69 +673,6 @@
     flex-wrap: nowrap;
 }
 
-.workspace-body-admin .admin-workspace-topbar .language-switcher {
-    position: relative;
-    flex: 0 0 auto;
-}
-
-.workspace-body-admin .admin-workspace-topbar .language-switcher > summary {
-    display: inline-flex;
-    min-width: 54px;
-    min-height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: .35rem;
-    padding: .42rem .7rem;
-    border: 1px solid var(--uc-border);
-    border-radius: 999px;
-    color: var(--uc-navy);
-    background: var(--uc-surface);
-    font-size: .78rem;
-    font-weight: 750;
-    line-height: 1;
-    list-style: none;
-    cursor: pointer;
-    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-}
-
-.workspace-body-admin .admin-workspace-topbar .language-switcher > summary::-webkit-details-marker { display: none; }
-.workspace-body-admin .admin-workspace-topbar .language-switcher > summary::marker { content: ''; }
-
-.workspace-body-admin .admin-workspace-topbar .language-switcher > summary:hover,
-.workspace-body-admin .admin-workspace-topbar .language-switcher[open] > summary {
-    border-color: var(--uc-teal);
-    color: var(--uc-teal-dark);
-    background: var(--uc-teal-soft);
-}
-
-.workspace-body-admin .admin-workspace-topbar .language-options {
-    position: absolute;
-    z-index: 80;
-    inset-block-start: calc(100% + .55rem);
-    inset-inline-end: 0;
-    display: grid;
-    min-width: 140px;
-    padding: .35rem;
-    border: 1px solid var(--uc-border);
-    border-radius: 12px;
-    background: var(--uc-surface);
-    box-shadow: var(--uc-shadow);
-}
-
-.workspace-body-admin .admin-workspace-topbar .language-options a {
-    padding: .55rem .65rem;
-    border-radius: 8px;
-    color: var(--uc-text);
-    font-size: .8rem;
-    text-decoration: none;
-}
-
-.workspace-body-admin .admin-workspace-topbar .language-options a:hover,
-.workspace-body-admin .admin-workspace-topbar .language-options a[aria-current="true"] {
-    color: var(--uc-teal-dark);
-    background: var(--uc-teal-soft);
-}
-
 @media (max-width: 900px) {
     .workspace-body-admin .admin-workspace-topbar { flex-wrap: wrap; }
     .workspace-body-admin .admin-topbar-leading {
@@ -762,9 +699,4 @@
 
 @media (max-width: 390px) {
     .workspace-body-admin .admin-workspace-topbar-actions { gap: .35rem; }
-    .workspace-body-admin .admin-workspace-topbar .language-switcher > summary {
-        min-width: 48px;
-        min-height: 36px;
-        padding-inline: .55rem;
-    }
 }

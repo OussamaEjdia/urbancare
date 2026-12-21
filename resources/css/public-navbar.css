@@ -179,22 +179,6 @@
     background: color-mix(in srgb, var(--uc-bg-alt) 68%, var(--uc-surface));
 }
 
-.public-site .public-nav-actions .language-switcher > summary {
-    min-height: 42px;
-    border-color: var(--uc-border-strong);
-    border-radius: 13px;
-    color: var(--uc-navy);
-    background: var(--uc-surface);
-    font-size: .77rem;
-    font-weight: 750;
-    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
-}
-
-.public-site .public-nav-actions .language-switcher > summary:hover {
-    border-color: color-mix(in srgb, var(--uc-teal) 45%, var(--uc-border));
-    box-shadow: 0 4px 12px rgb(24 59 50 / 8%);
-}
-
 .public-site .public-menu-toggle {
     min-height: 44px;
     align-items: center;
@@ -245,8 +229,7 @@ html[data-theme="dark"] .public-site .public-nav-link[aria-current="page"] {
 
 html[data-theme="dark"] .public-site .public-nav-actions .public-notifications-link,
 html[data-theme="dark"] .public-site .public-nav-actions .public-login-link,
-html[data-theme="dark"] .public-site .public-nav-actions .public-logout-link,
-html[data-theme="dark"] .public-site .public-nav-actions .language-switcher > summary {
+html[data-theme="dark"] .public-site .public-nav-actions .public-logout-link {
     border-color: var(--uc-border-strong);
     color: var(--uc-text);
     background: var(--uc-surface);
@@ -254,8 +237,7 @@ html[data-theme="dark"] .public-site .public-nav-actions .language-switcher > su
 
 html[data-theme="dark"] .public-site .public-nav-actions .public-notifications-link:hover,
 html[data-theme="dark"] .public-site .public-nav-actions .public-login-link:hover,
-html[data-theme="dark"] .public-site .public-nav-actions .public-logout-link:hover,
-html[data-theme="dark"] .public-site .public-nav-actions .language-switcher > summary:hover {
+html[data-theme="dark"] .public-site .public-nav-actions .public-logout-link:hover {
     border-color: #6a9d82;
     background: color-mix(in srgb, var(--uc-teal) 22%, var(--uc-surface));
 }
@@ -410,10 +392,8 @@ html[data-theme="dark"] .public-site .public-nav-actions .field-theme-switch {
     .public-site .public-nav-actions .public-logout-form .btn { width: 100%; }
     .public-site .public-nav-actions .field-theme-switch { justify-self: start; }
     .public-site .public-nav-actions .language-switcher { min-width: 0; justify-self: stretch; }
-    .public-site .public-nav-actions .language-switcher > summary { justify-content: center; }
     .public-site .public-nav-actions > .btn,
-    .public-site .public-nav-actions .public-logout-form .btn,
-    .public-site .public-nav-actions .language-switcher > summary { min-height: 40px; }
+    .public-site .public-nav-actions .public-logout-form .btn { min-height: 40px; }
 }
 
 @keyframes public-nav-enter {
