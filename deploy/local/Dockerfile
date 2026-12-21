@@ -10,9 +10,9 @@ RUN npm run build
 FROM php:8.3-apache-bookworm AS php
 WORKDIR /var/www/html
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl unzip libjpeg62-turbo-dev libpng-dev libwebp-dev \
+    && apt-get install -y --no-install-recommends curl unzip libicu-dev libjpeg62-turbo-dev libpng-dev libwebp-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" gd exif pdo_mysql \
+    && docker-php-ext-install -j"$(nproc)" gd exif intl pdo_mysql \
     && rm -rf /var/lib/apt/lists/*
 
 FROM php AS dependencies
@@ -21,7 +21,7 @@ COPY composer.json composer.lock ./
 COPY app ./app
 COPY database/factories ./database/factories
 COPY database/seeders ./database/seeders
-RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts --classmap-authoritative
+RUN COMPOSER_MAX_PARALLEL_HTTP=1 composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts --classmap-authoritative
 
 FROM php AS runtime
 COPY --from=dependencies /var/www/html/vendor ./vendor

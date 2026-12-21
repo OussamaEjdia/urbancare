@@ -9,6 +9,8 @@ docker compose -f deploy/local/compose.yml up --build --detach --wait
 
 Open the [application](http://127.0.0.1:8098) and the [local test inbox](http://127.0.0.1:8099). The initialization script generates a private `deploy/local/.env` once. Keep it with the local volumes so existing database accounts and sessions can continue to work. The build context excludes local environment files and data.
 
+For the complete fictional presentation dataset, account credentials, photo credits, and safe seed/reset commands, see [the presentation demo data guide](../../docs/presentation-demo-data.md).
+
 ## First-time setup
 
 The main service applies migrations to the Compose database at startup. Load the municipal catalog into a fresh database, then create an administrator with the hidden password prompt.

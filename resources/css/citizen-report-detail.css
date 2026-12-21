@@ -1,0 +1,167 @@
+.citizen-report-detail-page {
+    display: grid;
+    gap: .82rem;
+    width: min(100%, 1540px);
+    margin-inline: auto;
+}
+
+.citizen-report-back-action,
+.citizen-report-edit-action { display: inline-flex; align-items: center; gap: .38rem; }
+.citizen-report-back-action .uc-icon { transform: rotate(180deg); }
+[dir="rtl"] .citizen-report-back-action .uc-icon { transform: none; }
+
+.citizen-report-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: .72rem;
+    padding: .82rem .95rem;
+    border: 1px solid var(--uc-border);
+    border-inline-start: 3px solid var(--uc-orange);
+    border-radius: 13px 13px 13px 4px;
+    background: var(--uc-surface);
+    box-shadow: var(--uc-shadow-sm);
+}
+.citizen-report-alert.is-rejected { border-color: color-mix(in srgb, var(--uc-red) 28%, var(--uc-border)); border-inline-start-color: var(--uc-red); background: color-mix(in srgb, var(--uc-red-soft) 48%, var(--uc-surface)); }
+.citizen-report-alert.is-resolved { border-color: color-mix(in srgb, var(--uc-green) 29%, var(--uc-border)); border-inline-start-color: var(--uc-green); background: color-mix(in srgb, var(--uc-green-soft) 52%, var(--uc-surface)); }
+.citizen-report-alert-icon { display: grid; flex: 0 0 auto; width: 2rem; aspect-ratio: 1; place-items: center; border-radius: 9px 9px 9px 3px; color: var(--uc-orange); background: color-mix(in srgb, var(--uc-orange-soft) 70%, var(--uc-surface)); }
+.citizen-report-alert.is-rejected .citizen-report-alert-icon { color: var(--uc-red); background: var(--uc-red-soft); }
+.citizen-report-alert.is-resolved .citizen-report-alert-icon { color: var(--uc-green); background: var(--uc-green-soft); }
+.citizen-report-alert > div { min-width: 0; padding-top: .08rem; }
+.citizen-report-alert strong { display: block; color: var(--uc-navy); font-size: .79rem; }
+.citizen-report-alert p { margin: .2rem 0 0; color: var(--uc-text); font-size: .72rem; line-height: 1.55; overflow-wrap: anywhere; }
+.citizen-report-rating-panel .rating-form-card { margin: 0; overflow: hidden; border-radius: 16px 16px 16px 5px; box-shadow: var(--uc-shadow-sm); }
+
+.citizen-report-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 155px;
+    padding: clamp(1.1rem, 2.2vw, 1.65rem);
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 20px 20px 20px 6px;
+    color: #f7f6ec;
+    background-color: #143c31;
+    background-image:
+        radial-gradient(ellipse at 82% 0%, rgb(221 173 119 / 18%), transparent 31%),
+        repeating-radial-gradient(ellipse at 108% 75%, transparent 0 24px, rgb(235 244 225 / 7%) 25px 26px, transparent 27px 44px),
+        linear-gradient(123deg, #143c31 0%, #20513e 64%, #315f49 100%);
+    box-shadow: 0 13px 28px rgb(18 48 37 / 12%);
+}
+.citizen-report-hero::before { position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(90deg, transparent 49.8%, rgb(255 255 255 / 4%) 50%, transparent 50.2%), linear-gradient(transparent 49.8%, rgb(255 255 255 / 4%) 50%, transparent 50.2%); background-size: 38px 38px; mask-image: linear-gradient(90deg, transparent 14%, #000 100%); content: ''; pointer-events: none; }
+.citizen-report-hero-copy { position: relative; z-index: 1; min-width: 0; max-width: 69ch; }
+.citizen-report-reference-line { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; color: #efb58a; font-size: .61rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.citizen-report-reference-line time { color: #c6d9c8; font-size: .61rem; font-weight: 650; letter-spacing: .015em; text-transform: none; }
+.citizen-report-reference-icon { display: inline-grid; width: 1.55rem; aspect-ratio: 1; place-items: center; margin-inline-end: .1rem; border: 1px solid rgb(255 255 255 / 16%); border-radius: 7px 7px 7px 2px; color: #efc49e; background: rgb(255 255 255 / 7%); }
+.citizen-report-reference-dot { width: .22rem; height: .22rem; border-radius: 50%; background: #efb58a; }
+.citizen-report-hero h2 { max-width: 28ch; margin: .48rem 0 .4rem; color: #fffdf5; font: 400 clamp(1.5rem, 2.55vw, 2.2rem)/1.06 var(--uc-display-font); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.citizen-report-category { display: inline-flex; align-items: center; gap: .35rem; margin: 0; color: #d1e0d2; font-size: .7rem; font-weight: 700; }
+.citizen-report-category .uc-icon { color: #efbd90; }
+.citizen-report-hero-status { position: relative; z-index: 1; display: flex; flex: 0 0 auto; justify-content: flex-end; flex-wrap: wrap; gap: .38rem; }
+.citizen-report-hero .badge { border: 1px solid rgb(255 255 255 / 17%); box-shadow: 0 3px 9px rgb(0 0 0 / 7%); }
+.citizen-report-hero-mark { position: absolute; z-index: -1; inset-inline-end: 5%; inset-block-end: -1rem; display: grid; width: 5.2rem; aspect-ratio: 1; place-items: center; border: 1px solid rgb(255 255 255 / 12%); border-radius: 50%; color: rgb(230 188 146 / 50%); box-shadow: 0 0 0 13px rgb(255 255 255 / 3%), 0 0 0 28px rgb(255 255 255 / 2%); }
+
+.citizen-report-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: .55rem; }
+.citizen-report-fact { display: flex; align-items: flex-start; gap: .55rem; min-width: 0; padding: .68rem .72rem; border: 1px solid var(--uc-border); border-radius: 12px 12px 12px 4px; background: var(--uc-surface); box-shadow: var(--uc-shadow-sm); }
+.citizen-report-fact-icon { display: grid; flex: 0 0 auto; width: 1.9rem; aspect-ratio: 1; place-items: center; border: 1px solid color-mix(in srgb, var(--uc-teal) 15%, var(--uc-border)); border-radius: 8px 8px 8px 3px; color: var(--uc-teal-dark); background: var(--uc-teal-soft); }
+.citizen-report-fact > div { display: grid; min-width: 0; gap: .16rem; }
+.citizen-report-fact > div > span { color: var(--uc-text-subtle); font-size: .56rem; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+.citizen-report-fact strong { color: var(--uc-navy); font-size: .68rem; line-height: 1.38; overflow-wrap: anywhere; }
+
+.citizen-report-content-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(285px, .85fr); align-items: start; gap: .75rem; }
+.citizen-report-primary-column,
+.citizen-report-sidebar { display: grid; align-content: start; gap: .75rem; min-width: 0; }
+.citizen-report-panel { min-width: 0; overflow: hidden; border-radius: 16px 16px 16px 5px; box-shadow: var(--uc-shadow-sm); }
+.citizen-report-panel-header { display: flex; align-items: center; gap: .62rem; min-height: 3.25rem; padding: .68rem .82rem; border-bottom: 1px solid var(--uc-border); background: linear-gradient(108deg, var(--uc-teal-soft), var(--uc-bg-alt)); }
+.citizen-report-panel-icon { display: grid; flex: 0 0 auto; width: 1.95rem; aspect-ratio: 1; place-items: center; border: 1px solid color-mix(in srgb, var(--uc-teal) 17%, var(--uc-border)); border-radius: 9px 9px 9px 3px; color: var(--uc-teal-dark); background: color-mix(in srgb, var(--uc-surface) 78%, transparent); }
+.citizen-report-panel-header > div { min-width: 0; }
+.citizen-report-panel-header .card-title { margin: 0; color: var(--uc-navy); font-size: .79rem; font-weight: 800; }
+.citizen-report-panel-header p { margin: .14rem 0 0; color: var(--uc-text-muted); font-size: .59rem; line-height: 1.35; }
+.citizen-report-description { margin: 0; color: var(--uc-text); font-size: .77rem; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.citizen-report-panel > .card-body { padding: .85rem; }
+
+.citizen-report-photos-body { display: grid; gap: .9rem; }
+.citizen-report-photo-group { display: grid; gap: .55rem; }
+.citizen-report-photo-group + .citizen-report-photo-group { padding-top: .75rem; border-top: 1px solid var(--uc-border); }
+.citizen-report-photo-group h4 { display: flex; align-items: center; gap: .38rem; margin: 0; color: var(--uc-navy); font-size: .68rem; font-weight: 800; }
+.citizen-report-photo-dot { width: .43rem; height: .43rem; border-radius: 50%; background: var(--uc-orange); }
+.citizen-report-photo-group.is-resolved .citizen-report-photo-dot { background: var(--uc-green); }
+.citizen-report-photo-count { display: inline-grid; min-width: 1.2rem; height: 1.2rem; place-items: center; padding-inline: .22rem; border-radius: 999px; color: var(--uc-text-muted); background: var(--uc-bg-alt); font-size: .54rem; }
+.citizen-report-photo-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); gap: .55rem; }
+.citizen-report-photo-card { aspect-ratio: 4 / 3; border-radius: 11px 11px 11px 4px; box-shadow: 0 4px 12px rgb(20 48 36 / 8%); transition: transform .18s ease, box-shadow .18s ease; }
+.citizen-report-photo-card:hover { transform: translateY(-2px); box-shadow: var(--uc-shadow); }
+.citizen-report-photo-card img { height: 100%; }
+.citizen-report-photo-card .photo-card-caption { padding: .38rem .52rem; color: var(--uc-text-muted); font-size: .58rem; }
+.citizen-report-empty-note { margin: 0; padding: .72rem; border: 1px dashed var(--uc-border-strong); border-radius: 11px; color: var(--uc-text-muted); background: var(--uc-bg-alt); font-size: .68rem; line-height: 1.5; }
+
+.citizen-report-reactions-panel .report-reaction-section { margin: 0; padding: .78rem .85rem; border-radius: 15px 15px 15px 5px; box-shadow: var(--uc-shadow-sm); }
+.citizen-report-reactions-panel .report-reaction-section h2 { margin: 0; color: var(--uc-navy); font-size: .76rem; }
+.citizen-report-reactions-panel .reaction-picker { margin-top: .48rem; }
+
+.citizen-report-conversation-count { display: inline-grid; flex: 0 0 auto; min-width: 1.5rem; height: 1.5rem; place-items: center; margin-inline-start: auto; padding-inline: .3rem; border: 1px solid var(--uc-border); border-radius: 999px; color: var(--uc-teal-dark); background: var(--uc-surface); font-size: .59rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.citizen-report-conversation-body { display: grid; gap: .8rem; }
+.citizen-report-message-list { display: grid; gap: .55rem; }
+.citizen-report-message { min-width: 0; padding: .68rem .72rem; border: 1px solid var(--uc-border); border-radius: 12px 12px 12px 4px; background: var(--uc-bg-alt); }
+.citizen-report-message.is-service { border-inline-start: 3px solid var(--uc-teal); background: color-mix(in srgb, var(--uc-teal-soft) 48%, var(--uc-surface)); }
+.citizen-report-message.is-citizen { border-inline-start: 3px solid var(--uc-orange); }
+.citizen-report-message-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .3rem; }
+.citizen-report-message-heading strong { color: var(--uc-navy); font-size: .64rem; }
+.citizen-report-message-heading time { color: var(--uc-text-subtle); font-size: .57rem; font-variant-numeric: tabular-nums; }
+.citizen-report-message > p { margin: 0; color: var(--uc-text); font-size: .68rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.citizen-report-message .reaction-picker { margin-top: .42rem; }
+.citizen-report-message-form { display: grid; gap: .55rem; padding-top: .75rem; border-top: 1px solid var(--uc-border); }
+.citizen-report-message-form .form-group { margin: 0; }
+.citizen-report-message-form .form-label { font-size: .66rem; }
+.citizen-report-message-form textarea.form-control { min-height: 5.2rem; border-radius: 10px 10px 10px 4px; font-size: .7rem; }
+.citizen-report-message-form button { display: inline-flex; align-items: center; justify-content: center; gap: .38rem; justify-self: start; }
+
+.citizen-report-map-panel .card-body { padding: .65rem; }
+.citizen-report-map-panel .uc-map-box { height: clamp(245px, 26vw, 320px); min-height: 0; border-radius: 12px 12px 12px 4px; }
+.citizen-report-coordinates { display: flex; align-items: center; gap: .3rem; margin-top: .45rem; padding-inline: .15rem; color: var(--uc-text-muted); font-size: .59rem; font-variant-numeric: tabular-nums; }
+.citizen-report-coordinates .uc-icon { color: var(--uc-teal); }
+.citizen-report-history-panel .card-body { padding: .8rem .85rem; }
+.citizen-report-timeline { padding-inline-start: .3rem; }
+.citizen-report-timeline .timeline-item { padding-inline-start: 1.08rem; padding-bottom: .72rem; }
+.citizen-report-timeline .timeline-dot { top: .28rem; border: 2px solid var(--uc-surface); background: var(--citizen-timeline-status, var(--uc-teal)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--citizen-timeline-status, var(--uc-teal)) 18%, transparent); }
+.citizen-report-history-entry { display: flex; align-items: center; justify-content: space-between; gap: .45rem; flex-wrap: wrap; }
+.citizen-report-history-entry time { color: var(--uc-text-subtle); font-size: .58rem; font-variant-numeric: tabular-nums; }
+
+html[data-theme="dark"] .citizen-report-hero { background-image: radial-gradient(ellipse at 82% 0%, rgb(194 145 100 / 17%), transparent 31%), repeating-radial-gradient(ellipse at 108% 75%, transparent 0 24px, rgb(235 244 225 / 6%) 25px 26px, transparent 27px 44px), linear-gradient(123deg, #11271e 0%, #1b3829 64%, #254633 100%); }
+html[data-theme="dark"] .citizen-report-fact-icon,
+html[data-theme="dark"] .citizen-report-panel-icon { color: var(--uc-teal); }
+
+@media (max-width: 1020px) {
+    .citizen-report-content-grid { grid-template-columns: minmax(0, 1fr); }
+    .citizen-report-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .citizen-report-map-panel .uc-map-box { height: 280px; }
+}
+
+@media (max-width: 700px) {
+    .citizen-report-hero { display: grid; gap: .75rem; min-height: 0; }
+    .citizen-report-hero-status { justify-content: flex-start; }
+    .citizen-report-hero-mark { inset-inline-end: 1.1rem; inset-block-end: -1.4rem; width: 4.2rem; opacity: .55; }
+    .citizen-report-sidebar { grid-template-columns: minmax(0, 1fr); }
+    .citizen-report-message-form button { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .citizen-report-detail-page { gap: .65rem; }
+    .citizen-report-hero { padding: 1rem; border-radius: 16px 16px 16px 5px; }
+    .citizen-report-hero h2 { font-size: 1.65rem; }
+    .citizen-report-reference-line { font-size: .55rem; }
+    .citizen-report-reference-line time { font-size: .57rem; }
+    .citizen-report-facts { grid-template-columns: minmax(0, 1fr); gap: .42rem; }
+    .citizen-report-fact { padding: .58rem .64rem; }
+    .citizen-report-panel-header { padding: .62rem .68rem; }
+    .citizen-report-panel > .card-body { padding: .7rem; }
+    .citizen-report-map-panel .uc-map-box { height: 245px; }
+    .citizen-report-history-entry { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .citizen-report-photo-card { transition: none; }
+    .citizen-report-photo-card:hover { transform: none; }
+}
